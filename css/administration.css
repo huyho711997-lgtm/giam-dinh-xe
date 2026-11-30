@@ -1000,6 +1000,7 @@ body.light-mode [data-garage-portal="active"] { --border:rgba(28,31,38,.09); }
 .camera-header-actions { display:flex; flex-shrink:0; gap:8px; }
 .custom-camera-modal .camera-action-btn { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; padding:0; border:1px solid rgba(255,255,255,.18); border-radius:13px; background:rgba(13,17,24,.74); color:#f0f2f6; box-shadow:0 2px 8px rgba(0,0,0,.12); }
 .custom-camera-modal .camera-action-btn svg { width:18px; height:18px; }
+.custom-camera-modal .camera-orientation-btn { display:flex; width:auto; min-width:54px; flex:0 0 auto; padding:0 7px; color:var(--cam-gold); font-size:9px; font-weight:750; white-space:nowrap; }
 .custom-camera-modal .camera-action-btn:hover { border-color:var(--cam-gold); color:var(--cam-gold); }
 .custom-camera-modal .camera-action-btn:active { transform:scale(.96); }
 .custom-camera-modal .camera-target-crosshair { width:28px; height:28px; opacity:.5; }

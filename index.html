@@ -53,7 +53,7 @@
 
   <link rel="stylesheet" href="css/base.css?v=20261130-lightbox-3">
 <link rel="stylesheet" href="css/scene-toolbar.css">
-<link rel="stylesheet" href="css/administration.css?v=20261130-cam-cool-1" id="systemAdminPremiumStyles">
+<link rel="stylesheet" href="css/administration.css?v=20261130-orientation-2" id="systemAdminPremiumStyles">
 <link rel="stylesheet" href="css/workshop-mobile.css?v=20261130-premium-11">
 <link rel="stylesheet" href="css/workshop-location-consent.css?v=20261130-1">
 <link rel="stylesheet" href="css/app-loading.css?v=20261130-2">
@@ -1882,6 +1882,7 @@
         <button type="button" class="camera-action-btn btn-close-cam" onclick="closeCustomCameraModal(false)" aria-label="Đóng camera" title="Đóng camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         <div class="camera-heading"><span>TASCO DLK · ẢNH HỒ SƠ</span><div class="camera-current-category" id="cameraActiveCategoryText">Chụp ảnh hồ sơ</div></div>
         <div class="camera-header-actions">
+          <button type="button" class="camera-action-btn camera-orientation-btn" id="cameraOrientationButton" onclick="cycleCameraPhotoOrientation()" aria-label="Hướng ảnh: Tự động. Chạm để đổi" title="Hướng ảnh: Tự động">Tự động</button>
           <button type="button" class="camera-action-btn btn-flash-cam" id="btnToggleCameraFlash" onclick="toggleCustomCameraTorch()" aria-label="Bật hoặc tắt đèn flash" title="Bật/Tắt Flash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></svg></button>
           <button type="button" class="camera-action-btn btn-switch-cam" onclick="switchCustomCamera()" aria-label="Đổi camera trước hoặc sau" title="Đổi camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M19.5 12a7.5 7.5 0 0 0-12.8-5.3L4 9M4.5 12a7.5 7.5 0 0 0 12.8 5.3L20 15"/></svg></button>
         </div>
@@ -1947,7 +1948,7 @@
   <script src="js/features/claims/case-management.js"></script>
   <script src="js/features/workshop/portal.js?v=20261130-tire-1"></script>
   <script src="js/features/workshop/location-consent.js?v=20261130-1"></script>
-  <script src="js/features/evidence/camera.js?v=20261130-watermark-size-4"></script>
+  <script src="js/features/evidence/camera.js?v=20261130-orientation-5"></script>
   <script src="js/features/evidence/uploads.js"></script>
   <script src="js/features/workshop/results.js"></script>
   <script src="js/core/ui.js?v=20261130-loading-1"></script>

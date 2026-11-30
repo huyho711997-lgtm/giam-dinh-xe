@@ -234,6 +234,7 @@ async function addWatermarkToImageFile(file,categoryName,options={}) {
 }
 
 let cameraOrientationLastAt=0;
+let cameraOrientationOverride=null;
 function cameraHandleDeviceOrientation(event) {
   // Sự kiện đến ~60 lần/giây; tư thế cầm máy chỉ cần cập nhật vài lần mỗi giây.
   const nowAt=performance.now();if(nowAt-cameraOrientationLastAt<200)return;cameraOrientationLastAt=nowAt;
@@ -252,21 +253,35 @@ function startCameraOrientationSensor() {
   const listen=()=>{if(session===cameraUiState.session&&document.getElementById('customCameraModal')?.style.display!=='none')window.addEventListener('deviceorientation',cameraHandleDeviceOrientation);};
   if(typeof Sensor.requestPermission!=='function'){listen();return;}
   // Called synchronously from the camera-opening tap, as Safari requires a user gesture.
-  if(!cameraUiState.sensorPermission){try{cameraUiState.sensorPermission=Sensor.requestPermission().catch(()=>'denied');}catch(_){return;}}
-  cameraUiState.sensorPermission.then(permission=>{if(permission==='granted')listen();});
+  if(!cameraUiState.sensorPermission){try{cameraUiState.sensorPermission=Sensor.requestPermission().catch(()=>null);}catch(_){cameraUiState.sensorPermission=null;return;}}
+  cameraUiState.sensorPermission.then(permission=>{if(permission==='granted')listen();else cameraUiState.sensorPermission=null;});
 }
 
 function cameraFrameOrientation(video,usePhysical=true) {
   const viewport=window.visualViewport,width=viewport?.width||innerWidth,height=viewport?.height||innerHeight;
   const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches);
   const legacyAngle=typeof window.orientation==='number'?window.orientation:null;
-  const physical=usePhysical&&mobile&&cameraUiState.physicalOrientation&&Date.now()-cameraUiState.physicalOrientation.at<2500?cameraUiState.physicalOrientation:null;
+  // Giữ hướng cuối cùng suốt phiên: một số trình duyệt ngừng phát sự kiện khi máy đứng yên.
+  const physical=usePhysical&&mobile?(cameraOrientationOverride||cameraUiState.physicalOrientation):null;
   const angle=((physical?.angle??legacyAngle??screen.orientation?.angle??0)%360+360)%360;
   const landscape=physical?physical.orientation==='landscape':width>height,nativeLandscape=video.videoWidth>video.videoHeight;
   // Rotate pixels only when a mobile browser keeps the previous orientation's frame size.
   // Matching frames already include the browser's rotation and must pass through unchanged.
   const rotation=!mobile||landscape===nativeLandscape||video.videoWidth===video.videoHeight?0:landscape?(angle===270?90:-90):(angle===180?-90:90);
   return {orientation:landscape?'landscape':'portrait',angle,rotation,width:rotation?video.videoHeight:video.videoWidth,height:rotation?video.videoWidth:video.videoHeight};
+}
+
+function cycleCameraPhotoOrientation() {
+  const choices=[null,{orientation:'landscape',angle:90},{orientation:'landscape',angle:270},{orientation:'portrait',angle:0}];
+  const index=choices.findIndex(option=>option?.orientation===cameraOrientationOverride?.orientation&&option?.angle===cameraOrientationOverride?.angle);
+  cameraOrientationOverride=choices[(index+1)%choices.length];
+  syncCameraOrientationButton();
+}
+
+function syncCameraOrientationButton() {
+  const button=document.getElementById('cameraOrientationButton');if(!button)return;
+  const label=!cameraOrientationOverride?'Tự động':cameraOrientationOverride.orientation==='portrait'?'Dọc':cameraOrientationOverride.angle===90?'Ngang trái':'Ngang phải';
+  button.textContent=label;button.setAttribute('aria-label','Hướng ảnh: '+label+'. Chạm để đổi');button.title='Hướng ảnh: '+label;
 }
 
 function syncCameraFramePreview(video) {
@@ -301,7 +316,7 @@ function syncCameraPhotoTray() {
 function onCustomCameraOpen() {
   cameraUiState.session++;cameraUiState.captureBusy=false;
   cameraUiState.previousOverflow=document.body.style.overflow;cameraUiState.previousFocus=document.activeElement;
-  cameraUiState.physicalOrientation=null;startCameraOrientationSensor();
+  cameraUiState.physicalOrientation=null;cameraOrientationOverride=null;cameraOrientationLastAt=0;syncCameraOrientationButton();startCameraOrientationSensor();
   document.body.style.overflow='hidden';
   updateCameraLocationUI(null,true);syncCameraPhotoTray();syncCameraViewport();
   document.querySelector('#customCameraModal .btn-close-cam')?.focus({preventScroll:true});
@@ -309,7 +324,7 @@ function onCustomCameraOpen() {
 
 function onCustomCameraClose() {
   cameraUiState.session++;cameraUiState.captureBusy=false;
-  window.removeEventListener('deviceorientation',cameraHandleDeviceOrientation);cameraUiState.physicalOrientation=null;
+  window.removeEventListener('deviceorientation',cameraHandleDeviceOrientation);cameraUiState.physicalOrientation=null;cameraOrientationOverride=null;
   if(cameraUiState.previousOverflow!==null)document.body.style.overflow=cameraUiState.previousOverflow;
   cameraUiState.previousOverflow=null;
   cameraUiState.previousFocus?.focus?.({preventScroll:true});cameraUiState.previousFocus=null;
