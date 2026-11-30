@@ -26,17 +26,13 @@
 .workshop-sticky .garage-progress-percent { padding:5px 9px; border:1px solid var(--ws-gold-line); border-radius:9px; color:var(--primary); background:var(--ws-gold-soft); font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; }
 .workshop-sticky .workshop-progress-track { position:relative; height:6px; margin-bottom:15px; overflow:hidden; border-radius:999px; background:color-mix(in srgb,var(--text-muted) 15%,transparent); }
 .workshop-sticky #garageProgressFill { position:relative; height:100%; border-radius:inherit; background:linear-gradient(90deg,#b8914a,#e6c685); transition:width .7s var(--ws-ease); }
-.workshop-chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:4px; align-items:stretch; }
+.workshop-chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; align-items:stretch; }
 .workshop-chips button { min-width:0; min-height:42px; display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:5px 6px; border:1px solid var(--border); border-radius:11px; color:var(--text-muted); background:var(--surface-soft); font-family:inherit; font-size:11px; font-weight:650; line-height:1.2; cursor:pointer; white-space:nowrap; transition:background .25s var(--ws-ease),color .2s,border-color .2s,transform .15s; }
 .workshop-chips button b { color:inherit; font-size:10.5px; font-weight:800; font-variant-numeric:tabular-nums; }
 .workshop-chips button:active { transform:scale(.97); }
 .workshop-chips button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
 .workshop-chips button[aria-pressed="true"] { color:var(--text-main); border-color:var(--ws-gold-line); background:var(--ws-gold-soft); box-shadow:inset 0 -2px 0 var(--primary); }
 .workshop-chips button[aria-pressed="true"] b { color:var(--primary); }
-.workshop-chips .workshop-next { gap:3px; padding:5px 10px; border-color:transparent; color:#fffaf0; background:#293f36; box-shadow:0 5px 12px -7px rgba(32,54,45,.55); font-weight:750; }
-.workshop-chips .workshop-next svg { width:13px; height:13px; flex:0 0 13px; transition:transform .25s var(--ws-ease); }
-.workshop-chips .workshop-next:hover svg { transform:translateX(2px); }
-.workshop-chips .workshop-next:disabled { opacity:.45; box-shadow:none; cursor:default; }
 
 /* ---- Thanh công cụ danh sách ---- */
 [data-garage-portal="active"] .workshop-toolbar-icon { display:none; }
@@ -88,8 +84,6 @@
 @keyframes wsReveal { from { opacity:0; transform:translateY(-6px) scaleY(.97); } to { opacity:1; transform:none; } }
 [data-garage-portal="active"] .evidence-request-body .evidence-upload-actions .btn-premium,[data-garage-portal="active"] .workshop-plan-button { transition:transform .18s var(--ws-ease),background .25s,border-color .25s,box-shadow .25s; }
 [data-garage-portal="active"] .evidence-request-body button:active { transform:scale(.97); }
-.evidence-request-card.is-spotlight { animation:workshopSpot 1.9s ease; }
-@keyframes workshopSpot { 0%,55% { box-shadow:0 0 0 4px rgba(216,180,109,.5),0 14px 30px -16px rgba(179,140,67,.6) !important; } 100% { box-shadow:0 0 0 0 rgba(216,180,109,0); } }
 
 /* ---- Thanh hành động dưới ---- */
 .workshop-bottom-percent { display:none; }
@@ -120,12 +114,9 @@ html:has([data-garage-portal="active"]),body:has([data-garage-portal="active"]),
 }
 @media(max-width:480px) {
   .workshop-sticky { padding:14px; }
-  .workshop-chips { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .workshop-chips .workshop-next { grid-column:1 / -1; min-height:38px; }
 }
 @media(prefers-reduced-motion:reduce) {
   [data-garage-portal="active"] *,.workshop-sticky * { animation:none !important; transition:none !important; }
-  .evidence-request-card.is-spotlight { outline:2px solid var(--primary); }
 }
 
 /* Điện thoại: bỏ làm mờ nền (backdrop-filter) ở thanh dính & thanh dưới — rất tốn GPU, gây giật khi cuộn/mở trang. */
