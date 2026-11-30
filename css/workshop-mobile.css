@@ -105,7 +105,11 @@
 .is-single-group .evidence-group-section { margin-top:0 !important; }
 
 /* Cho phép sticky theo cuộn trang: bỏ vùng cuộn lồng trên app-container/body. */
-html:has([data-garage-portal="active"]),body:has([data-garage-portal="active"]),body:has([data-garage-portal="active"]) .app-container { overflow:visible !important; overflow-x:clip !important; }
+html:has([data-garage-portal="active"]),body:has([data-garage-portal="active"]),body:has([data-garage-portal="active"]) .app-container { overflow:visible !important; overflow-x:hidden !important; overflow-x:clip !important; }
+/* Khóa thao tác trượt ngang của trang, vẫn cho cuộn dọc và phóng to bằng hai ngón. */
+html:has([data-garage-portal="active"]),body:has([data-garage-portal="active"]) { touch-action:pan-y pinch-zoom; overscroll-behavior-x:none; }
+body:has([data-garage-portal="active"]) .app-container,[data-garage-portal="active"].portal-shell { max-width:100%; min-width:0; box-sizing:border-box; }
+[data-garage-portal="active"] .focus-portal-layout,[data-garage-portal="active"] .workshop-workspace { min-width:0; max-width:100%; }
 
 @media(max-width:1050px) {
   .workshop-sticky { top:calc(env(safe-area-inset-top) + 4px); }
