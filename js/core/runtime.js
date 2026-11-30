@@ -114,7 +114,7 @@ let cachedCasesPayload = null;
       const lightboxEl = document.getElementById('lightbox');
       const isLightboxOpen = lightboxEl && lightboxEl.classList.contains('show');
       if (isLightboxOpen) {
-        if (event.key === 'Escape') { event.preventDefault(); closeLightbox(); return; }
+        if (event.key === 'Escape') { event.preventDefault(); return; }
         if (event.key === 'ArrowLeft') { event.preventDefault(); navigateLightbox(-1); return; }
         if (event.key === 'ArrowRight') { event.preventDefault(); navigateLightbox(1); return; }
         if (event.key === '+' || event.key === '=') { event.preventDefault(); lightboxZoom(1); return; }
@@ -475,7 +475,9 @@ document.getElementById('customCameraVideo')?.addEventListener('loadedmetadata',
       const lightboxContainer = document.getElementById('lightbox');
       if (lightboxContainer) {
         lightboxContainer.addEventListener('touchstart', handleLightboxTouchStart, { passive: true });
+        lightboxContainer.addEventListener('touchmove', handleLightboxTouchMove, { passive: false });
         lightboxContainer.addEventListener('touchend', handleLightboxTouchEnd, { passive: true });
+        lightboxContainer.addEventListener('touchcancel', handleLightboxTouchCancel, { passive: true });
         lightboxContainer.addEventListener('wheel', (e) => {
           if (!lightboxContainer.classList.contains('show')) return;
           e.preventDefault();

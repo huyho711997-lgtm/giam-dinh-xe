@@ -1,11 +1,12 @@
     let lightboxDocumentOptions = null;
     let lightboxLoadSequence = 0;
     let lightboxReturnFocus = null;
+    let lightboxOffsetX = 0, lightboxOffsetY = 0, lightboxTouch = null;
 
     function applyLightboxTransform() {
       const img = document.getElementById('lightboxImg');
       if (!img) return;
-      img.style.transform = `scale(${lightboxZoomLevel}) rotate(${lightboxRotation}deg)`;
+      img.style.transform = `translate(${lightboxOffsetX}px, ${lightboxOffsetY}px) scale(${lightboxZoomLevel}) rotate(${lightboxRotation}deg)`;
       const label = document.getElementById('lightboxZoomLabel');
       if (label) label.textContent = Math.round(lightboxZoomLevel * 100) + '%';
     }
@@ -18,6 +19,7 @@
       } else {
         lightboxZoomLevel = Math.max(0.2, lightboxZoomLevel - step);
       }
+      if (lightboxZoomLevel <= 1) lightboxOffsetX = lightboxOffsetY = 0;
       applyLightboxTransform();
     }
 
@@ -31,6 +33,7 @@
     function lightboxResetTransform() {
       lightboxZoomLevel = 1;
       lightboxRotation = 0;
+      lightboxOffsetX = lightboxOffsetY = 0;
       applyLightboxTransform();
     }
 
@@ -86,6 +89,9 @@
       lightboxRequestIndex = null;
       lightboxZoomLevel = 1;
       lightboxRotation = 0;
+      lightboxOffsetX = lightboxOffsetY = 0;
+      lightboxTouch = null;
+      lightboxContainer?.classList.remove('is-gesturing');
       options?.onClose?.();
       if (lightboxReturnFocus?.isConnected) lightboxReturnFocus.focus({preventScroll:true});
       lightboxReturnFocus = null;
@@ -97,6 +103,7 @@
       if (!img) return;
       lightboxZoomLevel = 1;
       lightboxRotation = 0;
+      lightboxOffsetX = lightboxOffsetY = 0;
       applyLightboxTransform();
       
       if(lightboxUrls[lightboxCurrentIndex])img.src=lightboxUrls[lightboxCurrentIndex];else img.removeAttribute('src');
@@ -198,22 +205,59 @@
     }
 
 
-    function handleLightboxTouchStart(e) {
-      lightboxTouchStartX = e.changedTouches[0].screenX;
+    function lightboxTouchDistance(touches) {
+      return Math.hypot(touches[1].clientX - touches[0].clientX, touches[1].clientY - touches[0].clientY);
     }
 
+    function handleLightboxTouchStart(e) {
+      if (!e.currentTarget.classList.contains('show') || e.target.closest('button, .lightbox-thumbnails-indicator, .lightbox-toolbar')) return;
+      if (e.touches.length >= 2) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        lightboxTouch = { mode:'pinch', distance:lightboxTouchDistance(e.touches), zoom:lightboxZoomLevel,
+          x:(e.touches[0].clientX + e.touches[1].clientX)/2, y:(e.touches[0].clientY + e.touches[1].clientY)/2,
+          centerX:rect.left + rect.width/2, centerY:rect.top + rect.height/2, offsetX:lightboxOffsetX, offsetY:lightboxOffsetY };
+        e.currentTarget.classList.add('is-gesturing');
+      } else if (e.touches.length === 1 && !lightboxTouch) {
+        lightboxTouch = { mode:lightboxZoomLevel > 1 ? 'pan' : 'swipe', x:e.touches[0].clientX, y:e.touches[0].clientY, offsetX:lightboxOffsetX, offsetY:lightboxOffsetY };
+        if (lightboxTouch.mode === 'pan') e.currentTarget.classList.add('is-gesturing');
+      }
+    }
+
+    function handleLightboxTouchMove(e) {
+      if (!lightboxTouch) return;
+      if (lightboxTouch.mode === 'pinch' && e.touches.length >= 2 && lightboxTouch.distance > 0) {
+        if (e.cancelable) e.preventDefault();
+        const ratio = lightboxTouchDistance(e.touches) / lightboxTouch.distance;
+        lightboxZoomLevel = Math.max(.2, Math.min(5, lightboxTouch.zoom * ratio));
+        const scale = lightboxZoomLevel / lightboxTouch.zoom;
+        const x = (e.touches[0].clientX + e.touches[1].clientX)/2, y = (e.touches[0].clientY + e.touches[1].clientY)/2;
+        lightboxOffsetX = x - lightboxTouch.centerX - (lightboxTouch.x - lightboxTouch.centerX - lightboxTouch.offsetX) * scale;
+        lightboxOffsetY = y - lightboxTouch.centerY - (lightboxTouch.y - lightboxTouch.centerY - lightboxTouch.offsetY) * scale;
+        applyLightboxTransform();
+      } else if (lightboxTouch.mode === 'pan' && e.touches.length === 1) {
+        if (e.cancelable) e.preventDefault();
+        lightboxOffsetX = lightboxTouch.offsetX + e.touches[0].clientX - lightboxTouch.x;
+        lightboxOffsetY = lightboxTouch.offsetY + e.touches[0].clientY - lightboxTouch.y;
+        applyLightboxTransform();
+      }
+    }
 
     function handleLightboxTouchEnd(e) {
-      lightboxTouchEndX = e.changedTouches[0].screenX;
-      handleLightboxSwipeGesture();
+      if (!lightboxTouch) return;
+      if (lightboxTouch.mode === 'pinch') {
+        if (e.touches.length) { lightboxTouch.mode = 'wait'; return; }
+        if (lightboxZoomLevel <= 1) { lightboxOffsetX = lightboxOffsetY = 0; applyLightboxTransform(); }
+      } else if (lightboxTouch.mode === 'swipe' && e.touches.length === 0 && e.changedTouches.length) {
+        const dx = e.changedTouches[0].clientX - lightboxTouch.x, dy = e.changedTouches[0].clientY - lightboxTouch.y;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) navigateLightbox(dx < 0 ? 1 : -1);
+      }
+      if (!e.touches.length) {
+        if (lightboxTouch.mode === 'wait' && lightboxZoomLevel <= 1) { lightboxOffsetX = lightboxOffsetY = 0; applyLightboxTransform(); }
+        lightboxTouch = null; e.currentTarget.classList.remove('is-gesturing');
+      }
     }
 
-
-    function handleLightboxSwipeGesture() {
-      const threshold = 55;
-      if (lightboxTouchEndX < lightboxTouchStartX - threshold) {
-        navigateLightbox(1);
-      } else if (lightboxTouchEndX > lightboxTouchStartX + threshold) {
-        navigateLightbox(-1);
-      }
+    function handleLightboxTouchCancel(e) {
+      lightboxTouch = null;
+      e.currentTarget.classList.remove('is-gesturing');
     }
