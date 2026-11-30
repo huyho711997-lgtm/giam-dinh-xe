@@ -278,19 +278,23 @@
       const confirmAction = await showConfirmModal('Xóa hạng mục', `Bạn có chắc muốn xóa hạng mục "${item.tenHangMuc}" khỏi danh sách?`);
       if (!confirmAction) return;
 
-      localActiveRequestedItems.splice(itemIndex, 1);
-      localActiveRequestedItems.forEach((it, idx) => { it.thuTu = idx + 1; });
+      // Làm việc trên bản sao đã loại giá trị undefined (Firebase từ chối undefined); chỉ cập nhật local sau khi ghi thành công.
+      const nextItems = JSON.parse(JSON.stringify(localActiveRequestedItems.filter((_, idx) => idx !== itemIndex)));
+      nextItems.forEach((it, idx) => { it.thuTu = idx + 1; });
 
       try {
         toggleUploadOverlay(true, 'Đang xóa hạng mục...', 'Đồng bộ dữ liệu...', 40);
-        await dbNodeInstance.ref(`cases/${localActiveCaseNode.idCa}/hangMucYeuCauAnh`).set(localActiveRequestedItems);
-        await dbNodeInstance.ref(`cases/${localActiveCaseNode.idCa}/soLuongHangMucYeuCauAnh`).set(localActiveRequestedItems.length);
-        
-        triggerToast('Đã xóa hạng mục thành công.', 'warning');
+        await dbNodeInstance.ref(`cases/${localActiveCaseNode.idCa}/hangMucYeuCauAnh`).set(nextItems);
+        localActiveRequestedItems = nextItems;
+        if (window.gaDamageOpen) window.gaDamageOpen = {};
+        if (window.gaGalleryOpen) window.gaGalleryOpen = {};
+        try { await dbNodeInstance.ref(`cases/${localActiveCaseNode.idCa}/soLuongHangMucYeuCauAnh`).set(nextItems.length); } catch (countErr) { console.warn(countErr); }
+        triggerToast('Đã xóa hạng mục thành công.', 'success');
         renderPortalGarageInteractiveInputView();
       } catch (err) {
         console.error(err);
-        triggerToast('Lỗi xóa hạng mục: ' + err.message, 'error');
+        const reason = /permission/i.test(String(err && err.message)) ? 'Hồ sơ đã khóa hoặc không đủ quyền ghi.' : (err && err.message) || 'Không rõ nguyên nhân.';
+        triggerToast('Chưa xóa được hạng mục: ' + reason, 'error');
       } finally {
         toggleUploadOverlay(false);
       }

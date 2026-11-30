@@ -1185,3 +1185,10 @@ body.light-mode [data-garage-portal="active"] { --border:rgba(28,31,38,.09); }
 .sn-bar__actions .btn-premium { width: auto !important; padding: 0 20px !important; height: 42px; font-size: 13px; }
 @media (max-width: 1100px) { .sn-layout { grid-template-columns: 1fr; } .sn-side { position: static; order: -1; } }
 @media (max-width: 720px) { .sn-admin { padding: 16px; } .sn-modes { grid-template-columns: 1fr; } .sn-date { flex-wrap: wrap; } }
+
+/* Máy đang khóa xoay nhưng cầm ngang: xoay nguyên giao diện camera 90° để bố cục ngang hiển thị đúng chiều. */
+.custom-camera-modal[data-ui-rotate] { position:fixed !important; inset:auto !important; top:50% !important; left:50% !important; width:var(--camera-viewport-width) !important; height:var(--camera-viewport-height) !important; }
+.custom-camera-modal[data-ui-rotate="90"] { transform:translate(-50%,-50%) rotate(90deg) !important; }
+.custom-camera-modal[data-ui-rotate="-90"] { transform:translate(-50%,-50%) rotate(-90deg) !important; }
+.custom-camera-modal[data-ui-rotate] .camera-overlay-header { padding:12px 16px 16px; }
+.custom-camera-modal[data-ui-rotate] .camera-footer { padding:12px 14px 12px 12px; }

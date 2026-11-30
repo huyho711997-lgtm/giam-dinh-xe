@@ -244,7 +244,11 @@ function cameraHandleDeviceOrientation(event) {
   let physical=null;
   if(Math.abs(x)>.45&&Math.abs(x)>Math.abs(y)*1.25)physical={orientation:'landscape',angle:x>0?270:90,at:Date.now()};
   else if(Math.abs(y)>.45&&Math.abs(y)>Math.abs(x)*1.25)physical={orientation:'portrait',angle:y>0?0:180,at:Date.now()};
-  if(physical)cameraUiState.physicalOrientation=physical;
+  if(physical){
+    const changed=cameraUiState.physicalOrientation?.orientation!==physical.orientation||cameraUiState.physicalOrientation?.angle!==physical.angle;
+    cameraUiState.physicalOrientation=physical;
+    if(changed)syncCameraViewport();
+  }
 }
 
 function startCameraOrientationSensor() {
@@ -275,7 +279,7 @@ function cycleCameraPhotoOrientation() {
   const choices=[null,{orientation:'landscape',angle:90},{orientation:'landscape',angle:270},{orientation:'portrait',angle:0}];
   const index=choices.findIndex(option=>option?.orientation===cameraOrientationOverride?.orientation&&option?.angle===cameraOrientationOverride?.angle);
   cameraOrientationOverride=choices[(index+1)%choices.length];
-  syncCameraOrientationButton();
+  syncCameraOrientationButton();syncCameraViewport();
 }
 
 function syncCameraOrientationButton() {
@@ -287,7 +291,7 @@ function syncCameraOrientationButton() {
 function syncCameraFramePreview(video) {
   if(!video)return;
   // A screen locked in portrait keeps its visual coordinates; the saved photo can still be landscape.
-  const frame=cameraFrameOrientation(video,false),container=video.parentElement;
+  const frame=cameraFrameOrientation(video,Boolean(cameraUiRotation)),container=video.parentElement;
   video.dataset.rotation=String(frame.rotation);
   if(frame.rotation&&container){
     video.style.position='absolute';video.style.left='50%';video.style.top='50%';
@@ -296,11 +300,21 @@ function syncCameraFramePreview(video) {
   }else{for(const property of ['position','left','top','width','height','transform'])video.style.removeProperty(property);}
 }
 
+let cameraUiRotation=0;
 function syncCameraViewport() {
   const modal=document.getElementById('customCameraModal');if(!modal||modal.style.display==='none')return;
   const viewport=window.visualViewport,width=viewport?.width||innerWidth,height=viewport?.height||innerHeight;
-  modal.style.setProperty('--camera-viewport-width',width+'px');modal.style.setProperty('--camera-viewport-height',height+'px');
-  modal.dataset.orientation=width>height?'landscape':'portrait';
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches);
+  // Khóa xoay màn hình: viewport vẫn dọc dù máy đang nằm ngang → xoay cả giao diện camera 90° theo hướng cầm máy.
+  const physical=mobile?(cameraOrientationOverride||cameraUiState.physicalOrientation):null;
+  cameraUiRotation=width<=height&&physical?.orientation==='landscape'?(physical.angle===90?90:-90):0;
+  if(cameraUiRotation){
+    modal.style.setProperty('--camera-viewport-width',height+'px');modal.style.setProperty('--camera-viewport-height',width+'px');
+    modal.dataset.orientation='landscape';modal.dataset.uiRotate=String(cameraUiRotation);
+  }else{
+    modal.style.setProperty('--camera-viewport-width',width+'px');modal.style.setProperty('--camera-viewport-height',height+'px');
+    modal.dataset.orientation=width>height?'landscape':'portrait';delete modal.dataset.uiRotate;
+  }
   const video=document.getElementById('customCameraVideo'),shutter=document.getElementById('cameraCaptureButton');
   syncCameraFramePreview(video);
   if(shutter)shutter.disabled=cameraUiState.captureBusy||!customCameraStream||!video?.videoWidth||!video?.videoHeight;
