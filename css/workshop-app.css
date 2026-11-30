@@ -227,3 +227,16 @@ body:not(.light-mode):has(.ga-app) { background: #0d1220; }
 .ga-pill { padding: 8px 13px; border-radius: 999px; border: 1.5px solid var(--ga-line); background: transparent; color: var(--ga-text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .ga-pill[aria-pressed="true"] { background: var(--ga-navy); border-color: var(--ga-navy); color: #fff; }
 .ga-add { margin-top: 4px; }
+
+/* Thêm bộ phận: nút gọn, mở form khi cần; trạng thái rỗng có hướng dẫn riêng. */
+.ga-add { background: transparent; border: 0; box-shadow: none; padding: 0; display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.ga-add-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border-radius: 16px; border: 1.5px dashed color-mix(in srgb, var(--ga-accent) 55%, var(--ga-line)); background: color-mix(in srgb, var(--ga-accent) 6%, transparent); color: var(--ga-accent); font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
+.ga-add.is-open .ga-add-toggle { display: none; }
+.ga-add-form { display: none; flex-direction: column; gap: 10px; background: var(--ga-card); border: 1px solid var(--ga-line); border-radius: 18px; padding: 14px; box-shadow: var(--ga-shadow); }
+.ga-add.is-open .ga-add-form { display: flex; }
+.ga-add-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 18px 12px 4px; }
+.ga-add-empty strong { font-size: 14px; font-weight: 750; } .ga-add-empty small { font-size: 12px; color: var(--ga-soft); line-height: 1.45; max-width: 280px; }
+.ga-add-row { display: flex; gap: 8px; } .ga-add-row .ga-btn { flex: none; }
+.ga-chip-btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; }
+.ga-chip-btn svg { color: var(--ga-accent); }
+.ga-add .ga-label { margin: 2px 0 0; }

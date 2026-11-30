@@ -192,14 +192,36 @@ function gaStep(item, index, number, isLast, isDamage) {
     </article></li>`;
 }
 
-function gaAddItemBox() {
-  const chips = ['Vè trước trái', 'Cản trước', 'Đèn pha', 'Gương chiếu hậu', 'Cánh cửa']
-    .map(name => `<button type="button" class="ga-chip-btn" onclick="(function(b){var i=document.getElementById('txtGarageNewItemName');if(!i)return;i.value=b.textContent;i.focus();})(this)">${name}</button>`).join('');
-  return `<section class="ga-card ga-add" aria-label="Thêm bộ phận tổn thất">
-    <h3>Thêm bộ phận tổn thất khác</h3><p>Bộ phận phát sinh tại xưởng chưa có trong danh sách trên.</p>
-    <div class="ga-add-row"><input id="txtGarageNewItemName" class="ga-input" type="text" enterkeyhint="done" autocomplete="off" aria-label="Tên bộ phận" placeholder="Tên bộ phận, ví dụ: Vè trước trái" onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}">
-      <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="triggerAddNewGarageItemFromPortal()">${gaIcon(GA_ICONS.plus, 17)}<span>Thêm</span></button></div>
-    <div class="ga-chips">${chips}</div></section>`;
+function gaToggleAddItem(open) {
+  const wrap = document.getElementById('gaAddWrap');
+  if (!wrap) return;
+  const show = typeof open === 'boolean' ? open : !wrap.classList.contains('is-open');
+  wrap.classList.toggle('is-open', show);
+  const input = document.getElementById('txtGarageNewItemName');
+  if (show && input) setTimeout(() => input.focus(), 50);
+}
+
+function gaQuickAddItem(name) {
+  const input = document.getElementById('txtGarageNewItemName');
+  if (!input) return;
+  input.value = name;
+  triggerAddNewGarageItemFromPortal();
+}
+
+function gaAddItemBox(isEmpty) {
+  const existing = new Set(localActiveRequestedItems.map(item => String(item.tenHangMuc || '').trim().toLowerCase()));
+  const chips = ['Vè trước trái', 'Cản trước', 'Đèn pha', 'Gương chiếu hậu', 'Cánh cửa', 'Mui xe', 'Cản sau']
+    .filter(name => !existing.has(name.toLowerCase()))
+    .map(name => `<button type="button" class="ga-chip-btn" data-name="${escapeAttributeData(name)}" onclick="gaQuickAddItem(this.dataset.name)">${gaIcon(GA_ICONS.plus, 13)}${escapeHtmlOutput(name)}</button>`).join('');
+  return `<section class="ga-add${isEmpty ? ' is-open is-empty' : ''}" id="gaAddWrap" aria-label="Thêm bộ phận tổn thất">
+    ${isEmpty
+      ? `<div class="ga-add-empty"><span class="ga-task-icon ga-tone-amber">${gaIcon(GA_ICONS.wrench, 22)}</span><strong>Chưa có bộ phận tổn thất nào</strong><small>Thêm bộ phận bị hư hỏng để bắt đầu chụp ảnh và đề xuất phương án.</small></div>`
+      : `<button type="button" class="ga-add-toggle" onclick="gaToggleAddItem()">${gaIcon(GA_ICONS.plus, 18)}<span>Thêm bộ phận tổn thất khác</span></button>`}
+    <div class="ga-add-form">
+      <div class="ga-add-row"><input id="txtGarageNewItemName" class="ga-input" type="text" enterkeyhint="done" autocomplete="off" aria-label="Tên bộ phận" placeholder="Nhập tên bộ phận..." onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}">
+        <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="triggerAddNewGarageItemFromPortal()">${gaIcon(GA_ICONS.plus, 17)}<span>Thêm</span></button></div>
+      ${chips ? `<span class="ga-label">Chạm để thêm nhanh</span><div class="ga-chips">${chips}</div>` : ''}
+    </div></section>`;
 }
 
 function gaRenderTask(key) {
@@ -207,10 +229,10 @@ function gaRenderTask(key) {
   const indices = gaGroupIndices(key);
   const stats = gaGroupStats(key);
   const steps = indices.map((idx, n) => gaStep(localActiveRequestedItems[idx], idx, n + 1, n === indices.length - 1, key === 'damages')).join('');
-  const empty = indices.length ? '' : '<p class="ga-empty">Chưa có hạng mục nào trong nhóm này.</p>';
+  const empty = indices.length || key === 'damages' ? '' : '<p class="ga-empty">Chưa có hạng mục nào trong nhóm này.</p>';
   return `${gaAppbar('Quy trình giám định', { back: true })}
     <main class="ga-scroll"><section class="ga-card ga-task-head"><span class="ga-task-icon ga-tone-${key === 'documents' ? 'blue' : key === 'overall' ? 'green' : 'amber'}">${gaIcon(group.icon, 20)}</span><div><strong>${group.title}</strong><small id="gaTaskCount">${stats.done}/${stats.total} hạng mục đã chụp</small></div></section>
-      <ol class="ga-steps">${steps}</ol>${empty}${key === 'damages' ? gaAddItemBox() : ''}</main>${gaFooter(key)}`;
+      <ol class="ga-steps">${steps}</ol>${empty}${key === 'damages' ? gaAddItemBox(!indices.length) : ''}</main>${gaFooter(key)}`;
 }
 
 /* ---------- Bể ảnh & thông tin ---------- */
@@ -297,5 +319,7 @@ function syncGarageAppFlow() {
 }
 
 window.garageGoto = garageGoto;
+window.gaToggleAddItem = gaToggleAddItem;
+window.gaQuickAddItem = gaQuickAddItem;
 window.renderGarageApp = renderGarageApp;
 window.syncGarageAppFlow = syncGarageAppFlow;
