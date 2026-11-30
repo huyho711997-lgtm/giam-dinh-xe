@@ -307,3 +307,7 @@ body:not(.light-mode):has(.ga-app) { background: #0d1220; }
 .ga-step-card.is-complete .ga-step-head { cursor: pointer; }
 .ga-step-card.is-complete .ga-step-chev { display: block; }
 .ga-step-card.is-gallery-open .ga-step-chev { transform: rotate(180deg); }
+/* Cảnh báo chưa chọn phương án; ẩn nút xóa khi hạng mục đã có ảnh */
+.ga-plan-eyebrow:not(.is-set) { background: color-mix(in srgb, #d64545 12%, transparent); color: #d64545; }
+.ga-step-card.is-complete .ga-del { display: none; }
+body:not(.light-mode) .ga-app .ga-plan-eyebrow:not(.is-set) { color: #ff8a80; }

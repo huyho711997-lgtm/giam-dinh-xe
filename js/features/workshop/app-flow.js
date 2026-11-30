@@ -244,7 +244,7 @@ function gaStep(item, index, number, isLast, isDamage) {
     <span class="ga-step-rail"><span class="ga-step-dot">${done ? gaIcon(GA_ICONS.check, 16) : number}</span>${isLast ? '' : '<span class="ga-step-line"></span>'}</span>
     <article id="evidenceRequestCard_${index}" class="evidence-request-card ga-step-card${done ? ' is-complete' : ''}${done && window.gaGalleryOpen[index] ? ' is-gallery-open' : ''}">
       <header class="ga-step-head" onclick="gaToggleGallery(${index})"><div>${isDamage ? gaPlanEyebrow(item, index) : ''}<h3>${title}</h3>${item.taoBoiGara ? '<small>Garage tự thêm</small>' : ''}</div>
-        <span id="evidenceStatus_${index}" class="evidence-request-status badge-status ga-state ${done ? 'is-done completed' : 'is-todo pending'}">${done ? `${urls.length} ảnh đã lưu` : 'Chưa chụp'}</span>
+        <span id="evidenceStatus_${index}" class="evidence-request-status badge-status ga-state ${done ? 'is-done completed' : 'is-todo pending'}">${done ? `${urls.length} ảnh` : 'Chưa chụp'}</span>
         <svg class="ga-step-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         ${canDelete ? `<button type="button" class="ga-icon-btn ga-del" aria-label="Xóa hạng mục" onclick="triggerRemoveGarageCustomItem(${index})">${gaIcon(GA_ICONS.trash, 17)}</button>` : ''}</header>
       <input id="garageEvidenceInput_${index}" class="garage-evidence-input" data-request-index="${index}" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden />

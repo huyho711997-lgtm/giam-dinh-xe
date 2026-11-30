@@ -93,7 +93,7 @@
         const item = localActiveRequestedItems[index];
         const urls = normalizeEvidenceImageUrls(item);
         statusNode.className = `evidence-request-status badge-status ${urls.length ? 'completed' : 'pending'}`;
-        statusNode.textContent = urls.length ? `${urls.length} ảnh đã lưu` : 'Chưa có ảnh';
+        statusNode.textContent = urls.length ? `${urls.length} ảnh` : 'Chưa có ảnh';
       }
     }
 
@@ -189,7 +189,7 @@
       const container = document.getElementById(`evidenceGalleryContainer_${index}`);
       if (preview) preview.innerHTML = renderEvidenceGalleryMarkup(item,index);
       if (count) count.textContent = `${urls.length} ảnh`;
-      if (status) { status.className = `evidence-request-status badge-status ${urls.length ? 'completed' : 'pending'}`; status.textContent = urls.length ? `${urls.length} ảnh đã lưu` : 'Chưa có ảnh'; }
+      if (status) { status.className = `evidence-request-status badge-status ${urls.length ? 'completed' : 'pending'}`; status.textContent = urls.length ? `${urls.length} ảnh` : 'Chưa có ảnh'; }
       if (card) card.classList.toggle('is-complete', Boolean(urls.length));
       if (container) container.style.display = urls.length ? 'block' : 'none';
 
