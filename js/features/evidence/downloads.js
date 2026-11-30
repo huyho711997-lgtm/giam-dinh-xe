@@ -20,36 +20,36 @@
 
 
     function filterHangMucRows(searchTerm) {
-      const table = document.getElementById('hangMucEvidenceTable');
-      if (!table) return;
-      const tbody = table.querySelector('tbody');
-      if (!tbody) return;
-      const rows = tbody.querySelectorAll('tr');
+      // Hỗ trợ cả bảng đơn (#hangMucEvidenceTable) lẫn nhiều nhóm (#hangMucEvidenceGroups).
+      const host = document.getElementById('hangMucEvidenceGroups') || document.getElementById('hangMucEvidenceTable');
+      if (!host) return;
       const term = (searchTerm || '').trim().toLowerCase();
       let visibleCount = 0;
 
-      rows.forEach(row => {
+      host.querySelectorAll('tbody tr').forEach(row => {
         if (row.id === 'noHangMucResultRow') { row.remove(); return; }
         const hangMucCell = row.querySelector('td[data-label="Hạng mục"]');
         if (!hangMucCell) return;
         const text = (hangMucCell.textContent || '').toLowerCase();
-        if (!term || text.includes(term)) {
-          row.style.display = '';
-          visibleCount++;
-        } else {
-          row.style.display = 'none';
-        }
+        const match = !term || text.includes(term);
+        row.style.display = match ? '' : 'none';
+        if (match) visibleCount++;
       });
 
-      // Show/hide no-result message
-      const existingNoResult = document.getElementById('noHangMucResultRow');
-      if (existingNoResult) existingNoResult.remove();
+      // Ẩn nhóm không còn dòng nào khớp.
+      host.querySelectorAll('.rs-group').forEach(group => {
+        const hasVisible = Array.from(group.querySelectorAll('tbody tr')).some(r => r.style.display !== 'none');
+        group.style.display = hasVisible ? '' : 'none';
+      });
+
+      const existing = document.getElementById('noHangMucResultMsg');
+      if (existing) existing.remove();
       if (term && visibleCount === 0) {
-        const noResultRow = document.createElement('tr');
-        noResultRow.id = 'noHangMucResultRow';
-        const colCount = table.querySelector('thead tr')?.children.length || 5;
-        noResultRow.innerHTML = '<td colspan="' + colCount + '" style="padding: 36px; text-align: center; color: var(--text-soft); font-size: 13px; font-style: italic;">Không tìm thấy hạng mục nào khớp với "<strong style="color: var(--primary);">' + escapeHtmlOutput(searchTerm) + '</strong>"</td>';
-        tbody.appendChild(noResultRow);
+        const msg = document.createElement('div');
+        msg.id = 'noHangMucResultMsg';
+        msg.className = 'rs-no-result';
+        msg.innerHTML = 'Không tìm thấy hạng mục nào khớp với "<strong>' + escapeHtmlOutput(searchTerm) + '</strong>"';
+        host.appendChild(msg);
       }
     }
 

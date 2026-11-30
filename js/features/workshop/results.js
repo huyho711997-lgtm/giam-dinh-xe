@@ -94,6 +94,62 @@
         }).join('')}</div>`;
       };
 
+      const pad2 = n => String(n).padStart(2, '0');
+      const renderEvidenceRow = (item, index) => {
+        const urls = normalizeEvidenceImageUrls(item);
+        const proposal = item.phuongAnDeXuat
+          ? `<div class="rs-meta ${item.phuongAnDeXuat === 'sua_chua' ? 'is-repair' : 'is-replace'}">${item.phuongAnDeXuat === 'sua_chua' ? ICON_REPAIR + '<span>Đề xuất: Sửa chữa</span>' : ICON_REPLACE + '<span>Đề xuất: Thay thế</span>'}</div>`
+          : '';
+        return `
+          <tr>
+            <td data-label="#" class="rs-col-num"><div class="evidence-request-number rs-num">${String(index+1).padStart(2,'0')}</div></td>
+            <td data-label="Hạng mục" class="rs-col-item">
+              ${getCategoryBadgeMarkup(item.tenHangMuc, item.taoBoiGara)}
+              <strong class="rs-item-name">${escapeHtmlOutput(item.tenHangMuc || `Hạng mục ${index+1}`)}</strong>
+              ${item.mucDoHuHong ? `<div class="rs-meta is-level">${ICON_WARN}<span>Mức độ: ${escapeHtmlOutput(item.mucDoHuHong)}</span></div>` : ''}
+              ${proposal}
+            </td>
+            <td data-label="Hình ảnh minh chứng">${urls.length ? renderThumbs(urls, index) : '<span class="rs-empty">Garage chưa cung cấp ảnh</span>'}</td>
+            <td data-label="Ghi chú" class="rs-col-note"><div class="rs-note">${item.ghiChuGarage ? escapeHtmlOutput(item.ghiChuGarage) : '<span class="rs-empty">Không có ghi chú</span>'}</div></td>
+            <td data-label="Thao tác" class="rs-col-act">${urls.length ? `<button type="button" class="rs-btn" onclick="downloadCategoryImages(${index})">${ICON_DOWNLOAD}<span>Tải về (${urls.length})</span></button>` : '<span class="rs-empty">—</span>'}</td>
+          </tr>`;
+      };
+
+      const GROUP_ORDER = ['overall', 'documents', 'damages'];
+      const GROUP_LABEL = { overall: 'Ảnh tổng thể', documents: 'Giấy tờ', damages: 'Ảnh tổn thất' };
+      const groupBuckets = {};
+      localActiveRequestedItems.forEach((item, index) => {
+        const info = getCategoryGroupInfo(item.tenHangMuc, !!item.taoBoiGara, item);
+        if (!groupBuckets[info.key]) groupBuckets[info.key] = { info, rows: [] };
+        groupBuckets[info.key].rows.push({ item, index });
+      });
+      const groupsMarkup = GROUP_ORDER.filter(key => groupBuckets[key]).map(key => {
+        const { info, rows } = groupBuckets[key];
+        const done = rows.filter(({ item }) => normalizeEvidenceImageUrls(item).length).length;
+        return `
+          <div class="rs-group rs-group--${key}">
+            <div class="rs-group-head">
+              <span class="rs-group-icon" style="color:${info.color};background:${info.badgeBg}">${info.iconSvg}</span>
+              <div class="rs-group-title"><h3>${GROUP_LABEL[key]}</h3><p>${escapeHtmlOutput(info.subtitle)}</p></div>
+              <span class="rs-count-pill">${pad2(done)}/${pad2(rows.length)}</span>
+            </div>
+            <div class="rs-table-shell">
+              <table class="p-table rs-table">
+                <thead>
+                  <tr>
+                    <th class="rs-col-num">#</th>
+                    <th class="rs-col-item">Hạng mục yêu cầu</th>
+                    <th>Hình ảnh minh chứng từ Garage</th>
+                    <th class="rs-col-note">Ghi chú của Gara</th>
+                    <th class="rs-col-act">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>${rows.map(({ item, index }) => renderEvidenceRow(item, index)).join('')}</tbody>
+              </table>
+            </div>
+          </div>`;
+      }).join('');
+
       const evidenceResultsSection = localActiveRequestedItems.length ? `
         <section class="rs-section">
           <div class="rs-section-head">
@@ -110,45 +166,11 @@
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <input type="text" id="searchHangMucInput" placeholder="Tìm kiếm hạng mục... (VD: cản trước, kính, vè...)" oninput="filterHangMucRows(this.value)" autocomplete="off" />
           </div>
-          <div class="rs-table-shell">
-            <table class="p-table rs-table" id="hangMucEvidenceTable">
-              <thead>
-                <tr>
-                  <th class="rs-col-num">#</th>
-                  <th class="rs-col-item">Hạng mục yêu cầu</th>
-                  <th>Hình ảnh minh chứng từ Garage</th>
-                  <th class="rs-col-note">Ghi chú của Gara</th>
-                  <th class="rs-col-act">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${localActiveRequestedItems.map((item, index) => {
-                  const urls = normalizeEvidenceImageUrls(item);
-                  const proposal = item.phuongAnDeXuat
-                    ? `<div class="rs-meta ${item.phuongAnDeXuat === 'sua_chua' ? 'is-repair' : 'is-replace'}">${item.phuongAnDeXuat === 'sua_chua' ? ICON_REPAIR + '<span>Đề xuất: Sửa chữa</span>' : ICON_REPLACE + '<span>Đề xuất: Thay thế</span>'}</div>`
-                    : '';
-                  return `
-                    <tr>
-                      <td data-label="#" class="rs-col-num"><div class="evidence-request-number rs-num">${String(index+1).padStart(2,'0')}</div></td>
-                      <td data-label="Hạng mục" class="rs-col-item">
-                        ${getCategoryBadgeMarkup(item.tenHangMuc, item.taoBoiGara)}
-                        <strong class="rs-item-name">${escapeHtmlOutput(item.tenHangMuc || `Hạng mục ${index+1}`)}</strong>
-                        ${item.mucDoHuHong ? `<div class="rs-meta is-level">${ICON_WARN}<span>Mức độ: ${escapeHtmlOutput(item.mucDoHuHong)}</span></div>` : ''}
-                        ${proposal}
-                      </td>
-                      <td data-label="Hình ảnh minh chứng">${urls.length ? renderThumbs(urls, index) : '<span class="rs-empty">Garage chưa cung cấp ảnh</span>'}</td>
-                      <td data-label="Ghi chú" class="rs-col-note"><div class="rs-note">${item.ghiChuGarage ? escapeHtmlOutput(item.ghiChuGarage) : '<span class="rs-empty">Không có ghi chú</span>'}</div></td>
-                      <td data-label="Thao tác" class="rs-col-act">${urls.length ? `<button type="button" class="rs-btn" onclick="downloadCategoryImages(${index})">${ICON_DOWNLOAD}<span>Tải về (${urls.length})</span></button>` : '<span class="rs-empty">—</span>'}</td>
-                    </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
+          <div class="rs-groups" id="hangMucEvidenceGroups">${groupsMarkup}</div>
         </section>` : '';
 
       const totalItems = localActiveRequestedItems.length;
       const pendingItems = totalItems - completedEvidenceItems;
-      const pad2 = n => String(n).padStart(2, '0');
 
       rootContainer.innerHTML = `
         <div class="portal-shell results-page">

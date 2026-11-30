@@ -87,6 +87,16 @@ body.light-mode .results-page {
 .results-page .rs-tag { display:inline-block; max-width:100%; padding:2px 8px; overflow:hidden; border:1px solid var(--rs-line); border-radius:999px; background:var(--rs-soft); color:var(--rs-muted); font-size:9px; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }
 .results-page .rs-tag.is-matched { color:var(--rs-green); border-color:color-mix(in srgb,var(--rs-green) 35%,var(--rs-line)); background:color-mix(in srgb,var(--rs-green) 10%,var(--rs-paper)); }
 
+/* Nhóm hạng mục */
+.results-page .rs-groups { display:grid; gap:18px; }
+.results-page .rs-group-head { display:flex; align-items:center; gap:12px; margin:0 2px 10px; }
+.results-page .rs-group-icon { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border:1px solid var(--rs-line); border-radius:10px; }
+.results-page .rs-group-title { flex:1; min-width:0; }
+.results-page .rs-group-title h3 { margin:0; color:var(--rs-ink); font-size:13px; font-weight:800; letter-spacing:.02em; text-transform:uppercase; }
+.results-page .rs-group-title p { margin:3px 0 0; color:var(--rs-muted); font-size:11px; line-height:1.5; }
+.results-page .rs-no-result { padding:36px; border:1px solid var(--rs-line); border-radius:18px; background:var(--rs-paper); color:var(--rs-muted); font-size:13px; font-style:italic; text-align:center; }
+.results-page .rs-no-result strong { color:var(--rs-gold); font-style:normal; }
+
 /* Table */
 .results-page .rs-table-shell { overflow-x:auto; border:1px solid var(--rs-line); border-radius:18px; background:var(--rs-paper); box-shadow:var(--rs-shadow); }
 .results-page .rs-table { width:100%; min-width:760px; border-collapse:collapse; font-size:13px; }
