@@ -35,18 +35,22 @@
     }
 
 
-    // Thu gọn / mở rộng thẻ tổng (hero) và từng nhóm hạng mục trên trang kết quả.
-    function toggleResultsCollapse(trigger) {
-      const target = trigger && trigger.closest('.rs-hero, .rs-group');
-      if (!target) return;
-      const collapsed = target.classList.toggle('is-collapsed');
-      target.querySelectorAll(':scope .rs-collapse-btn, :scope > .rs-group-head').forEach(el => el.setAttribute('aria-expanded', String(!collapsed)));
-      const label = target.querySelector('.rs-collapse-btn span');
-      if (label) label.textContent = collapsed ? 'Mở rộng' : 'Thu gọn';
-      const btn = target.querySelector('.rs-collapse-btn');
-      if (btn) btn.setAttribute('aria-label', collapsed ? 'Mở rộng thẻ tổng' : 'Thu gọn thẻ tổng');
+    // Chuyển tab nội dung ở trang chi tiết hồ sơ giám định.
+    function switchResultsTab(trigger) {
+      const key = trigger && trigger.dataset && trigger.dataset.tab;
+      const root = trigger && trigger.closest('.rs-main-card');
+      if (!key || !root) return;
+      root.querySelectorAll('.rs-tab').forEach(tab => {
+        const on = tab === trigger;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+      });
+      root.querySelectorAll('.rs-pane').forEach(pane => pane.classList.toggle('is-active', pane.dataset.pane === key));
+      const search = root.querySelector('.rs-search');
+      if (search) search.hidden = key === 'pool';
     }
-    window.toggleResultsCollapse = toggleResultsCollapse;
+    window.switchResultsTab = switchResultsTab;
 
     function renderPortalResultReadOnlyView(renderMode) {
       if (!localActiveImageStack.length && !localActiveRequestedItems.length) return renderErrorLayoutState('Không thể cấu trúc dữ liệu kết quả của hồ sơ.');
@@ -130,23 +134,29 @@
 
       const GROUP_ORDER = ['overall', 'documents', 'damages'];
       const GROUP_LABEL = { overall: 'Ảnh tổng thể', documents: 'Giấy tờ', damages: 'Ảnh tổn thất' };
-      const groupBuckets = {};
+      const groupBuckets = { overall: { rows: [] }, documents: { rows: [] }, damages: { rows: [] } };
       localActiveRequestedItems.forEach((item, index) => {
         const info = getCategoryGroupInfo(item.tenHangMuc, !!item.taoBoiGara, item);
-        if (!groupBuckets[info.key]) groupBuckets[info.key] = { info, rows: [] };
-        groupBuckets[info.key].rows.push({ item, index });
+        const bucket = groupBuckets[info.key] || groupBuckets.damages;
+        bucket.info = bucket.info || info;
+        bucket.rows.push({ item, index });
       });
-      const groupsMarkup = GROUP_ORDER.filter(key => groupBuckets[key]).map(key => {
+      const firstFilled = GROUP_ORDER.find(key => groupBuckets[key].rows.length);
+      const defaultTab = firstFilled || (imageResultsSection ? 'pool' : 'overall');
+
+      const paneMarkup = key => {
         const { info, rows } = groupBuckets[key];
         const done = rows.filter(({ item }) => normalizeEvidenceImageUrls(item).length).length;
+        const head = `
+          <div class="rs-group-head">
+            ${info ? `<span class="rs-group-icon" style="color:${info.color};background:${info.badgeBg}">${info.iconSvg}</span>` : ''}
+            <div class="rs-group-title"><h3>${GROUP_LABEL[key]}</h3><p>${info ? escapeHtmlOutput(info.subtitle) : 'Chưa có hạng mục nào trong nhóm này.'}</p></div>
+            <span class="rs-count-pill">${pad2(done)}/${pad2(rows.length)}</span>
+          </div>`;
+        if (!rows.length) return `<div class="rs-pane rs-group ${key === defaultTab ? 'is-active' : ''}" data-pane="${key}">${head}<div class="rs-empty-state">Chưa có hạng mục nào trong nhóm này.</div></div>`;
         return `
-          <div class="rs-group rs-group--${key}">
-            <div class="rs-group-head" role="button" tabindex="0" aria-expanded="true" onclick="toggleResultsCollapse(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleResultsCollapse(this);}">
-              <span class="rs-group-icon" style="color:${info.color};background:${info.badgeBg}">${info.iconSvg}</span>
-              <div class="rs-group-title"><h3>${GROUP_LABEL[key]}</h3><p>${escapeHtmlOutput(info.subtitle)}</p></div>
-              <span class="rs-count-pill">${pad2(done)}/${pad2(rows.length)}</span>
-              <span class="rs-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
-            </div>
+          <div class="rs-pane rs-group ${key === defaultTab ? 'is-active' : ''}" data-pane="${key}">
+            ${head}
             <div class="rs-table-shell">
               <table class="p-table rs-table">
                 <thead>
@@ -161,53 +171,84 @@
                 <tbody>${rows.map(({ item, index }) => renderEvidenceRow(item, index)).join('')}</tbody>
               </table>
             </div>
+            <div class="rs-group-empty" hidden>Không có hạng mục nào khớp với từ khóa trong nhóm này.</div>
           </div>`;
-      }).join('');
+      };
 
-      const evidenceResultsSection = localActiveRequestedItems.length ? `
-        <section class="rs-section">
-          <div class="rs-section-head">
-            <div>
-              <h2>Danh sách hình ảnh minh chứng theo hạng mục</h2>
-              <p>Bảng tổng hợp hồ sơ giám định và hình ảnh minh chứng tương ứng do Garage cung cấp.</p>
-            </div>
-            <div class="rs-section-actions">
-              <span class="rs-count-pill">${String(completedEvidenceItems).padStart(2,'0')}/${String(localActiveRequestedItems.length).padStart(2,'0')}</span>
-              ${completedEvidenceItems > 0 ? `<button type="button" class="rs-btn rs-btn-primary" onclick="downloadAllCategoriesZip()">${ICON_DOWNLOAD}<span>Tải toàn bộ ảnh (.ZIP)</span></button>` : ''}
-            </div>
-          </div>
-          <div class="rs-search">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="searchHangMucInput" placeholder="Tìm kiếm hạng mục... (VD: cản trước, kính, vè...)" oninput="filterHangMucRows(this.value)" autocomplete="off" />
-          </div>
-          <div class="rs-groups" id="hangMucEvidenceGroups">${groupsMarkup}</div>
-        </section>` : '';
+      const tabsMarkup = [
+        ...GROUP_ORDER.map(key => ({ key, label: GROUP_LABEL[key], count: groupBuckets[key].rows.length })),
+        ...(imageResultsSection ? [{ key: 'pool', label: 'Bể ảnh gốc', count: localActiveImageStack.length }] : [])
+      ].map(tab => `
+        <button type="button" class="rs-tab ${tab.key === defaultTab ? 'is-active' : ''}" role="tab" id="rsTab_${tab.key}" data-tab="${tab.key}" aria-selected="${tab.key === defaultTab}" tabindex="${tab.key === defaultTab ? 0 : -1}" onclick="switchResultsTab(this)">
+          <span>${tab.label}</span><b>${pad2(tab.count)}</b>
+        </button>`).join('');
 
       const totalItems = localActiveRequestedItems.length;
       const pendingItems = totalItems - completedEvidenceItems;
+      const percentDone = totalItems ? Math.round((completedEvidenceItems / totalItems) * 100) : 0;
+      const node = localActiveCaseNode || {};
+      const creatorName = node.nguoiTao?.tenHienThi || node.nguoiTao?.email || 'Hồ sơ trước phiên bản mới';
+      const creatorMeta = [node.nguoiTao?.chucDanh, node.nguoiTao?.donVi].filter(Boolean).join(' · ');
+      const createdAt = formatCaseTimestamp(node.createdAt);
+      const statusText = node.trangThai || STATUS_PENDING;
+      const statusDone = node.trangThai === STATUS_COMPLETED;
+      const fact = (label, value, extra = '') => `<div><dt>${label}</dt><dd>${value}${extra}</dd></div>`;
 
       rootContainer.innerHTML = `
         <div class="portal-shell results-page">
-          <header class="rs-hero">
-            <div class="rs-hero-copy">
-              <div class="rs-hero-top">
-                <button type="button" class="rs-back" onclick="navigateHeaderTab('list')">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                  Quay lại
-                </button>
-                <span class="rs-eyebrow">Verified comparison result</span>
-                <button type="button" class="rs-collapse-btn" aria-expanded="true" aria-label="Thu gọn thẻ tổng" onclick="toggleResultsCollapse(this)"><span>Thu gọn</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg></button>
-              </div>
+          <header class="rs-topbar">
+            <button type="button" class="rs-back" aria-label="Quay lại danh sách hồ sơ" onclick="navigateHeaderTab('list')">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            </button>
+            <div class="rs-topbar-copy">
+              <span class="rs-eyebrow">Hồ sơ giám định · Xe cơ giới</span>
               <h1>Kết quả đối chiếu Garage</h1>
-              <p>Xem lại đầy đủ người tạo hồ sơ, nội dung Garage khai báo và ảnh minh chứng theo từng hạng mục.</p>
             </div>
-            <div class="rs-metrics">
-              <div class="rs-metric is-green"><span>Đã bổ sung ảnh</span><strong>${pad2(completedEvidenceItems)}</strong></div>
-              <div class="rs-metric is-red"><span>Chưa có ảnh</span><strong>${pad2(pendingItems)}</strong></div>
-              <div class="rs-metric is-gold"><span>Tổng hạng mục</span><strong>${pad2(totalItems)}</strong></div>
-            </div>
+            ${completedEvidenceItems > 0 ? `<button type="button" class="rs-btn rs-btn-primary" onclick="downloadAllCategoriesZip()">${ICON_DOWNLOAD}<span>Tải toàn bộ ảnh (.ZIP)</span></button>` : ''}
           </header>
-          <div class="focus-portal-layout rs-layout">${buildHtmlComponentSidebarCaseMetadata(renderMode)}<div class="image-workspace-list rs-main">${imageResultsSection}${evidenceResultsSection}</div></div>
+          <div class="rs-layout">
+            <aside class="rs-side">
+              <section class="rs-record">
+                <div class="rs-record-head"><span>Hồ sơ đang mở</span><em class="${statusDone ? 'is-done' : ''}">${escapeHtmlOutput(statusText)}</em></div>
+                <strong class="rs-plate">${escapeHtmlOutput(node.bienSo || 'Chưa có biển số')}</strong>
+                <span class="rs-record-sub">${escapeHtmlOutput(node.tenGara || 'Chưa xác định garage')}</span>
+              </section>
+              <section class="rs-side-card">
+                <h4>Thông tin đối chiếu</h4>
+                <dl class="rs-facts">
+                  ${fact('Mã hồ sơ', escapeHtmlOutput(node.idCa || node.id || '—'))}
+                  ${fact('Garage phụ trách', escapeHtmlOutput(node.tenGara || '—'))}
+                  ${fact('Người tạo hồ sơ', escapeHtmlOutput(creatorName), creatorMeta ? `<small>${escapeHtmlOutput(creatorMeta)}</small>` : '')}
+                  ${fact('Thời gian tạo', `${escapeHtmlOutput(createdAt.date)} · ${escapeHtmlOutput(createdAt.time)}`)}
+                  ${fact('Ảnh hiện trạng', `${Number(node.soLuongAnh || localActiveImageStack.length)} ảnh`)}
+                  ${fact('Hạng mục cần ảnh', `${Number(node.soLuongHangMucYeuCauAnh || totalItems)} hạng mục`)}
+                </dl>
+              </section>
+              <section class="rs-side-card">
+                <h4>Tiến độ bổ sung ảnh</h4>
+                <div class="rs-progress-stats">
+                  <div class="is-green"><strong>${pad2(completedEvidenceItems)}</strong><span>Đã có ảnh</span></div>
+                  <div class="is-red"><strong>${pad2(pendingItems)}</strong><span>Chưa có ảnh</span></div>
+                  <div><strong>${pad2(totalItems)}</strong><span>Tổng</span></div>
+                </div>
+                <div class="rs-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percentDone}"><i style="width:${percentDone}%"></i></div>
+                <p class="rs-hint">Hoàn thành ${percentDone}% hạng mục Garage được yêu cầu cung cấp ảnh.</p>
+              </section>
+            </aside>
+            <section class="rs-main-card">
+              <div class="rs-tabs" role="tablist" aria-label="Nhóm nội dung hồ sơ">${tabsMarkup}</div>
+              <div class="rs-tab-content">
+                <div class="rs-search" ${defaultTab === 'pool' ? 'hidden' : ''}>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                  <input type="text" id="searchHangMucInput" placeholder="Tìm kiếm hạng mục... (VD: cản trước, kính, vè...)" oninput="filterHangMucRows(this.value)" autocomplete="off" />
+                </div>
+                <div id="hangMucEvidenceGroups">
+                  ${GROUP_ORDER.map(paneMarkup).join('')}
+                  ${imageResultsSection ? `<div class="rs-pane ${defaultTab === 'pool' ? 'is-active' : ''}" data-pane="pool">${imageResultsSection}</div>` : ''}
+                </div>
+              </div>
+            </section>
+          </div>
         </div>`;
       if (renderMode === 'result') updateAdjusterSummaryStats();
       initializeSidebarCollapse();

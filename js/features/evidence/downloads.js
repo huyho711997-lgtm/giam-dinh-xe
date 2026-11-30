@@ -36,21 +36,16 @@
         if (match) visibleCount++;
       });
 
-      // Ẩn nhóm không còn dòng nào khớp.
+      // Nhóm không còn dòng nào khớp: hiện thông báo ngay trong nhóm, đồng thời đánh dấu tab.
+      const tabs = document.querySelectorAll('.rs-tab[data-tab]');
       host.querySelectorAll('.rs-group').forEach(group => {
-        const hasVisible = Array.from(group.querySelectorAll('tbody tr')).some(r => r.style.display !== 'none');
-        group.style.display = hasVisible ? '' : 'none';
+        const rows = Array.from(group.querySelectorAll('tbody tr'));
+        const hasVisible = rows.some(r => r.style.display !== 'none');
+        const empty = group.querySelector('.rs-group-empty');
+        if (empty) empty.hidden = !(term && rows.length && !hasVisible);
+        const tab = Array.from(tabs).find(t => t.dataset.tab === group.dataset.pane);
+        if (tab) tab.classList.toggle('is-muted', !!term && rows.length > 0 && !hasVisible);
       });
-
-      const existing = document.getElementById('noHangMucResultMsg');
-      if (existing) existing.remove();
-      if (term && visibleCount === 0) {
-        const msg = document.createElement('div');
-        msg.id = 'noHangMucResultMsg';
-        msg.className = 'rs-no-result';
-        msg.innerHTML = 'Không tìm thấy hạng mục nào khớp với "<strong>' + escapeHtmlOutput(searchTerm) + '</strong>"';
-        host.appendChild(msg);
-      }
     }
 
 
