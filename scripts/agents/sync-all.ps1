@@ -46,10 +46,10 @@ foreach ($agentName in $agents) {
     }
 
     Set-Location $wtPath
-    $wtStatus = (git status -s)
-    if ($wtStatus) {
-        Write-Host "  [!] Agent $agentName có file chưa commit. Bỏ qua rebase tự động để tránh mất code:" -ForegroundColor Yellow
-        $wtStatus | ForEach-Object { Write-Host "      $_" -ForegroundColor Yellow }
+    $dirtyTracked = (git status --porcelain | Where-Object { $_ -notmatch '^\?\?' })
+    if ($dirtyTracked) {
+        Write-Host "  [!] Agent $agentName có file đã sửa chưa commit. Bỏ qua rebase tự động để tránh mất code:" -ForegroundColor Yellow
+        $dirtyTracked | ForEach-Object { Write-Host "      $_" -ForegroundColor Yellow }
         continue
     }
 
