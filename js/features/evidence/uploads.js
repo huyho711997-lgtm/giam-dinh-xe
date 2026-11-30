@@ -356,7 +356,7 @@
       const mobileCountNode = document.getElementById('mobileBottomBarProgressCount');
       if (mobileCountNode) mobileCountNode.textContent = `${evidenceDone}/${evidenceTotal}`;
       if (typeof syncWorkshopFilterChips === 'function') syncWorkshopFilterChips();
-      syncWorkshopDisclosures();
+      if (typeof syncGarageAppFlow === 'function') syncGarageAppFlow();
     }
 
 

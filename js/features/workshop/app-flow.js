@@ -1,0 +1,292 @@
+/* Cổng Garage nhập liệu – giao diện app nhiều màn hình (dựng mới, không phụ thuộc skin cũ).
+ *   home      : "Chi tiết giám định" – danh sách công việc + thông tin yêu cầu
+ *   documents / overall / damages : "Quy trình giám định" – stepper từng hạng mục
+ *   pool      : đối chiếu ảnh hiện trạng do GĐV tải lên
+ *   info      : thông tin chi tiết & thời gian
+ * Giữ nguyên các id/hook dữ liệu (evidenceRequestCard_i, garageEvidenceInput_i, ...) cho uploads.js/portal.js. */
+
+window.garageScreen = window.garageScreen || 'home';
+
+const GA_GROUPS = {
+  documents: {
+    title: 'Hồ sơ pháp lý & giấy tờ xe',
+    short: 'Giấy tờ xe',
+    desc: 'Cà vẹt xe, GPLX, đăng kiểm và giấy chứng nhận bảo hiểm',
+    icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>'
+  },
+  overall: {
+    title: 'Hình ảnh tổng thể xe',
+    short: 'Ảnh tổng thể',
+    desc: 'Ảnh 4 góc chéo, tem đăng kiểm, số khung (VIN) và thông số lốp',
+    icon: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'
+  },
+  damages: {
+    title: 'Giám định tổn thất & báo giá',
+    short: 'Tổn thất',
+    desc: 'Chọn sửa chữa/thay thế và chụp ảnh minh chứng từng bộ phận',
+    icon: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>'
+  }
+};
+
+function gaIcon(path, size) {
+  const s = size || 22;
+  return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+}
+
+const GA_ICONS = {
+  back: '<polyline points="15 18 9 12 15 6"/>',
+  chevron: '<polyline points="9 18 15 12 9 6"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  images: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+  wrench: GA_GROUPS.damages.icon,
+  swap: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>'
+};
+
+function gaGroupKey(item) {
+  return getCategoryGroupInfo(item.tenHangMuc, !!item.taoBoiGara).key;
+}
+
+function gaGroupIndices(key) {
+  const out = [];
+  localActiveRequestedItems.forEach((item, index) => { if (gaGroupKey(item) === key) out.push(index); });
+  return out;
+}
+
+function gaGroupStats(key) {
+  const indices = gaGroupIndices(key);
+  const done = indices.filter(i => normalizeEvidenceImageUrls(localActiveRequestedItems[i]).length > 0).length;
+  return { total: indices.length, done, complete: indices.length > 0 && done === indices.length };
+}
+
+function gaStateOf(stats) {
+  if (stats.complete) return { cls: 'is-done', text: 'Hoàn thành' };
+  if (stats.done > 0) return { cls: 'is-progress', text: 'Đang thực hiện' };
+  return { cls: 'is-todo', text: 'Chưa thực hiện' };
+}
+
+function gaOverallStats() {
+  const total = localActiveRequestedItems.length;
+  const done = localActiveRequestedItems.filter(item => normalizeEvidenceImageUrls(item).length > 0).length;
+  return { total, done, percent: total ? Math.round(done / total * 100) : 100, complete: total > 0 && done === total };
+}
+
+function gaRequesterInfo(node) {
+  const requester = node.nguoiTao || {};
+  const stamp = typeof formatCaseTimestamp === 'function' ? formatCaseTimestamp(node.createdAt) : { date: '—', time: '' };
+  return {
+    name: requester.tenHienThi || requester.email || 'Giám định viên',
+    when: [stamp.date, stamp.time].filter(Boolean).join(' '),
+    caseId: node.idCa || node.id || '—',
+    plate: node.bienSo || 'N/A',
+    garage: node.tenGara || 'N/A'
+  };
+}
+
+function gaAppbar(title, opts) {
+  const o = opts || {};
+  const left = o.back
+    ? `<button type="button" class="ga-icon-btn" aria-label="Quay lại" onclick="garageGoto('home')">${gaIcon(GA_ICONS.back, 22)}</button>`
+    : '<span class="ga-appbar-spacer"></span>';
+  const themeIcon = (typeof currentTheme !== 'undefined' && currentTheme === 'light') ? SVGS.MOON : SVGS.SUN;
+  return `<header class="ga-appbar">${left}<h1>${escapeHtmlOutput(title)}</h1>${o.chip ? `<span class="ga-chip">${escapeHtmlOutput(o.chip)}</span>` : ''}<button type="button" class="ga-icon-btn theme-toggle-btn-node" title="Chuyển đổi giao diện Sáng/Tối" aria-label="Chuyển đổi giao diện Sáng/Tối" onclick="toggleTheme()">${themeIcon}</button></header>`;
+}
+
+function gaFooter(screen) {
+  const stats = gaOverallStats();
+  const isHome = screen === 'home';
+  const primary = isHome
+    ? `<button type="button" id="btnMobileSubmitGarageResponse" class="ga-btn ga-btn-primary">${gaIcon(GA_ICONS.check, 18)}<span>Hoàn thành giám định</span></button>`
+    : `<button type="button" class="ga-btn ga-btn-primary" onclick="garageGoto('home')">${gaIcon(GA_ICONS.check, 18)}<span>Xong mục này</span></button>`;
+  return `<footer class="ga-footer"><div class="ga-footer-progress"><span>Đã chụp <strong id="mobileBottomBarProgressCount">${stats.done}/${stats.total}</strong></span><span class="ga-footer-pct" id="mobileBottomBarProgressPercent">${stats.percent}%</span></div><div class="ga-footer-actions"><button type="button" id="btnMobileDraftGarageResponse" class="ga-btn ga-btn-ghost">${gaIcon(GA_ICONS.save, 18)}<span>Lưu nháp</span></button>${primary}</div></footer>`;
+}
+
+/* ---------- Màn hình chính ---------- */
+function gaTaskCard(opts) {
+  const state = gaStateOf(opts.stats);
+  return `<button type="button" class="ga-task" data-ga-task="${opts.key}" onclick="garageGoto('${opts.key}')">
+    <span class="ga-task-icon ga-tone-${opts.tone}">${gaIcon(opts.icon, 24)}</span>
+    <span class="ga-task-body"><strong>${escapeHtmlOutput(opts.title)}</strong><small>${escapeHtmlOutput(opts.desc)}</small>
+      <span class="ga-task-meta"><span class="ga-state ${state.cls}" data-ga-state="${opts.key}">${state.text}</span><em data-ga-count="${opts.key}">${opts.stats.done}/${opts.stats.total} hạng mục</em></span></span>
+    <span class="ga-task-chev">${gaIcon(GA_ICONS.chevron, 20)}</span></button>`;
+}
+
+function gaRenderHome(node) {
+  const info = gaRequesterInfo(node);
+  const tones = { documents: 'blue', overall: 'green', damages: 'amber' };
+  const taskCards = ['documents', 'overall', 'damages'].map(key => {
+    const stats = gaGroupStats(key);
+    if (!stats.total && key !== 'damages') return '';
+    return gaTaskCard({ key, tone: tones[key], icon: GA_GROUPS[key].icon, title: GA_GROUPS[key].title, desc: GA_GROUPS[key].desc, stats });
+  }).join('');
+  const poolCard = localActiveImageStack.length
+    ? `<button type="button" class="ga-task" data-ga-task="pool" onclick="garageGoto('pool')"><span class="ga-task-icon ga-tone-violet">${gaIcon(GA_ICONS.images, 24)}</span><span class="ga-task-body"><strong>Đối chiếu ảnh hiện trạng</strong><small>Ảnh tổn thất do giám định viên tải lên lúc lập hồ sơ</small><span class="ga-task-meta"><em>${localActiveImageStack.length} ảnh</em></span></span><span class="ga-task-chev">${gaIcon(GA_ICONS.chevron, 20)}</span></button>`
+    : '';
+  const rows = `<div class="ga-rows">
+    <button type="button" class="ga-row" onclick="garageGoto('info')"><span class="ga-row-icon">${gaIcon(GA_ICONS.info, 20)}</span><span>Thông tin chi tiết</span><span class="ga-task-chev">${gaIcon(GA_ICONS.chevron, 18)}</span></button>
+    <button type="button" class="ga-row" onclick="garageGoto('info')"><span class="ga-row-icon">${gaIcon(GA_ICONS.clock, 20)}</span><span>Thời gian và ghi chú</span><span class="ga-task-chev">${gaIcon(GA_ICONS.chevron, 18)}</span></button>
+  </div>`;
+  return `${gaAppbar('Chi tiết giám định', { chip: 'Tại xưởng' })}
+    <main class="ga-scroll"><h2 class="ga-h2">Các công việc cần thực hiện</h2>
+      <section class="ga-card ga-requester"><span class="ga-avatar">${gaIcon(GA_ICONS.user, 22)}</span><div><strong>Người yêu cầu giám định</strong><span>${escapeHtmlOutput(info.name)}</span><small>Thời gian yêu cầu: ${escapeHtmlOutput(info.when)}</small></div></section>
+      <dl class="ga-facts"><div><dt>Số hồ sơ</dt><dd>${escapeHtmlOutput(info.caseId)}</dd></div><div><dt>Xe</dt><dd>${escapeHtmlOutput(info.plate)}</dd></div><div><dt>Garage</dt><dd>${escapeHtmlOutput(info.garage)}</dd></div></dl>
+      <div class="ga-tasks">${poolCard}${taskCards}</div>${rows}</main>${gaFooter('home')}`;
+}
+
+/* ---------- Stepper từng hạng mục ---------- */
+function gaDamageControls(item, index) {
+  const sua = item.phuongAnDeXuat === 'sua_chua';
+  const thay = item.phuongAnDeXuat === 'thay_the';
+  const note = escapeAttributeData(item.ghiChuGarage || item.mucDoHuHong || '');
+  return `<div class="ga-damage">
+    <span class="ga-label">Phương án xử lý</span>
+    <div class="ga-seg">
+      <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${sua}" onclick="setProposedAction(${index}, 'sua_chua')">${gaIcon(GA_ICONS.wrench, 16)}<span>Sửa chữa</span></button>
+      <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${thay}" onclick="setProposedAction(${index}, 'thay_the')">${gaIcon(GA_ICONS.swap, 16)}<span>Thay thế</span></button>
+    </div>
+    <span class="ga-label">Mô tả tổn thất</span>
+    <div id="damageCombobox_${index}" class="ga-note-row">
+      <button type="button" class="ga-preset" onclick="toggleCustomDamageDropdown(${index}, event)">${gaIcon(GA_ICONS.note, 16)}<span>Mẫu</span><svg id="customDropdownArrow_${index}" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <input type="text" id="garageEvidenceNote_${index}" class="evidence-note ga-input" aria-label="Mô tả chi tiết tổn thất" placeholder="Mô tả chi tiết tổn thất..." value="${note}" onblur="saveGarageEvidenceNoteDirect(${index}, this.value)">
+    </div>
+    <div id="garageEvidenceNoteState_${index}" class="autosave-state ga-autosave">Tự động lưu</div>
+  </div>`;
+}
+
+function gaStep(item, index, number, isLast, isDamage) {
+  const urls = normalizeEvidenceImageUrls(item);
+  const done = urls.length > 0;
+  const canDelete = !!item.taoBoiGara && !done;
+  const title = escapeHtmlOutput(item.tenHangMuc || `Hạng mục ${index + 1}`);
+  return `<li class="ga-step${done ? ' is-done' : ''}">
+    <span class="ga-step-rail"><span class="ga-step-dot">${done ? gaIcon(GA_ICONS.check, 16) : number}</span>${isLast ? '' : '<span class="ga-step-line"></span>'}</span>
+    <article id="evidenceRequestCard_${index}" class="evidence-request-card ga-step-card${done ? ' is-complete' : ''}">
+      <header class="ga-step-head"><div><h3>${title}</h3>${item.taoBoiGara ? '<small>Garage tự thêm</small>' : ''}</div>
+        <span id="evidenceStatus_${index}" class="evidence-request-status badge-status ga-state ${done ? 'is-done completed' : 'is-todo pending'}">${done ? `${urls.length} ảnh đã lưu` : 'Chưa chụp'}</span>
+        ${canDelete ? `<button type="button" class="ga-icon-btn ga-del" aria-label="Xóa hạng mục" onclick="triggerRemoveGarageCustomItem(${index})">${gaIcon(GA_ICONS.trash, 18)}</button>` : ''}</header>
+      <input id="garageEvidenceInput_${index}" class="garage-evidence-input" data-request-index="${index}" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden />
+      <div class="ga-step-actions">
+        <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="openMobileCameraForEvidence(${index})">${gaIcon(GA_ICONS.camera, 17)}<span>${done ? 'Chụp thêm' : 'Thực hiện ngay'}</span></button>
+        <button type="button" class="ga-btn ga-btn-ghost ga-btn-sm" onclick="triggerUploadFromGallery(${index})">${gaIcon(GA_ICONS.upload, 17)}<span>Tải từ máy</span></button>
+      </div>
+      ${isDamage ? gaDamageControls(item, index) : ''}
+      <div id="evidenceGalleryContainer_${index}" class="evidence-existing-wrap ga-gallery" style="${done ? '' : 'display:none;'}">
+        <div class="ga-gallery-title"><span>Ảnh đã lưu</span><span id="evidenceCount_${index}">${urls.length} ảnh</span></div>
+        <div id="garageEvidencePreview_${index}" class="evidence-preview-grid ga-thumbs">${renderEvidenceGalleryMarkup(item, index)}</div>
+      </div>
+    </article></li>`;
+}
+
+function gaAddItemBox() {
+  const chips = ['Vè trước trái', 'Cản trước', 'Đèn pha', 'Gương chiếu hậu', 'Cánh cửa']
+    .map(name => `<button type="button" class="ga-chip-btn" onclick="(function(b){var i=document.getElementById('txtGarageNewItemName');if(!i)return;i.value=b.textContent;i.focus();})(this)">${name}</button>`).join('');
+  return `<section class="ga-card ga-add" aria-label="Thêm hạng mục chụp ảnh">
+    <h3>Thêm hạng mục phát sinh</h3><p>Nhập tên bộ phận tổn thất hoặc sửa chữa thực tế để tạo bước chụp ảnh mới.</p>
+    <div class="ga-add-row"><input id="txtGarageNewItemName" class="ga-input" type="text" enterkeyhint="done" autocomplete="off" aria-label="Tên bộ phận cần chụp ảnh" placeholder="Ví dụ: Vè trước trái" onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}">
+      <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="triggerAddNewGarageItemFromPortal()">${gaIcon(GA_ICONS.plus, 17)}<span>Tạo</span></button></div>
+    <div class="ga-chips">${chips}</div></section>`;
+}
+
+function gaRenderTask(key) {
+  const group = GA_GROUPS[key];
+  const indices = gaGroupIndices(key);
+  const stats = gaGroupStats(key);
+  const steps = indices.map((idx, n) => gaStep(localActiveRequestedItems[idx], idx, n + 1, n === indices.length - 1, key === 'damages')).join('');
+  const empty = indices.length ? '' : '<p class="ga-empty">Chưa có hạng mục nào trong nhóm này.</p>';
+  return `${gaAppbar('Quy trình giám định', { back: true })}
+    <main class="ga-scroll"><section class="ga-card ga-task-head"><span class="ga-task-icon ga-tone-${key === 'documents' ? 'blue' : key === 'overall' ? 'green' : 'amber'}">${gaIcon(group.icon, 22)}</span><div><strong>${group.title}</strong><small id="gaTaskCount">${stats.done}/${stats.total} hạng mục đã chụp</small></div></section>
+      <ol class="ga-steps">${steps}</ol>${empty}${key === 'damages' ? gaAddItemBox() : ''}</main>${gaFooter(key)}`;
+}
+
+/* ---------- Bể ảnh & thông tin ---------- */
+function gaRenderPool() {
+  let body;
+  if (localActiveRequestedItems.length > 0) {
+    body = `<div class="ga-pool">${localActiveImageStack.map((item, index) => {
+      const mapped = [];
+      localActiveRequestedItems.forEach((req, reqIdx) => { if (normalizeEvidenceImageUrls(req).includes(item.linkAnh)) mapped.push(req.tenHangMuc || `Hạng mục ${reqIdx + 1}`); });
+      return `<figure class="ga-pool-item"><img src="${escapeAttributeData(item.linkAnh)}" alt="Ảnh ${index + 1}" loading="lazy" onclick="openLightbox(localActiveImageStack.map(x => x.linkAnh), ${index})"><figcaption>Ảnh ${index + 1}<span id="imageMapLabel_${index}" class="${mapped.length ? 'is-mapped' : ''}">${mapped.length ? escapeHtmlOutput(mapped.join(', ')) : 'Chưa gán'}</span></figcaption></figure>`;
+    }).join('')}</div>`;
+  } else {
+    body = localActiveImageStack.map((item, index) => `<article class="ga-card ga-frame"><img src="${escapeAttributeData(item.linkAnh)}" alt="Ảnh hiện trạng ${index + 1}" loading="lazy" onclick="openLightbox(localActiveImageStack.map(x => x.linkAnh), ${index})"><div><span class="ga-label">Ảnh hiện trạng ${String(index + 1).padStart(2, '0')} · Tên bộ phận và phương án khắc phục</span><textarea class="garage-quote-textarea-node ga-input ga-textarea" data-index-token="${index}" rows="3" placeholder="Nhập tên bộ phận, phương án khắc phục...">${escapeHtmlOutput(item.hangMucBaoGia || '')}</textarea></div></article>`).join('');
+  }
+  return `${gaAppbar('Đối chiếu ảnh hiện trạng', { back: true })}<main class="ga-scroll"><p class="ga-lead">Kho ảnh hiện trạng do giám định viên tải lên. Đối chiếu với các hạng mục khi chụp tại xưởng.</p>${body}</main>${gaFooter('pool')}`;
+}
+
+function gaRenderInfo(node) {
+  const info = gaRequesterInfo(node);
+  const row = (label, value) => `<div class="ga-info-row"><dt>${label}</dt><dd>${escapeHtmlOutput(value)}</dd></div>`;
+  return `${gaAppbar('Thông tin chi tiết', { back: true })}<main class="ga-scroll"><dl class="ga-card ga-info">${row('Số hồ sơ', info.caseId)}${row('Biển số / Xe', info.plate)}${row('Garage', info.garage)}${row('Người yêu cầu', info.name)}${row('Thời gian yêu cầu', info.when)}${node.ghiChu ? row('Ghi chú', node.ghiChu) : ''}</dl></main>${gaFooter('info')}`;
+}
+
+/* ---------- Điều phối ---------- */
+function gaResolveScreen() {
+  const screen = window.garageScreen || 'home';
+  if (screen === 'pool' && !localActiveImageStack.length) return 'home';
+  return screen;
+}
+
+function renderGarageApp() {
+  const node = localActiveCaseNode || {};
+  const screen = gaResolveScreen();
+  const prevScroll = document.querySelector('.ga-app .ga-scroll');
+  const keepScroll = prevScroll && rootContainer.querySelector('.ga-app')?.dataset.gaScreen === screen ? prevScroll.scrollTop : 0;
+  let inner;
+  if (screen === 'home') inner = gaRenderHome(node);
+  else if (GA_GROUPS[screen]) inner = gaRenderTask(screen);
+  else if (screen === 'pool') inner = gaRenderPool();
+  else inner = gaRenderInfo(node);
+  const enterKey = String(node.idCa || '');
+  const isFirstPaint = window.__workshopPaintedCase !== enterKey;
+  window.__workshopPaintedCase = enterKey;
+  rootContainer.innerHTML = `<div class="portal-shell ga-app" data-garage-portal="active" data-ga-screen="${screen}">${inner}</div>`;
+  const scroller = rootContainer.querySelector('.ga-scroll');
+  if (scroller && keepScroll) scroller.scrollTop = keepScroll;
+  return { isFirstPaint };
+}
+
+function garageGoto(screen) {
+  window.garageScreen = screen;
+  if (typeof renderPortalGarageInteractiveInputView === 'function') renderPortalGarageInteractiveInputView();
+  const scroller = document.querySelector('.ga-app .ga-scroll');
+  if (scroller) scroller.scrollTop = 0;
+}
+
+// Cập nhật trạng thái trực tiếp (không vẽ lại) khi gara chụp/xoá ảnh.
+function syncGarageAppFlow() {
+  if (!document.querySelector('.ga-app')) return;
+  ['documents', 'overall', 'damages'].forEach(key => {
+    const stats = gaGroupStats(key), state = gaStateOf(stats);
+    const chip = document.querySelector(`[data-ga-state="${key}"]`);
+    if (chip) { chip.className = `ga-state ${state.cls}`; chip.textContent = state.text; }
+    const count = document.querySelector(`[data-ga-count="${key}"]`);
+    if (count) count.textContent = `${stats.done}/${stats.total} hạng mục`;
+  });
+  const screen = document.querySelector('.ga-app')?.dataset.gaScreen;
+  const head = document.getElementById('gaTaskCount');
+  if (head && GA_GROUPS[screen]) { const s = gaGroupStats(screen); head.textContent = `${s.done}/${s.total} hạng mục đã chụp`; }
+  document.querySelectorAll('.ga-step').forEach(step => {
+    const card = step.querySelector('.evidence-request-card');
+    const done = !!card && card.classList.contains('is-complete');
+    step.classList.toggle('is-done', done);
+    const dot = step.querySelector('.ga-step-dot');
+    if (dot) {
+      const idx = [...step.parentNode.children].indexOf(step) + 1;
+      dot.innerHTML = done ? gaIcon(GA_ICONS.check, 16) : String(idx);
+    }
+    const status = step.querySelector('.badge-status');
+    if (status) status.classList.toggle('is-done', done), status.classList.toggle('is-todo', !done);
+  });
+}
+
+window.garageGoto = garageGoto;
+window.renderGarageApp = renderGarageApp;
+window.syncGarageAppFlow = syncGarageAppFlow;
