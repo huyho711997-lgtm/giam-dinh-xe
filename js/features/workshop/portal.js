@@ -658,8 +658,6 @@
 
       const mobileSubmitBtn = document.getElementById('btnMobileSubmitGarageResponse');
       if (mobileSubmitBtn) mobileSubmitBtn.addEventListener('click', pipelineTriggerGarageDataLockSubmission);
-      const mobileDraftBtn = document.getElementById('btnMobileDraftGarageResponse');
-      if (mobileDraftBtn) mobileDraftBtn.addEventListener('click', triggerManualGarageDraftSave);
 
       refreshGarageProgressUI();
       // Lần đầu vào hồ sơ: hỏi quyền vị trí trước khi gara bắt đầu chụp ảnh (location-consent.js).

@@ -103,12 +103,10 @@ function gaAppbar(title, opts) {
 }
 
 function gaFooter(screen) {
+  // Chỉ màn hình chính có thanh dưới; các màn hình chi tiết ẩn đi (dữ liệu vẫn tự động lưu).
+  if (screen !== 'home') return '';
   const stats = gaOverallStats();
-  const isHome = screen === 'home';
-  const primary = isHome
-    ? `<button type="button" id="btnMobileSubmitGarageResponse" class="ga-btn ga-btn-primary">${gaIcon(GA_ICONS.check, 18)}<span>Hoàn thành giám định</span></button>`
-    : `<button type="button" class="ga-btn ga-btn-primary" onclick="garageGoto('home')">${gaIcon(GA_ICONS.check, 18)}<span>Xong mục này</span></button>`;
-  return `<footer class="ga-footer"><div class="ga-footer-progress"><span>Đã chụp <strong id="mobileBottomBarProgressCount">${stats.done}/${stats.total}</strong></span><span class="ga-footer-pct" id="mobileBottomBarProgressPercent">${stats.percent}%</span></div><div class="ga-footer-actions"><button type="button" id="btnMobileDraftGarageResponse" class="ga-btn ga-btn-ghost">${gaIcon(GA_ICONS.save, 18)}<span>Lưu nháp</span></button>${primary}</div></footer>`;
+  return `<footer class="ga-footer"><div class="ga-footer-progress"><span>Đã chụp <strong id="mobileBottomBarProgressCount">${stats.done}/${stats.total}</strong></span><span class="ga-footer-pct" id="mobileBottomBarProgressPercent">${stats.percent}%</span></div><button type="button" id="btnMobileSubmitGarageResponse" class="ga-btn ga-btn-primary">${gaIcon(GA_ICONS.check, 18)}<span>Hoàn thành giám định</span></button></footer>`;
 }
 
 /* ---------- Màn hình chính ---------- */
