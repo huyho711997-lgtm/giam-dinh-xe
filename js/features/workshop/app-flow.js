@@ -48,6 +48,8 @@ const GA_ICONS = {
   trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
   wrench: GA_GROUPS.damages.icon,
   swap: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  car: '<path d="M5 17h14M3 13l2-6a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 6v4H3z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>',
+  pin: '<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
   note: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>'
 };
 
@@ -115,12 +117,13 @@ function gaTaskCard(opts) {
   return `<button type="button" class="ga-task" data-ga-task="${opts.key}" onclick="garageGoto('${opts.key}')">
     <span class="ga-task-icon ga-tone-${opts.tone}">${gaIcon(opts.icon, 24)}</span>
     <span class="ga-task-body"><strong>${escapeHtmlOutput(opts.title)}</strong><small>${escapeHtmlOutput(opts.desc)}</small>
-      <span class="ga-task-meta"><span class="ga-state ${state.cls}" data-ga-state="${opts.key}">${state.text}</span><em data-ga-count="${opts.key}">${opts.stats.done}/${opts.stats.total} hạng mục</em></span></span>
+      <span class="ga-task-meta"><span class="ga-state ${state.cls}" data-ga-state="${opts.key}">${state.text}</span><em data-ga-count="${opts.key}">${opts.stats.done}/${opts.stats.total} hạng mục</em></span><span class="ga-bar ga-bar-sm"><i data-ga-bar="${opts.key}" style="width:${opts.stats.total ? Math.round(opts.stats.done / opts.stats.total * 100) : 0}%"></i></span></span>
     <span class="ga-task-chev">${gaIcon(GA_ICONS.chevron, 20)}</span></button>`;
 }
 
 function gaRenderHome(node) {
   const info = gaRequesterInfo(node);
+  const overall = gaOverallStats();
   const tones = { documents: 'blue', overall: 'green', damages: 'amber' };
   const taskCards = ['documents', 'overall', 'damages'].map(key => {
     const stats = gaGroupStats(key);
@@ -136,8 +139,13 @@ function gaRenderHome(node) {
   </div>`;
   return `${gaAppbar('Chi tiết giám định', { chip: 'Tại xưởng' })}
     <main class="ga-scroll"><h2 class="ga-h2">Các công việc cần thực hiện</h2>
-      <dl class="ga-facts"><div class="ga-fact-wide"><dt>Số hồ sơ</dt><dd>${escapeHtmlOutput(info.caseId)}</dd></div><div><dt>Xe</dt><dd>${escapeHtmlOutput(info.plate)}</dd></div><div><dt>Garage</dt><dd>${escapeHtmlOutput(info.garage)}</dd></div></dl>
-      <section class="ga-card ga-requester"><span class="ga-avatar">${gaIcon(GA_ICONS.user, 20)}</span><div><strong>Người yêu cầu giám định</strong><span>${escapeHtmlOutput(info.name)}</span><small>Thời gian yêu cầu: ${escapeHtmlOutput(info.when)}</small></div></section>
+      <section class="ga-hero" aria-label="Thông tin hồ sơ">
+        <span class="ga-hero-eyebrow">Số hồ sơ</span>
+        <strong class="ga-hero-id">${escapeHtmlOutput(info.caseId)}</strong>
+        <div class="ga-hero-meta"><span>${gaIcon(GA_ICONS.car, 15)}${escapeHtmlOutput(info.plate)}</span><span>${gaIcon(GA_ICONS.pin, 15)}${escapeHtmlOutput(info.garage)}</span></div>
+        <div class="ga-hero-progress"><div class="ga-bar"><i id="gaHeroFill" style="width:${overall.percent}%"></i></div><span id="gaHeroPct">${overall.percent}%</span></div>
+        <div class="ga-hero-req"><span class="ga-avatar">${gaIcon(GA_ICONS.user, 16)}</span><div><b>${escapeHtmlOutput(info.name)}</b><small>Yêu cầu lúc ${escapeHtmlOutput(info.when)}</small></div></div>
+      </section>
       <div class="ga-tasks">${poolCard}${taskCards}</div>${rows}</main>${gaFooter('home')}`;
 }
 
@@ -269,7 +277,13 @@ function syncGarageAppFlow() {
     if (chip) { chip.className = `ga-state ${state.cls}`; chip.textContent = state.text; }
     const count = document.querySelector(`[data-ga-count="${key}"]`);
     if (count) count.textContent = `${stats.done}/${stats.total} hạng mục`;
+    const bar = document.querySelector(`[data-ga-bar="${key}"]`);
+    if (bar) bar.style.width = `${stats.total ? Math.round(stats.done / stats.total * 100) : 0}%`;
   });
+  const all = gaOverallStats();
+  const heroFill = document.getElementById('gaHeroFill'), heroPct = document.getElementById('gaHeroPct');
+  if (heroFill) heroFill.style.width = `${all.percent}%`;
+  if (heroPct) heroPct.textContent = `${all.percent}%`;
   const screen = document.querySelector('.ga-app')?.dataset.gaScreen;
   const head = document.getElementById('gaTaskCount');
   if (head && GA_GROUPS[screen]) { const s = gaGroupStats(screen); head.textContent = `${s.done}/${s.total} hạng mục đã chụp`; }
