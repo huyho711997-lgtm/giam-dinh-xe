@@ -21,7 +21,7 @@ const GA_GROUPS = {
     icon: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'
   },
   damages: {
-    title: 'Giám định tổn thất & báo giá',
+    title: 'Giám định tổn thất',
     short: 'Tổn thất',
     desc: 'Chọn sửa chữa/thay thế và chụp ảnh minh chứng từng bộ phận',
     icon: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>'
@@ -249,7 +249,7 @@ function gaStep(item, index, number, isLast, isDamage) {
         ${canDelete ? `<button type="button" class="ga-icon-btn ga-del" aria-label="Xóa hạng mục" onclick="triggerRemoveGarageCustomItem(${index})">${gaIcon(GA_ICONS.trash, 17)}</button>` : ''}</header>
       <input id="garageEvidenceInput_${index}" class="garage-evidence-input" data-request-index="${index}" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden />
       <div class="ga-step-actions">
-        <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="openMobileCameraForEvidence(${index})">${gaIcon(GA_ICONS.camera, 17)}<span id="gaCamLabel_${index}">${done ? 'Chụp thêm' : 'Thực hiện ngay'}</span></button>
+        <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="openMobileCameraForEvidence(${index})">${gaIcon(GA_ICONS.camera, 17)}<span id="gaCamLabel_${index}">${done ? 'Chụp thêm' : 'Chụp ảnh'}</span></button>
         ${isDamage ? gaPlanButton(item, index) : `<button type="button" class="ga-btn ga-btn-ghost ga-btn-sm" onclick="triggerUploadFromGallery(${index})">${gaIcon(GA_ICONS.upload, 17)}<span>Tải từ máy</span></button>`}
       </div>
       ${isDamage ? gaDamageControls(item, index) : ''}
@@ -281,10 +281,10 @@ function gaAddItemBox(isEmpty) {
   const chips = ['Vè trước trái', 'Cản trước', 'Đèn pha', 'Gương chiếu hậu', 'Cánh cửa', 'Mui xe', 'Cản sau']
     .filter(name => !existing.has(name.toLowerCase()))
     .map(name => `<button type="button" class="ga-chip-btn" data-name="${escapeAttributeData(name)}" onclick="gaQuickAddItem(this.dataset.name)">${gaIcon(GA_ICONS.plus, 13)}${escapeHtmlOutput(name)}</button>`).join('');
-  return `<section class="ga-add${isEmpty ? ' is-open is-empty' : ''}" id="gaAddWrap" aria-label="Thêm bộ phận tổn thất">
+  return `<section class="ga-add${isEmpty ? ' is-open is-empty' : ''}" id="gaAddWrap" aria-label="Thêm hạng mục giám định">
     ${isEmpty
-      ? `<div class="ga-add-empty"><span class="ga-task-icon ga-tone-amber">${gaIcon(GA_ICONS.wrench, 22)}</span><strong>Chưa có bộ phận tổn thất nào</strong><small>Thêm bộ phận bị hư hỏng để bắt đầu chụp ảnh và đề xuất phương án.</small></div>`
-      : `<button type="button" class="ga-add-toggle" onclick="gaToggleAddItem()">${gaIcon(GA_ICONS.plus, 18)}<span>Thêm bộ phận tổn thất khác</span></button>`}
+      ? `<div class="ga-add-empty"><span class="ga-task-icon ga-tone-amber">${gaIcon(GA_ICONS.wrench, 22)}</span><strong>Chưa có hạng mục giám định nào</strong><small>Thêm hạng mục bị hư hỏng để bắt đầu chụp ảnh và đề xuất phương án.</small></div>`
+      : `<button type="button" class="ga-add-toggle" onclick="gaToggleAddItem()">${gaIcon(GA_ICONS.plus, 18)}<span>Thêm hạng mục giám định</span></button>`}
     <div class="ga-add-form">
       <div class="ga-add-row"><input id="txtGarageNewItemName" class="ga-input" type="text" enterkeyhint="done" autocomplete="off" aria-label="Tên bộ phận" placeholder="Nhập tên bộ phận..." onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}">
         <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="triggerAddNewGarageItemFromPortal()">${gaIcon(GA_ICONS.plus, 17)}<span>Thêm</span></button></div>
@@ -374,7 +374,7 @@ function syncGarageAppFlow() {
     const index = Number(String(card.id).replace('evidenceRequestCard_', ''));
     const done = card.classList.contains('is-complete');
     const label = document.getElementById(`gaCamLabel_${index}`);
-    if (label) label.textContent = done ? 'Chụp thêm' : 'Thực hiện ngay';
+    if (label) label.textContent = done ? 'Chụp thêm' : 'Chụp ảnh';
     if (!done) { card.classList.remove('is-gallery-open'); if (window.gaGalleryOpen) window.gaGalleryOpen[index] = false; }
   });
   const screen = document.querySelector('.ga-app')?.dataset.gaScreen;
