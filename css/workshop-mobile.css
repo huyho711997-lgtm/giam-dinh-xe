@@ -123,7 +123,7 @@
 
 /* ---- Thanh hành động dưới ---- */
 .workshop-bottom-percent { display:none; }
-[data-garage-portal="active"] .workshop-bottom-bar { -webkit-backdrop-filter:saturate(1.4) blur(20px); backdrop-filter:saturate(1.4) blur(20px); background:color-mix(in srgb,var(--surface) 88%,transparent) !important; box-shadow:0 18px 40px -14px rgba(15,23,42,.3) !important; }
+[data-garage-portal="active"] .workshop-bottom-bar { -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--surface-strong) !important; box-shadow:0 18px 40px -14px rgba(15,23,42,.3) !important; }
 .workshop-bottom-bar .mobile-bottom-bar-percentage { font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
 .workshop-bottom-bar .workshop-submit { background:linear-gradient(135deg,#ecd08e,#c49a4d) !important; color:#2a1f08 !important; box-shadow:0 8px 20px -8px rgba(179,140,67,.65),inset 0 1px 0 rgba(255,255,255,.45) !important; transition:transform .18s var(--ws-ease),box-shadow .25s; }
 .workshop-bottom-bar .btn-premium:active { transform:scale(.97); }
@@ -162,7 +162,7 @@ body:has([data-garage-portal="active"]) .app-container,[data-garage-portal="acti
 /* Điện thoại: bỏ làm mờ nền (backdrop-filter) ở thanh dính & thanh dưới — rất tốn GPU, gây giật khi cuộn/mở trang. */
 @media(max-width:820px) {
   .workshop-sticky { background:var(--surface-strong); }
-  [data-garage-portal="active"] .workshop-bottom-bar { -webkit-backdrop-filter:none; backdrop-filter:none; background:color-mix(in srgb,var(--surface) 97%,transparent) !important; }
+  [data-garage-portal="active"] .workshop-bottom-bar { -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--surface-strong) !important; }
 }
 
 /* ---- Thêm hạng mục phát sinh ---- */
