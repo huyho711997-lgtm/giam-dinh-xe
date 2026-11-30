@@ -234,6 +234,7 @@ async function addWatermarkToImageFile(file,categoryName,options={}) {
 }
 
 let cameraOrientationLastAt=0;
+let cameraOrientationCandidate=null;
 let cameraOrientationOverride=null;
 function cameraHandleDeviceOrientation(event) {
   // Sự kiện đến ~60 lần/giây; tư thế cầm máy chỉ cần cập nhật vài lần mỗi giây.
@@ -242,13 +243,18 @@ function cameraHandleDeviceOrientation(event) {
   const beta=event.beta*Math.PI/180,gamma=event.gamma*Math.PI/180;
   const x=Math.sin(gamma)*Math.cos(beta),y=Math.sin(beta);
   let physical=null;
-  if(Math.abs(x)>.45&&Math.abs(x)>Math.abs(y)*1.25)physical={orientation:'landscape',angle:x>0?270:90,at:Date.now()};
-  else if(Math.abs(y)>.45&&Math.abs(y)>Math.abs(x)*1.25)physical={orientation:'portrait',angle:y>0?0:180,at:Date.now()};
-  if(physical){
-    const changed=cameraUiState.physicalOrientation?.orientation!==physical.orientation||cameraUiState.physicalOrientation?.angle!==physical.angle;
-    cameraUiState.physicalOrientation=physical;
-    if(changed)syncCameraViewport();
-  }
+  // Ngưỡng cao (máy nghiêng rõ ~45°+) để tránh lật khi cầm hơi nghiêng.
+  if(Math.abs(x)>.7&&Math.abs(x)>Math.abs(y)*1.6)physical={orientation:'landscape',angle:x>0?270:90,at:Date.now()};
+  else if(Math.abs(y)>.7&&Math.abs(y)>Math.abs(x)*1.6)physical={orientation:'portrait',angle:y>0?0:180,at:Date.now()};
+  if(!physical){cameraOrientationCandidate=null;return;}
+  const current=cameraUiState.physicalOrientation;
+  if(current&&current.orientation===physical.orientation&&current.angle===physical.angle){cameraOrientationCandidate=null;return;}
+  // Chỉ đổi hướng khi tư thế mới giữ ổn định liên tục ≥ 0,8 giây (chống rung/lật nhầm).
+  if(!cameraOrientationCandidate||cameraOrientationCandidate.orientation!==physical.orientation||cameraOrientationCandidate.angle!==physical.angle){cameraOrientationCandidate={orientation:physical.orientation,angle:physical.angle,since:nowAt};return;}
+  if(nowAt-cameraOrientationCandidate.since<800)return;
+  cameraOrientationCandidate=null;
+  cameraUiState.physicalOrientation=physical;
+  syncCameraViewport();
 }
 
 function startCameraOrientationSensor() {
@@ -330,7 +336,7 @@ function syncCameraPhotoTray() {
 function onCustomCameraOpen() {
   cameraUiState.session++;cameraUiState.captureBusy=false;
   cameraUiState.previousOverflow=document.body.style.overflow;cameraUiState.previousFocus=document.activeElement;
-  cameraUiState.physicalOrientation=null;cameraOrientationOverride=null;cameraOrientationLastAt=0;syncCameraOrientationButton();startCameraOrientationSensor();
+  cameraUiState.physicalOrientation=null;cameraOrientationOverride=null;cameraOrientationLastAt=0;cameraOrientationCandidate=null;syncCameraOrientationButton();startCameraOrientationSensor();
   document.body.style.overflow='hidden';
   updateCameraLocationUI(null,true);syncCameraPhotoTray();syncCameraViewport();
   document.querySelector('#customCameraModal .btn-close-cam')?.focus({preventScroll:true});

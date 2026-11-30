@@ -238,7 +238,7 @@ function gaRefreshDamageControls(index) {
 function gaStep(item, index, number, isLast, isDamage) {
   const urls = normalizeEvidenceImageUrls(item);
   const done = urls.length > 0;
-  const canDelete = !!item.taoBoiGara && !done;
+  const canDelete = true; // nút luôn có trong DOM, CSS ẩn khi hạng mục đã có ảnh (cập nhật tức thời khi xóa/chụp ảnh)
   const title = escapeHtmlOutput(item.tenHangMuc || `Hạng mục ${index + 1}`);
   return `<li class="ga-step${done ? ' is-done' : ''}">
     <span class="ga-step-rail"><span class="ga-step-dot">${done ? gaIcon(GA_ICONS.check, 16) : number}</span>${isLast ? '' : '<span class="ga-step-line"></span>'}</span>
@@ -249,7 +249,7 @@ function gaStep(item, index, number, isLast, isDamage) {
         ${canDelete ? `<button type="button" class="ga-icon-btn ga-del" aria-label="Xóa hạng mục" onclick="triggerRemoveGarageCustomItem(${index})">${gaIcon(GA_ICONS.trash, 17)}</button>` : ''}</header>
       <input id="garageEvidenceInput_${index}" class="garage-evidence-input" data-request-index="${index}" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden />
       <div class="ga-step-actions">
-        <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="openMobileCameraForEvidence(${index})">${gaIcon(GA_ICONS.camera, 17)}<span>${done ? 'Chụp thêm' : 'Thực hiện ngay'}</span></button>
+        <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="openMobileCameraForEvidence(${index})">${gaIcon(GA_ICONS.camera, 17)}<span id="gaCamLabel_${index}">${done ? 'Chụp thêm' : 'Thực hiện ngay'}</span></button>
         ${isDamage ? gaPlanButton(item, index) : `<button type="button" class="ga-btn ga-btn-ghost ga-btn-sm" onclick="triggerUploadFromGallery(${index})">${gaIcon(GA_ICONS.upload, 17)}<span>Tải từ máy</span></button>`}
       </div>
       ${isDamage ? gaDamageControls(item, index) : ''}
@@ -369,6 +369,13 @@ function syncGarageAppFlow() {
     if (count) count.textContent = `${stats.done}/${stats.total} hạng mục`;
     const bar = document.querySelector(`[data-ga-bar="${key}"]`);
     if (bar) bar.style.width = `${stats.total ? Math.round(stats.done / stats.total * 100) : 0}%`;
+  });
+  document.querySelectorAll('.ga-step-card').forEach(card => {
+    const index = Number(String(card.id).replace('evidenceRequestCard_', ''));
+    const done = card.classList.contains('is-complete');
+    const label = document.getElementById(`gaCamLabel_${index}`);
+    if (label) label.textContent = done ? 'Chụp thêm' : 'Thực hiện ngay';
+    if (!done) { card.classList.remove('is-gallery-open'); if (window.gaGalleryOpen) window.gaGalleryOpen[index] = false; }
   });
   const screen = document.querySelector('.ga-app')?.dataset.gaScreen;
   const head = document.getElementById('gaTaskCount');
