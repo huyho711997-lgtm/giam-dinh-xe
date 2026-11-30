@@ -236,6 +236,9 @@ async function addWatermarkToImageFile(file,categoryName,options={}) {
 let cameraOrientationLastAt=0;
 let cameraOrientationCandidate=null;
 let cameraOrientationOverride=null;
+// Ống kính: 0,5x (siêu rộng) / 1x / 2x. Ưu tiên zoom phần cứng, thiếu thì đổi camera siêu rộng hoặc zoom số.
+let customCameraDeviceId=null,cameraDigitalZoom=1;
+const cameraLens={level:1,zoomCaps:null,ultraWideId:null};
 function cameraHandleDeviceOrientation(event) {
   // Sự kiện đến ~60 lần/giây; tư thế cầm máy chỉ cần cập nhật vài lần mỗi giây.
   const nowAt=performance.now();if(nowAt-cameraOrientationLastAt<200)return;cameraOrientationLastAt=nowAt;
@@ -299,6 +302,7 @@ function syncCameraFramePreview(video) {
   // A screen locked in portrait keeps its visual coordinates; the saved photo can still be landscape.
   const frame=cameraFrameOrientation(video,Boolean(cameraUiRotation)),container=video.parentElement;
   video.dataset.rotation=String(frame.rotation);
+  video.style.scale=cameraDigitalZoom>1?String(cameraDigitalZoom):'';
   if(frame.rotation&&container){
     video.style.position='absolute';video.style.left='50%';video.style.top='50%';
     video.style.width=container.clientHeight+'px';video.style.height=container.clientWidth+'px';
@@ -378,7 +382,9 @@ function triggerCustomCameraCapture() {
     const context=canvas.getContext('2d');if(!context)throw new Error('Canvas unavailable');
     context.translate(canvas.width/2,canvas.height/2);context.rotate(frame.rotation*Math.PI/180);
     context.drawImage(video,-video.videoWidth/2,-video.videoHeight/2,video.videoWidth,video.videoHeight);
-    canvas.toBlob(blob=>{
+    let output=canvas;
+    if(cameraDigitalZoom>1){const z=cameraDigitalZoom,crop=document.createElement('canvas');crop.width=canvas.width;crop.height=canvas.height;crop.getContext('2d').drawImage(canvas,(canvas.width-canvas.width/z)/2,(canvas.height-canvas.height/z)/2,canvas.width/z,canvas.height/z,0,0,canvas.width,canvas.height);output=crop;}
+    output.toBlob(blob=>{
       if(session!==cameraUiState.session)return;
       cameraUiState.captureBusy=false;syncCameraViewport();
       if(!blob){triggerToast('Chưa tạo được ảnh, vui lòng chụp lại.','warning');return;}
@@ -392,6 +398,7 @@ function triggerCustomCameraCapture() {
     async function openCustomCameraModal(requestIndex) {
       customCameraRequestIndex = requestIndex;
       customCameraPhotos = [];
+      customCameraDeviceId = null; cameraDigitalZoom = 1; cameraLens.level = 1; cameraLens.zoomCaps = null;
       
       const activeCategoryText = document.getElementById('cameraActiveCategoryText');
       if (activeCategoryText) {
@@ -401,6 +408,7 @@ function triggerCustomCameraCapture() {
       
       renderCustomCameraPreviewStrip();
       updateCustomCameraDoneBtn();
+      syncCameraNextButton();
       
       const modal = document.getElementById('customCameraModal');
       if (modal) modal.style.display = 'flex';
@@ -420,6 +428,7 @@ function triggerCustomCameraCapture() {
       video.muted = true;
 
       const constraintOptions = [
+        ...(customCameraDeviceId && customCameraFacingMode === 'environment' ? [{ video: { deviceId: { exact: customCameraDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 24, max: 24 } }, audio: false }] : []),
         // Giới hạn 24 khung/giây: xem trước 30 khung/giây ở 1080p làm cảm biến, ISP và GPU nóng nhanh mà không cải thiện ảnh chụp.
         { video: { facingMode: customCameraFacingMode, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 24, max: 24 } }, audio: false },
         { video: { facingMode: customCameraFacingMode, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 24 } }, audio: false },
@@ -454,6 +463,7 @@ function triggerCustomCameraCapture() {
       customCameraStream = stream;
       video.srcObject = stream;
       syncCameraViewport();
+      refreshCameraLensUI();
 
       try {
         await video.play();
@@ -503,15 +513,14 @@ function triggerCustomCameraCapture() {
       const flashBtn = document.getElementById('btnToggleCameraFlash');
       if (flashBtn) {
         flashBtn.classList.remove('active');
-        flashBtn.style.color = '#ffffff';
-        flashBtn.style.background = 'rgba(15, 23, 48, 0.82)';
-        flashBtn.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+        for (const property of ['color', 'background', 'border-color']) flashBtn.style.removeProperty(property);
       }
     }
 
 
     async function switchCustomCamera() {
       customCameraFacingMode = (customCameraFacingMode === 'environment') ? 'user' : 'environment';
+      customCameraDeviceId = null; cameraDigitalZoom = 1; cameraLens.level = 1; cameraLens.zoomCaps = null;
       await startCustomCameraStream();
     }
 
@@ -539,9 +548,7 @@ function triggerCustomCameraCapture() {
         const flashBtn = document.getElementById('btnToggleCameraFlash');
         if (flashBtn) {
           flashBtn.classList.toggle('active', customCameraTorchActive);
-          flashBtn.style.color = customCameraTorchActive ? '#9db0ff' : '#ffffff';
-          flashBtn.style.background = customCameraTorchActive ? 'rgba(157, 176, 255, 0.22)' : 'rgba(15, 23, 48, 0.82)';
-          flashBtn.style.borderColor = customCameraTorchActive ? '#9db0ff' : 'rgba(255, 255, 255, 0.2)';
+          for (const property of ['color', 'background', 'border-color']) flashBtn.style.removeProperty(property);
         }
       } catch (err) {
         console.error('Torch toggle failed:', err);
@@ -638,3 +645,89 @@ function triggerCustomCameraCapture() {
       customCameraRequestIndex = null;
       customCameraPhotos = [];
     }
+
+
+/* ---------- Ống kính 0,5x / 1x / 2x ---------- */
+function syncCameraLensButtons() {
+  document.querySelectorAll('#cameraLensBar .camera-lens-btn').forEach(btn=>{
+    const active=Number(btn.dataset.lens)===cameraLens.level;
+    btn.classList.toggle('is-active',active);btn.setAttribute('aria-pressed',String(active));
+  });
+}
+
+async function refreshCameraLensUI() {
+  const bar=document.getElementById('cameraLensBar');if(!bar)return;
+  const rear=customCameraFacingMode==='environment';
+  const track=customCameraStream?.getVideoTracks?.()[0];
+  let caps={};try{caps=track?.getCapabilities?.()||{};}catch(_){}
+  cameraLens.zoomCaps=caps.zoom&&typeof caps.zoom==='object'?caps.zoom:null;
+  if(rear&&!cameraLens.ultraWideId){
+    try{
+      const devices=await navigator.mediaDevices.enumerateDevices();
+      const ultra=devices.find(d=>d.kind==='videoinput'&&/ultra|siêu rộng|sieu rong/i.test(d.label)&&!/front|trước|selfie/i.test(d.label));
+      cameraLens.ultraWideId=ultra?.deviceId||null;
+    }catch(_){}
+  }
+  const canUltra=Boolean(cameraLens.ultraWideId||(cameraLens.zoomCaps&&cameraLens.zoomCaps.min<=0.5));
+  bar.hidden=!rear;
+  const ultraBtn=bar.querySelector('[data-lens="0.5"]');if(ultraBtn)ultraBtn.hidden=!canUltra;
+  syncCameraLensButtons();
+}
+
+async function setCameraLens(level) {
+  if(!customCameraStream||cameraUiState.captureBusy)return;
+  level=Number(level);if(![0.5,1,2].includes(level)||level===cameraLens.level)return;
+  const caps=cameraLens.zoomCaps,hardware=value=>{
+    const track=customCameraStream?.getVideoTracks?.()[0];
+    return track?track.applyConstraints({advanced:[{zoom:Math.max(caps.min,Math.min(caps.max,value))}]}).then(()=>true).catch(()=>false):Promise.resolve(false);
+  };
+  const previous=cameraLens.level;cameraLens.level=level;cameraDigitalZoom=1;
+  try{
+    if(level===0.5){
+      if(caps&&caps.min<=0.5){if(!await hardware(0.5))throw new Error('zoom');}
+      else if(cameraLens.ultraWideId){customCameraDeviceId=cameraLens.ultraWideId;await startCustomCameraStream();}
+      else throw new Error('no-ultra');
+    }else{
+      if(customCameraDeviceId){customCameraDeviceId=null;await startCustomCameraStream();}
+      const stream=cameraLens.zoomCaps;
+      if(level===2){if(stream&&stream.max>=2&&await hardware(2)){}else cameraDigitalZoom=2;}
+      else if(stream){await hardware(1);}
+    }
+  }catch(_){cameraLens.level=previous;cameraDigitalZoom=previous===2?2:1;triggerToast('Thiết bị chưa hỗ trợ ống kính này.','warning');}
+  syncCameraViewport();syncCameraLensButtons();
+}
+
+/* ---------- Chuyển sang hạng mục kế tiếp ---------- */
+function cameraNextItemIndex() {
+  const items=typeof localActiveRequestedItems!=='undefined'?localActiveRequestedItems:[];
+  const current=customCameraRequestIndex;if(current===null||!items[current])return -1;
+  const key=typeof gaGroupKey==='function'?gaGroupKey(items[current]):null;
+  let firstEmpty=-1,firstAny=-1;
+  for(let i=current+1;i<items.length;i++){
+    if(key&&gaGroupKey(items[i])!==key)continue;
+    if(firstAny<0)firstAny=i;
+    if(firstEmpty<0&&!normalizeEvidenceImageUrls(items[i]).length)firstEmpty=i;
+  }
+  return firstEmpty>=0?firstEmpty:firstAny;
+}
+
+function syncCameraNextButton() {
+  const button=document.getElementById('btnCameraNextItem');if(!button)return;
+  const next=cameraNextItemIndex();button.disabled=next<0;
+  const name=next>=0?localActiveRequestedItems[next]?.tenHangMuc:'';
+  button.title=next>=0?'Chuyển sang: '+(name||'Hạng mục '+(next+1)):'Đây là hạng mục cuối';
+}
+
+async function goToNextCameraItem() {
+  const next=cameraNextItemIndex();
+  if(next<0){triggerToast('Đây là hạng mục cuối của nhóm này.','info');return;}
+  const previousIndex=customCameraRequestIndex,photos=customCameraPhotos;
+  if(photos.length&&previousIndex!==null){
+    customCameraPhotos=[];renderCustomCameraPreviewStrip();updateCustomCameraDoneBtn();
+    try{await handleGarageEvidenceFiles(previousIndex,photos,true);}catch(err){console.error(err);triggerToast('Chưa lưu được ảnh vừa chụp.','error');}
+  }
+  customCameraRequestIndex=next;
+  const label=document.getElementById('cameraActiveCategoryText');
+  if(label)label.textContent='Đang chụp: '+(localActiveRequestedItems[next]?.tenHangMuc||'Hạng mục '+(next+1));
+  syncCameraNextButton();
+}
