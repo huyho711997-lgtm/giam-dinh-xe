@@ -35,6 +35,19 @@
     }
 
 
+    // Thu gọn / mở rộng thẻ tổng (hero) và từng nhóm hạng mục trên trang kết quả.
+    function toggleResultsCollapse(trigger) {
+      const target = trigger && trigger.closest('.rs-hero, .rs-group');
+      if (!target) return;
+      const collapsed = target.classList.toggle('is-collapsed');
+      target.querySelectorAll(':scope .rs-collapse-btn, :scope > .rs-group-head').forEach(el => el.setAttribute('aria-expanded', String(!collapsed)));
+      const label = target.querySelector('.rs-collapse-btn span');
+      if (label) label.textContent = collapsed ? 'Mở rộng' : 'Thu gọn';
+      const btn = target.querySelector('.rs-collapse-btn');
+      if (btn) btn.setAttribute('aria-label', collapsed ? 'Mở rộng thẻ tổng' : 'Thu gọn thẻ tổng');
+    }
+    window.toggleResultsCollapse = toggleResultsCollapse;
+
     function renderPortalResultReadOnlyView(renderMode) {
       if (!localActiveImageStack.length && !localActiveRequestedItems.length) return renderErrorLayoutState('Không thể cấu trúc dữ liệu kết quả của hồ sơ.');
       const completedItems = localActiveImageStack.filter(item => String(item.hangMucBaoGia || '').trim()).length;
@@ -128,10 +141,11 @@
         const done = rows.filter(({ item }) => normalizeEvidenceImageUrls(item).length).length;
         return `
           <div class="rs-group rs-group--${key}">
-            <div class="rs-group-head">
+            <div class="rs-group-head" role="button" tabindex="0" aria-expanded="true" onclick="toggleResultsCollapse(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleResultsCollapse(this);}">
               <span class="rs-group-icon" style="color:${info.color};background:${info.badgeBg}">${info.iconSvg}</span>
               <div class="rs-group-title"><h3>${GROUP_LABEL[key]}</h3><p>${escapeHtmlOutput(info.subtitle)}</p></div>
               <span class="rs-count-pill">${pad2(done)}/${pad2(rows.length)}</span>
+              <span class="rs-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
             </div>
             <div class="rs-table-shell">
               <table class="p-table rs-table">
@@ -182,6 +196,7 @@
                   Quay lại
                 </button>
                 <span class="rs-eyebrow">Verified comparison result</span>
+                <button type="button" class="rs-collapse-btn" aria-expanded="true" aria-label="Thu gọn thẻ tổng" onclick="toggleResultsCollapse(this)"><span>Thu gọn</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg></button>
               </div>
               <h1>Kết quả đối chiếu Garage</h1>
               <p>Xem lại đầy đủ người tạo hồ sơ, nội dung Garage khai báo và ảnh minh chứng theo từng hạng mục.</p>
