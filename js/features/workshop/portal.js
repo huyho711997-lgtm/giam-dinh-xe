@@ -737,8 +737,9 @@
           </header>
           <label class="gai-field" for="txtGarageNewItemName">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-            <input id="txtGarageNewItemName" class="gai-input" type="text" enterkeyhint="done" autocomplete="off" placeholder="Ví dụ: Vè trước trái" onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}" />
+            <input id="txtGarageNewItemName" class="gai-input" type="text" aria-label="Tên bộ phận cần chụp ảnh" enterkeyhint="done" autocomplete="off" placeholder="Ví dụ: Vè trước trái" onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}" />
           </label>
+          <span class="gai-suggestions-label">Gợi ý nhanh</span>
           <div class="gai-chips" role="group" aria-label="Gợi ý nhanh">
             ${['Vè trước trái', 'Cản trước', 'Đèn pha', 'Gương chiếu hậu', 'Cánh cửa'].map(name => `<button type="button" class="gai-chip" onclick="(function(b){var i=document.getElementById('txtGarageNewItemName');if(!i)return;i.value=b.textContent.trim();i.focus();})(this)">${name}</button>`).join('')}
           </div>
