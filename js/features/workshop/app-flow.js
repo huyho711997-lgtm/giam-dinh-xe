@@ -141,7 +141,6 @@ function gaRenderHome(node) {
         <span class="ga-hero-eyebrow">Số hồ sơ</span>
         <strong class="ga-hero-id">${escapeHtmlOutput(info.caseId)}</strong>
         <div class="ga-hero-meta"><span>${gaIcon(GA_ICONS.car, 15)}${escapeHtmlOutput(info.plate)}</span><span>${gaIcon(GA_ICONS.pin, 15)}${escapeHtmlOutput(info.garage)}</span></div>
-        <div class="ga-hero-progress"><div class="ga-bar"><i id="gaHeroFill" style="width:${overall.percent}%"></i></div><span id="gaHeroPct">${overall.percent}%</span></div>
         <div class="ga-hero-req"><span class="ga-avatar">${gaIcon(GA_ICONS.user, 16)}</span><div><b>${escapeHtmlOutput(info.name)}</b><small>Yêu cầu lúc ${escapeHtmlOutput(info.when)}</small></div></div>
       </section>
       <div class="ga-tasks">${poolCard}${taskCards}</div>${rows}</main>${gaFooter('home')}`;
@@ -278,10 +277,6 @@ function syncGarageAppFlow() {
     const bar = document.querySelector(`[data-ga-bar="${key}"]`);
     if (bar) bar.style.width = `${stats.total ? Math.round(stats.done / stats.total * 100) : 0}%`;
   });
-  const all = gaOverallStats();
-  const heroFill = document.getElementById('gaHeroFill'), heroPct = document.getElementById('gaHeroPct');
-  if (heroFill) heroFill.style.width = `${all.percent}%`;
-  if (heroPct) heroPct.textContent = `${all.percent}%`;
   const screen = document.querySelector('.ga-app')?.dataset.gaScreen;
   const head = document.getElementById('gaTaskCount');
   if (head && GA_GROUPS[screen]) { const s = gaGroupStats(screen); head.textContent = `${s.done}/${s.total} hạng mục đã chụp`; }
