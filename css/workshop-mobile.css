@@ -40,6 +40,15 @@
 [data-garage-portal="active"] .workshop-search input { height:46px; border-radius:14px; background:var(--surface-soft); border-color:transparent; transition:background .25s,border-color .25s,box-shadow .25s; }
 [data-garage-portal="active"] .workshop-search input:focus { background:var(--bg-soft); border-color:var(--ws-gold-line); box-shadow:0 0 0 4px rgba(216,180,109,.14); }
 
+/* Nhóm là cấp điều hướng; danh sách thụt vào để thể hiện các hạng mục con. */
+[data-garage-portal="active"] .workshop-group-header { border-color:color-mix(in srgb,var(--primary) 30%,var(--border)); background:linear-gradient(110deg,color-mix(in srgb,var(--primary) 13%,var(--bg-soft)),color-mix(in srgb,var(--primary) 5%,var(--bg-soft))); }
+[data-garage-portal="active"] .workshop-group-header[aria-expanded="true"] { border-color:color-mix(in srgb,var(--primary) 45%,var(--border)); }
+[data-garage-portal="active"] .workshop-group-icon { background:color-mix(in srgb,var(--primary) 14%,var(--bg-soft)); }
+[data-garage-portal="active"] .workshop-group-title { font-size:14px; font-weight:800; }
+[data-garage-portal="active"] .workshop-group-count { padding:4px 7px; border:1px solid var(--workshop-line); border-radius:8px; background:var(--bg-soft); }
+[data-garage-portal="active"] .evidence-group-section > .evidence-cards-list { margin-left:14px; padding-left:10px; border-left:2px solid var(--workshop-line); min-width:0; }
+[data-garage-portal="active"] .is-single-group .evidence-group-section > .evidence-cards-list { margin-left:0; padding-left:0; border-left:0; }
+
 /* ---- Dòng hạng mục ---- */
 [data-garage-portal="active"] .evidence-cards-list { gap:8px !important; }
 [data-garage-portal="active"] .evidence-request-card { position:relative; border:1px solid var(--border) !important; border-radius:16px !important; background:var(--bg-soft); box-shadow:var(--ws-shadow) !important; transition:border-color .3s,box-shadow .35s var(--ws-ease),transform .25s var(--ws-ease),background .3s; }
