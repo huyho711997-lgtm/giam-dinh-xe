@@ -14,7 +14,9 @@ function renderWorkshopToolbar(definitions) {
 function renderWorkshopGroupHeader(def,done,total,collapsed) {
   const labels={documents:'Hồ sơ pháp lý & giấy tờ xe',overall:'Hình ảnh tổng thể xe',damages:'Giám định tổn thất & báo giá'};
   const notes={documents:'Giấy tờ xe, giấy phép lái xe và hồ sơ bảo hiểm.',overall:'Ảnh tổng thể, tem đăng kiểm, số khung và thông số lốp.',damages:'Chọn phương án xử lý và bổ sung ảnh tại xưởng.'};
-  return `<button type="button" id="evidenceGroupHeader_${def.key}" class="evidence-group-header workshop-group-header" aria-expanded="${!collapsed}" aria-controls="evidenceGroupBody_${def.key}" onclick="toggleEvidenceGroupSection('${def.key}')"><span class="workshop-group-icon">${def.iconSvg}</span><span class="workshop-group-copy"><span class="workshop-group-meta"><span>Nhóm ${def.indexNum}</span><span class="workshop-group-count ${done===total&&total?'is-complete':''}" aria-label="${done} trên ${total} hạng mục có ảnh">${done}<span>/</span>${total}</span></span><span class="workshop-group-title">${labels[def.key]}</span><span class="workshop-group-note">${notes[def.key]}</span></span><span id="evidenceGroupChevron_${def.key}" class="workshop-chevron">${workshopIcon('chevron')}</span></button>`;
+  const complete=total>0&&done===total;
+  const wsState=`<span class="ws-state ${complete?'is-done':done>0?'is-progress':'is-todo'}">${complete?'Hoàn thành':done>0?'Đang thực hiện':'Chưa chụp'}</span>`;
+  return `<button type="button" id="evidenceGroupHeader_${def.key}" class="evidence-group-header workshop-group-header" aria-expanded="${!collapsed}" aria-controls="evidenceGroupBody_${def.key}" onclick="toggleEvidenceGroupSection('${def.key}')"><span class="workshop-group-icon">${def.iconSvg}</span><span class="workshop-group-copy"><span class="workshop-group-meta"><span>Nhóm ${def.indexNum}</span><span class="workshop-group-count ${done===total&&total?'is-complete':''}" aria-label="${done} trên ${total} hạng mục có ảnh">${done}<span>/</span>${total}</span></span><span class="workshop-group-title">${labels[def.key]}</span><span class="workshop-group-note">${notes[def.key]}</span></span>${wsState}<span id="evidenceGroupChevron_${def.key}" class="workshop-chevron">${workshopIcon('chevron')}</span></button>`;
 }
 
 function renderWorkshopCardHeader(item,index,urls,canDelete,collapsed) {
@@ -25,7 +27,13 @@ function renderWorkshopCardHeader(item,index,urls,canDelete,collapsed) {
 }
 
 function renderWorkshopHero(node,themeIcon) {
-  return `<header class="portal-hero-banner workshop-hero"><div class="workshop-hero-top"><span class="workshop-eyebrow"><i></i>Cổng giám định Workshop</span><button type="button" class="workshop-theme theme-toggle-btn-node" title="Chuyển đổi giao diện Sáng/Tối" aria-label="Chuyển đổi giao diện Sáng/Tối" onclick="toggleTheme()">${themeIcon}</button></div><h1>Khai báo phương án xử lý<br class="workshop-mobile-break"> & giám định tại xưởng</h1><div class="workshop-vehicle"><span class="workshop-plate">${workshopIcon('car')}${escapeHtmlOutput(node.bienSo||'N/A')}</span><span class="workshop-garage">${escapeHtmlOutput(node.tenGara||'N/A')}</span></div></header>`;
+  const requester=node.nguoiTao||{};
+  const requesterName=escapeHtmlOutput(requester.tenHienThi||requester.email||'Giám định viên');
+  const stamp=typeof formatCaseTimestamp==='function'?formatCaseTimestamp(node.createdAt):{date:'—',time:''};
+  const when=escapeHtmlOutput([stamp.date,stamp.time].filter(Boolean).join(' '));
+  const caseId=escapeHtmlOutput(node.idCa||node.id||'—');
+  const personIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+  return `<header class="ws-appbar"><h1>Chi tiết giám định</h1><span class="ws-chip">Tại xưởng</span><button type="button" class="workshop-theme theme-toggle-btn-node ws-theme" title="Chuyển đổi giao diện Sáng/Tối" aria-label="Chuyển đổi giao diện Sáng/Tối" onclick="toggleTheme()">${themeIcon}</button></header><h2 class="ws-section-title">Các công việc cần thực hiện</h2><section class="ws-info" aria-label="Thông tin hồ sơ"><div class="ws-info-top"><span class="ws-avatar">${personIcon}</span><div><strong>Người yêu cầu giám định</strong><span>${requesterName}</span><small>Thời gian yêu cầu: ${when}</small></div></div><dl class="ws-info-grid"><div><dt>Số hồ sơ</dt><dd>${caseId}</dd></div><div><dt>Xe</dt><dd>${escapeHtmlOutput(node.bienSo||'N/A')}</dd></div><div><dt>Garage</dt><dd>${escapeHtmlOutput(node.tenGara||'N/A')}</dd></div></dl></section>`;
 }
 
 function renderWorkshopStickyBar(total,hasNotes) {
@@ -36,7 +44,25 @@ function renderWorkshopBottomBar() {
   return `<div class="mobile-bottom-bar workshop-bottom-bar" aria-label="Lưu và gửi hồ sơ"><div class="mobile-bottom-bar-info"><span class="workshop-progress-label">Đã chụp</span><span id="mobileBottomBarProgressCount" class="mobile-bottom-bar-percentage" aria-live="polite">0/0</span><span id="mobileBottomBarProgressPercent" class="workshop-bottom-percent">0%</span></div><div class="mobile-bottom-bar-actions"><button type="button" id="btnMobileDraftGarageResponse" class="btn-premium btn-secondary workshop-draft">${workshopIcon('save')}<span>Lưu nháp</span></button><button type="button" id="btnMobileSubmitGarageResponse" class="btn-premium workshop-submit">${workshopIcon('check')}<span>Gửi kết quả</span></button></div></div>`;
 }
 
+// Cập nhật số đếm và nhãn trạng thái của từng nhóm ngay khi gara chụp/xóa ảnh, không cần vẽ lại cả trang.
+function syncWorkshopGroupStates() {
+  document.querySelectorAll('[data-garage-portal="active"] .workshop-group-header').forEach(header=>{
+    const key=String(header.id||'').replace('evidenceGroupHeader_','');
+    const cards=[...document.querySelectorAll(`#evidenceGroupBody_${key} .evidence-request-card`)];
+    const total=cards.length,done=cards.filter(card=>card.classList.contains('is-complete')).length;
+    const count=header.querySelector('.workshop-group-count');
+    if(count){count.innerHTML=`${done}<span>/</span>${total}`;count.classList.toggle('is-complete',total>0&&done===total);}
+    const state=header.querySelector('.ws-state');
+    if(state){
+      const complete=total>0&&done===total;
+      state.className=`ws-state ${complete?'is-done':done>0?'is-progress':'is-todo'}`;
+      state.textContent=complete?'Hoàn thành':done>0?'Đang thực hiện':'Chưa chụp';
+    }
+  });
+}
+
 function syncWorkshopDisclosures() {
+  syncWorkshopGroupStates();
   document.querySelectorAll('[data-garage-portal="active"] [aria-controls^="evidence"]').forEach(header=>{
     const body=document.getElementById(header.getAttribute('aria-controls'));
     header.setAttribute('aria-expanded',String(!!body&&body.style.display!=='none'&&!body.classList.contains('is-hidden')));

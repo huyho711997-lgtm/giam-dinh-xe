@@ -879,7 +879,7 @@
       const isFirstPaint = window.__workshopPaintedCase !== enterKey;
       window.__workshopPaintedCase = enterKey;
       rootContainer.innerHTML = `
-        <div class="portal-shell${isFirstPaint ? ' is-entering' : ''}" data-garage-portal="active">
+        <div class="portal-shell ws-app${isFirstPaint ? ' is-entering' : ''}" data-garage-portal="active">
           ${renderWorkshopHero(nodeData,activeThemeIcon)}
           ${renderWorkshopStickyBar(localActiveRequestedItems.length, localActiveImageStack.length > 0)}
 
