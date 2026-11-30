@@ -724,23 +724,27 @@
         }
       ];
 
+      // Thẻ "Gara tự thêm hạng mục": giao diện nằm ở css/workshop-mobile.css (lớp .garage-add-item-box / .gai-*).
       const garageAddItemBox = `
-        <article class="p-card garage-add-item-box" style="padding: 22px 24px; border: 2px dashed var(--primary); background: rgba(216,180,109,0.04); border-radius: 16px; margin-top: 18px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(216,180,109,0.15); color: var(--primary); display: grid; place-items: center; flex-shrink: 0;">${SVGS.SPARKLES}</div>
-              <div>
-                <h3 style="font-size: 15px; font-weight: 850; color: var(--text-main); margin: 0;">Gara tự thêm hạng mục chụp ảnh tại chỗ</h3>
-                <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px; margin-bottom: 0;">Nhập tên bộ phận tổn thất/sửa chữa thực tế để khởi tạo thẻ chụp ảnh tức thì.</p>
-              </div>
+        <article class="garage-add-item-box" aria-label="Thêm hạng mục chụp ảnh">
+          <header class="gai-head">
+            <span class="gai-icon" aria-hidden="true">${SVGS.SPARKLES}</span>
+            <div class="gai-copy">
+              <span class="gai-eyebrow">Phát sinh tại xưởng</span>
+              <h3>Thêm hạng mục chụp ảnh</h3>
+              <p>Nhập tên bộ phận tổn thất hoặc sửa chữa thực tế để tạo thẻ chụp ảnh ngay.</p>
             </div>
+          </header>
+          <label class="gai-field" for="txtGarageNewItemName">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            <input id="txtGarageNewItemName" class="gai-input" type="text" enterkeyhint="done" autocomplete="off" placeholder="Ví dụ: Vè trước trái" onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}" />
+          </label>
+          <div class="gai-chips" role="group" aria-label="Gợi ý nhanh">
+            ${['Vè trước trái', 'Cản trước', 'Đèn pha', 'Gương chiếu hậu', 'Cánh cửa'].map(name => `<button type="button" class="gai-chip" onclick="(function(b){var i=document.getElementById('txtGarageNewItemName');if(!i)return;i.value=b.textContent.trim();i.focus();})(this)">${name}</button>`).join('')}
           </div>
-          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-            <input id="txtGarageNewItemName" class="input-premium" type="text" placeholder="Ví dụ: Vè trước trái, Cản trước trầy xước, Đèn pha vỡ..." style="flex: 1; min-width: 220px; height: 42px; font-size: 13px;" onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}" />
-            <button type="button" class="btn-premium" onclick="triggerAddNewGarageItemFromPortal()" style="width: auto !important; padding: 0 20px; height: 42px; font-size: 12px; font-weight: 800; border-radius: 8px;">
-              ${SVGS.CAMERA} Tạo hạng mục & Tải ảnh ngay
-            </button>
-          </div>
+          <button type="button" class="gai-submit" onclick="triggerAddNewGarageItemFromPortal()">
+            ${SVGS.CAMERA}<span>Tạo hạng mục &amp; tải ảnh</span>
+          </button>
         </article>
       `;
 
