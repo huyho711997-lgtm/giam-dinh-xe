@@ -787,7 +787,8 @@
         };
 
         const damageMetaSelectorMarkup = isDamageItem ? `
-          <div style="margin-bottom: 8px; width: 100%;">
+          <div class="workshop-damage-plan" style="margin-bottom: 8px; width: 100%;">
+            <span class="workshop-field-label">Phương án xử lý</span>
             <div style="display: flex; gap: 6px; width: 100%;">
               <button type="button" class="workshop-plan-button" aria-pressed="${item.phuongAnDeXuat === 'sua_chua'}" onclick="setProposedAction(${index}, 'sua_chua')" style="flex: 1; height: 34px; font-size: 11.5px; font-weight: 800; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; border: 1px solid ${item.phuongAnDeXuat === 'sua_chua' ? '#3b82f6' : 'var(--border)'}; background: ${item.phuongAnDeXuat === 'sua_chua' ? 'rgba(59,130,246,0.15)' : 'var(--surface)'}; color: ${item.phuongAnDeXuat === 'sua_chua' ? '#3b82f6' : 'var(--text-soft)'}; display: flex; align-items: center; justify-content: center; gap: 5px;">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
@@ -805,7 +806,7 @@
               <span>Mẫu mô tả</span>
               <svg id="customDropdownArrow_${index}" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; transition: transform 0.2s ease;"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <input type="text" id="garageEvidenceNote_${index}" class="evidence-note" placeholder="Mô tả chi tiết tổn thất..." value="${escapeAttributeData(item.ghiChuGarage || item.mucDoHuHong || '')}" onchange="saveGarageEvidenceNoteDirect(${index}, this.value)" style="flex: 1; min-width: 0; height: 36px !important; min-height: 36px !important; max-height: 36px !important; line-height: 34px !important; font-size: 12px; font-weight: 600; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); padding: 0 10px; color: var(--text-main); box-sizing: border-box !important; outline: none; margin: 0; text-align: center;" />
+            <input type="text" id="garageEvidenceNote_${index}" class="evidence-note" aria-label="Mô tả chi tiết tổn thất" placeholder="Mô tả chi tiết tổn thất..." value="${escapeAttributeData(item.ghiChuGarage || item.mucDoHuHong || '')}" onchange="saveGarageEvidenceNoteDirect(${index}, this.value)" style="flex: 1; min-width: 0; height: 36px !important; min-height: 36px !important; max-height: 36px !important; line-height: 34px !important; font-size: 12px; font-weight: 600; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); padding: 0 10px; color: var(--text-main); box-sizing: border-box !important; outline: none; margin: 0; text-align: center;" />
           </div>
           <div id="garageEvidenceNoteState_${index}" class="autosave-state" style="font-size: 9.5px; margin-top: 3px;">Tự động lưu</div>
         ` : '';
