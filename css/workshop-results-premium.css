@@ -17,7 +17,7 @@ body.light-mode .results-page {
 }
 /* Toàn màn hình: phủ kín cửa sổ như form chỉnh sửa hồ sơ bồi thường. */
 body:has(.results-page) { overflow:hidden; }
-.results-page.portal-shell { position:fixed; inset:0; z-index:2000; display:flex; flex-direction:column; left:var(--app-sidebar-w,0px); width:auto; max-width:none !important; transition:left .2s ease; height:100dvh; min-height:0; margin:0; padding:0 !important; overflow:hidden !important; background:var(--rs-bg); box-sizing:border-box; }
+.results-page.portal-shell { position:fixed; inset:0; z-index:7000; display:flex; flex-direction:column; left:0; width:100vw; max-width:none !important; height:100dvh; min-height:0; margin:0; padding:0 !important; overflow:hidden !important; background:var(--rs-bg); box-sizing:border-box; }
 .results-page * { box-sizing:border-box; }
 
 /* Thanh trên */
@@ -144,7 +144,6 @@ body:has(.results-page) { overflow:hidden; }
 .results-page .rs-note { max-height:80px; overflow-y:auto; color:var(--rs-muted); font-size:12px; line-height:1.55; white-space:pre-wrap; }
 .results-page .rs-empty { color:var(--rs-muted); font-size:11.5px; font-style:italic; }
 
-@media (max-width:1024px) { .results-page.portal-shell { left:0; } }
 @media (max-width:1050px) {
   .results-page .rs-layout { display:block; flex:1; padding:12px; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   .results-page .rs-side { padding-right:0; overflow:visible; margin-bottom:14px; }
