@@ -486,12 +486,10 @@
     async function toggleDamageSeverityTag(itemIndex, tag) {
       if (!localActiveRequestedItems || !localActiveRequestedItems[itemIndex]) return;
       const item = localActiveRequestedItems[itemIndex];
-      let currentTags = (item.mucDoHuHong || '').split(',').map(s => s.trim()).filter(Boolean);
-      if (currentTags.includes(tag)) {
-        currentTags = currentTags.filter(t => t !== tag);
-      } else {
-        currentTags.push(tag);
-      }
+      // Chỉ chọn 1 loại tổn thất: bấm loại khác thì thay thế, bấm lại loại đang chọn thì bỏ chọn.
+      const currentTags = (item.mucDoHuHong || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (currentTags.includes(tag) && currentTags.length === 1) currentTags.length = 0;
+      else { currentTags.length = 0; currentTags.push(tag); }
       item.mucDoHuHong = currentTags.join(', ');
       
       try {

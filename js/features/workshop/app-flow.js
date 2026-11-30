@@ -150,6 +150,15 @@ function gaRenderHome(node) {
 const GA_DAMAGE_TYPES = ['Trầy xước', 'Móp méo', 'Bể / Vỡ', 'Cong vênh', 'Rách', 'Bong tróc'];
 
 window.gaDamageOpen = window.gaDamageOpen || {};
+window.gaGalleryOpen = window.gaGalleryOpen || {};
+
+// Chạm vào hạng mục đã có ảnh để mở/thu gọn toàn bộ ảnh của hạng mục đó.
+function gaToggleGallery(index) {
+  const card = document.getElementById(`evidenceRequestCard_${index}`);
+  if (!card || !card.classList.contains('is-complete')) return;
+  window.gaGalleryOpen[index] = !window.gaGalleryOpen[index];
+  card.classList.toggle('is-gallery-open', window.gaGalleryOpen[index]);
+}
 const GA_PLAN_LABEL = { sua_chua: 'Sửa chữa', thay_the: 'Thay thế' };
 
 function gaTogglePlanPanel(index) {
@@ -171,7 +180,7 @@ function gaPlanButton(item, index) {
 function gaDamageControls(item, index) {
   const selected = String(item.mucDoHuHong || '').split(',').map(t => t.trim()).filter(Boolean);
   const open = !!window.gaDamageOpen[index];
-  const planCard = (key, icon, title, hint) => `<button type="button" class="workshop-plan-button ga-plan-card" aria-pressed="${item.phuongAnDeXuat === key}" onclick="setProposedAction(${index}, '${key}')"><span class="ga-plan-card-icon">${gaIcon(icon, 20)}</span><strong>${title}</strong><small>${hint}</small></button>`;
+  const planCard = (key, icon, title) => `<button type="button" class="workshop-plan-button ga-plan-card" aria-pressed="${item.phuongAnDeXuat === key}" onclick="setProposedAction(${index}, '${key}')">${gaIcon(icon, 16)}<span>${title}</span></button>`;
   const types = GA_DAMAGE_TYPES.map(type => {
     const on = selected.includes(type);
     return `<button type="button" class="ga-pill" aria-pressed="${on}" onclick="toggleDamageSeverityTag(${index}, '${type}')">${on ? gaIcon(GA_ICONS.check, 13) : ''}${type}</button>`;
@@ -179,8 +188,8 @@ function gaDamageControls(item, index) {
   return `<div class="ga-damage${open ? ' is-open' : ''}">
     <div class="ga-panel">
       <span class="ga-label">Phương án đề xuất</span>
-      <div class="ga-plan-cards">${planCard('sua_chua', GA_ICONS.wrench, 'Sửa chữa', 'Nắn, hàn, sơn lại')}${planCard('thay_the', GA_ICONS.swap, 'Thay thế', 'Thay phụ tùng mới')}</div>
-      <span class="ga-label">Loại tổn thất <em>· chọn nhiều</em></span>
+      <div class="ga-plan-cards">${planCard('sua_chua', GA_ICONS.wrench, 'Sửa chữa')}${planCard('thay_the', GA_ICONS.swap, 'Thay thế')}</div>
+      <span class="ga-label">Loại tổn thất <em>· chọn 1</em></span>
       <div class="ga-pills">${types}</div>
     </div>
   </div>`;
@@ -233,9 +242,10 @@ function gaStep(item, index, number, isLast, isDamage) {
   const title = escapeHtmlOutput(item.tenHangMuc || `Hạng mục ${index + 1}`);
   return `<li class="ga-step${done ? ' is-done' : ''}">
     <span class="ga-step-rail"><span class="ga-step-dot">${done ? gaIcon(GA_ICONS.check, 16) : number}</span>${isLast ? '' : '<span class="ga-step-line"></span>'}</span>
-    <article id="evidenceRequestCard_${index}" class="evidence-request-card ga-step-card${done ? ' is-complete' : ''}">
-      <header class="ga-step-head"><div>${isDamage ? gaPlanEyebrow(item, index) : ''}<h3>${title}</h3>${item.taoBoiGara ? '<small>Garage tự thêm</small>' : ''}</div>
+    <article id="evidenceRequestCard_${index}" class="evidence-request-card ga-step-card${done ? ' is-complete' : ''}${done && window.gaGalleryOpen[index] ? ' is-gallery-open' : ''}">
+      <header class="ga-step-head" onclick="gaToggleGallery(${index})"><div>${isDamage ? gaPlanEyebrow(item, index) : ''}<h3>${title}</h3>${item.taoBoiGara ? '<small>Garage tự thêm</small>' : ''}</div>
         <span id="evidenceStatus_${index}" class="evidence-request-status badge-status ga-state ${done ? 'is-done completed' : 'is-todo pending'}">${done ? `${urls.length} ảnh đã lưu` : 'Chưa chụp'}</span>
+        <svg class="ga-step-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         ${canDelete ? `<button type="button" class="ga-icon-btn ga-del" aria-label="Xóa hạng mục" onclick="triggerRemoveGarageCustomItem(${index})">${gaIcon(GA_ICONS.trash, 17)}</button>` : ''}</header>
       <input id="garageEvidenceInput_${index}" class="garage-evidence-input" data-request-index="${index}" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden />
       <div class="ga-step-actions">
@@ -380,6 +390,7 @@ function syncGarageAppFlow() {
 window.garageGoto = garageGoto;
 window.gaRefreshDamageControls = gaRefreshDamageControls;
 window.gaTogglePlanPanel = gaTogglePlanPanel;
+window.gaToggleGallery = gaToggleGallery;
 window.gaToggleAddItem = gaToggleAddItem;
 window.gaQuickAddItem = gaQuickAddItem;
 window.renderGarageApp = renderGarageApp;
