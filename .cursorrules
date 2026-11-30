@@ -1,0 +1,28 @@
+# Cursor & Codex AI Rules — Dự án Giám định xe Tasco DLK
+
+You are working on the "Giám định xe Tasco DLK" project (static web app deployed on GitHub Pages).
+
+## Agent Environment
+- **Agent Identity:** Codex / Cursor AI
+- **Assigned Worktree:** `../giam-dinh-xe-worktrees/codex`
+- **Assigned Branch:** `agent/codex`
+- **Assigned Dev Port:** `4175` (`PORT=4175 node scripts/serve.mjs`)
+- **Main Branch:** `main` (repo root `giam-dinh-xe`)
+
+## Core Technical Rules
+1. **Vanilla JavaScript & No Build Step:**
+   - DO NOT install or recommend React, Vue, Vite, Webpack, Babel or npm dependencies for frontend code.
+   - The web app runs directly on GitHub Pages with classic script tags.
+   - Any new JS file must be referenced via `<script src="...">` in `index.html` (or `so-do-hien-truong.html`).
+   - Functions and objects attach to modular namespaces or global `window` for HTML event handlers (`onclick`, etc.).
+2. **Strict Verification Discipline:**
+   - Always verify changes with `node scripts/check.mjs` (must report OK).
+   - Always run unit tests with `node --test tests/*.test.mjs` (all 800+ tests must pass).
+   - Write unit tests in `tests/*.test.mjs` for every bug fix or new feature.
+3. **Multi-Agent Coordination (`TASKS.md`):**
+   - Check `TASKS.md` before editing. Claim your task as `IN_PROGRESS: [Codex]` and state the exact files.
+   - NEVER touch files currently claimed by Antigravity, Claude, or DeepSeek.
+   - Mark task `DONE` after code passes all checks.
+4. **Git Commit Standards:**
+   - Conventional Commits: `feat:`, `fix:`, `refactor:`, `style:`, `test:`, `docs:`.
+   - Add signature: `Co-Authored-By: Codex <codex@openai.com>` or `Co-Authored-By: Cursor AI`.

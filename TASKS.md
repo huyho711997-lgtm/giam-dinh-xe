@@ -1,0 +1,24 @@
+# TASKS.md — Bảng điều phối nhiệm vụ & Khóa tài nguyên (Task Lock Board)
+
+Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigravity**, **Claude**, **Codex**, **DeepSeek**) và Lập trình viên để **tránh xung đột mã nguồn (merge conflicts)**.
+
+---
+
+## 🔒 Quy tắc khóa tài nguyên (Resource Lock Protocol)
+1. **Kiểm tra trước khi code:** Xem cột **Phân hệ / File ảnh hưởng** bên dưới. Nếu có agent đang để `IN_PROGRESS`, **tuyệt đối không** chỉnh sửa các file thuộc phân hệ đó.
+2. **Nhận việc (Claim task):** Cập nhật trạng thái từ `TODO` thành `IN_PROGRESS`, điền tên agent của bạn vào cột **Agent phụ trách**.
+3. **Hoàn thành (Done):** Chạy `node scripts/check.mjs` và `node --test tests/*.test.mjs`. Khi test pass và đã commit/merge, đổi trạng thái sang `DONE`.
+
+---
+
+## 📋 Danh sách nhiệm vụ (Task Table)
+
+| Mã Task | Tiêu đề / Nhiệm vụ | Phân hệ / File ảnh hưởng | Agent phụ trách | Trạng thái | Cập nhật lần cuối |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **INIT-001** | Thiết lập hệ thống cộng tác 4 Agent & Worktree scripts | `scripts/agents/`, `*.md`, `package.json` | `[Antigravity]` | `DONE` | 2026-11-30 |
+| **TASK-002** | Tối ưu hiển thị và tra cứu danh bạ GĐV/Gara | `js/features/contacts/`, `tests/contact*` | `[Unassigned]` | `TODO` | - |
+| **TASK-003** | Mở rộng tính năng xuất biểu mẫu bồi thường | `js/features/documents/`, `tests/official*` | `[Unassigned]` | `TODO` | - |
+| **TASK-004** | Tinh chỉnh giao diện sơ đồ hiện trường di động | `js/features/scene/`, `css/scene*` | `[Unassigned]` | `TODO` | - |
+| **TASK-005** | Nâng cấp báo cáo tuần & KPI đọng hồ sơ | `js/features/reports/`, `css/weekly*` | `[Unassigned]` | `TODO` | - |
+
+*(Thêm dòng mới vào bảng khi có yêu cầu hoặc ý tưởng phát triển mới)*

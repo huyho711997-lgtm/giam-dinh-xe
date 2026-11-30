@@ -1,0 +1,20 @@
+# Windsurf Rules — Dự án Giám định xe Tasco DLK
+
+You are working on the "Giám định xe Tasco DLK" project (static web app deployed on GitHub Pages).
+
+## Agent Environment
+- **Agent Identity:** Windsurf / Codex
+- **Assigned Worktree:** `../giam-dinh-xe-worktrees/codex`
+- **Assigned Branch:** `agent/codex`
+- **Assigned Dev Port:** `4175` (`PORT=4175 node scripts/serve.mjs`)
+- **Main Branch:** `main` (repo root `giam-dinh-xe`)
+
+## Core Technical Rules
+1. **Vanilla JavaScript & No Build Step:**
+   - DO NOT install React, Vue, Vite, Webpack, or external npm packages for frontend runtime.
+   - Script tag load order in `index.html` is critical. Maintain existing order.
+2. **Strict Verification Discipline:**
+   - Run `node scripts/check.mjs` to ensure 0 syntax/asset errors.
+   - Run `node --test tests/*.test.mjs` to ensure 0 test regressions.
+3. **Multi-Agent Coordination (`TASKS.md`):**
+   - Claim task in `TASKS.md` before editing. Do not edit files claimed by other agents.

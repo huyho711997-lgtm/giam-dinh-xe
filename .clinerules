@@ -1,0 +1,8 @@
+# Cline Rules — Giám định xe Tasco DLK
+
+- Worktree: `../giam-dinh-xe-worktrees/deepseek`
+- Branch: `agent/deepseek`
+- Dev Port: `4176` (`PORT=4176 node scripts/serve.mjs`)
+- Do not install npm build tools. The project is classic Vanilla JavaScript on GitHub Pages.
+- Always check `node scripts/check.mjs` and `node --test tests/*.test.mjs`.
+- Always lock your work in `TASKS.md` before coding.

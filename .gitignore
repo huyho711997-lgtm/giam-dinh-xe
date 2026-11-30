@@ -1,4 +1,25 @@
 node_modules/
 .DS_Store
 Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# AI Agent Artifacts & Temporary outputs
+Claude outputs/
+.claude/
+*.preview.png
+*-preview.png
+*-preview.jpg
+test-results/
+coverage/
+
+# Local developer overrides
+.env.local
+.env.*.local
+*.local
+local-settings.json
+

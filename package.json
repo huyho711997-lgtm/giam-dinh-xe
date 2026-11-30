@@ -7,7 +7,10 @@
     "dev": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
     "sync:scene-page": "node scripts/sync-scene-page.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "agents:status": "powershell -ExecutionPolicy Bypass -File scripts/agents/status.ps1",
+    "agents:sync": "powershell -ExecutionPolicy Bypass -File scripts/agents/sync-all.ps1",
+    "agents:setup": "powershell -ExecutionPolicy Bypass -File scripts/agents/setup-worktrees.ps1"
   },
   "engines": { "node": ">=20" }
 }
