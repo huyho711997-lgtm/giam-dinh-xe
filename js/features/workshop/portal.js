@@ -138,7 +138,7 @@
       if (lower.includes('ca vet') || lower.includes('giay phep') || lower.includes('gplx') || lower.includes('cccd') || lower.includes('can cuoc') || lower.includes('so dang kiem')) {
         return `<span class="category-badge" style="background: rgba(59,130,246,0.12); color: #3b82f6; border: 1px solid rgba(59,130,246,0.25); font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; line-height: 1;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg><span>Giấy tờ xe</span></span>`;
       }
-      if (lower.includes('tong the') || lower.includes('tem dang kiem') || lower.includes('so khung') || lower.includes('vin')) {
+      if (lower.includes('tong the') || lower.includes('tem dang kiem') || lower.includes('so khung') || lower.includes('thong so lop') || lower.includes('vin')) {
         return `<span class="category-badge" style="background: rgba(16,185,129,0.12); color: #10b981; border: 1px solid rgba(16,185,129,0.25); font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; line-height: 1;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>Ảnh tiêu chuẩn</span></span>`;
       }
       return `<span class="category-badge" style="background: rgba(216,180,109,0.12); color: var(--primary); border: 1px solid rgba(216,180,109,0.25); font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; line-height: 1;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg><span>Hạng mục tổn thất</span></span>`;
@@ -162,7 +162,7 @@
           return {
             key: 'overall',
             title: 'HÌNH ẢNH TỔNG THỂ XE',
-            subtitle: 'Ảnh tổng thể 4 góc chéo của xe, Tem đăng kiểm và Số khung (VIN)',
+            subtitle: 'Ảnh tổng thể 4 góc chéo của xe, Tem đăng kiểm, Số khung (VIN) và thông số lốp',
             color: '#10b981',
             badgeBg: 'rgba(16,185,129,0.12)',
             iconSvg: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>`
@@ -198,7 +198,7 @@
           iconSvg: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`
         };
       }
-      if (lower.includes('tong the') || lower.includes('hien trang tong the') || lower.includes('tem dang kiem') || lower.includes('so khung') || lower.includes('vin') || lower.includes('4 goc cheo') || lower.includes('4 goc xe')) {
+      if (lower.includes('tong the') || lower.includes('hien trang tong the') || lower.includes('tem dang kiem') || lower.includes('so khung') || lower.includes('thong so lop') || lower.includes('vin') || lower.includes('4 goc cheo') || lower.includes('4 goc xe')) {
         return {
           key: 'overall',
           title: 'HÌNH ẢNH TỔNG THỂ XE',
@@ -708,7 +708,7 @@
           key: 'overall',
           indexNum: '02',
           title: 'HIỆN TRẠNG TỔNG THỂ XE VÀO XƯỞNG',
-          subtitle: 'Ảnh 4 góc chéo xe nhận vào Gara, Tem đăng kiểm & Số khung (VIN)',
+          subtitle: 'Ảnh 4 góc chéo xe nhận vào Gara, Tem đăng kiểm, Số khung (VIN) và thông số lốp',
           color: '#10b981',
           badgeBg: 'rgba(16,185,129,0.12)',
           iconSvg: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>`

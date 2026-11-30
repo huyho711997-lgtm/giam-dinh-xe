@@ -810,7 +810,7 @@ ${hasUserPermission('users', 'admin') ? `<button type="button" class="filter-pil
           const isExcelMode = (activeCreateFlowMode === 'excel');
           const isCombinedMode = (activeCreateFlowMode === 'combined');
           const pageTitle = isCombinedMode ? 'Bổ sung hình ảnh theo hạng mục báo giá' : (isExcelMode ? 'Bổ sung hình ảnh theo hạng mục chỉ định' : 'Hồ sơ Giám định Tiêu chuẩn');
-          const pageSubtitle = isCombinedMode ? 'Nhập danh sách hạng mục cần đối chiếu từ báo giá để Gara bổ sung ảnh.' : (isExcelMode ? 'Lập danh sách bằng bảng Excel thông minh hoặc trích xuất báo giá AI OCR.' : 'Mẫu khởi tạo tiêu chuẩn: Giấy tờ xe, Ảnh 4 góc chéo, Tem đăng kiểm và Số khung (VIN).');
+          const pageSubtitle = isCombinedMode ? 'Nhập danh sách hạng mục cần đối chiếu từ báo giá để Gara bổ sung ảnh.' : (isExcelMode ? 'Lập danh sách bằng bảng Excel thông minh hoặc trích xuất báo giá AI OCR.' : 'Mẫu khởi tạo tiêu chuẩn: Giấy tờ xe, Ảnh 4 góc chéo, Tem đăng kiểm, Số khung (VIN) và thông số lốp.');
           const sectionNum = isCombinedMode ? '05' : (isExcelMode ? '02' : '01');
 
           const ocrBlockMarkup = (isExcelMode || isCombinedMode) ? `

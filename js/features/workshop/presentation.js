@@ -13,7 +13,7 @@ function renderWorkshopToolbar(definitions) {
 
 function renderWorkshopGroupHeader(def,done,total,collapsed) {
   const labels={documents:'Hồ sơ pháp lý & giấy tờ xe',overall:'Hình ảnh tổng thể xe',damages:'Giám định tổn thất & báo giá'};
-  const notes={documents:'Giấy tờ xe, giấy phép lái xe và hồ sơ bảo hiểm.',overall:'Ảnh tổng thể, tem đăng kiểm và số khung.',damages:'Chọn phương án xử lý và bổ sung ảnh tại xưởng.'};
+  const notes={documents:'Giấy tờ xe, giấy phép lái xe và hồ sơ bảo hiểm.',overall:'Ảnh tổng thể, tem đăng kiểm, số khung và thông số lốp.',damages:'Chọn phương án xử lý và bổ sung ảnh tại xưởng.'};
   return `<button type="button" id="evidenceGroupHeader_${def.key}" class="evidence-group-header workshop-group-header" aria-expanded="${!collapsed}" aria-controls="evidenceGroupBody_${def.key}" onclick="toggleEvidenceGroupSection('${def.key}')"><span class="workshop-group-icon">${def.iconSvg}</span><span class="workshop-group-copy"><span class="workshop-group-meta"><span>Nhóm ${def.indexNum}</span><span class="workshop-group-count ${done===total&&total?'is-complete':''}" aria-label="${done} trên ${total} hạng mục có ảnh">${done}<span>/</span>${total}</span></span><span class="workshop-group-title">${labels[def.key]}</span><span class="workshop-group-note">${notes[def.key]}</span></span><span id="evidenceGroupChevron_${def.key}" class="workshop-chevron">${workshopIcon('chevron')}</span></button>`;
 }
 

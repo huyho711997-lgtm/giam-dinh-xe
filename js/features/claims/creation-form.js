@@ -69,7 +69,8 @@
           'Sổ đăng kiểm xe',
           'Hình ảnh tổng thể xe (4 góc chéo)',
           'Tem đăng kiểm xe',
-          'Số khung xe (VIN)'
+          'Số khung xe (VIN)',
+          'Thông số lốp'
         ],
         'dau-xe': ['Cản trước', 'Đèn pha trái', 'Đèn pha phải', 'Mặt ca lăng', 'Nắp ca pô', 'Kính chắn gió trước'],
         'duoi-xe': ['Cản sau', 'Cốp sau', 'Đèn hậu trái', 'Đèn hậu phải', 'Kính sau', 'Lốp/Mâm xe'],
