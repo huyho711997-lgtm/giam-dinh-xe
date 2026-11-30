@@ -499,7 +499,7 @@
       } catch (e) {
         console.error(e);
       }
-      renderPortalGarageInteractiveInputView();
+      if (typeof gaRefreshDamageControls === 'function') gaRefreshDamageControls(itemIndex); else renderPortalGarageInteractiveInputView();
     }
 
 
@@ -513,7 +513,7 @@
       } catch (e) {
         console.error(e);
       }
-      renderPortalGarageInteractiveInputView();
+      if (typeof gaRefreshDamageControls === 'function') gaRefreshDamageControls(itemIndex); else renderPortalGarageInteractiveInputView();
     }
 
 

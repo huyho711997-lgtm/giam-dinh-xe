@@ -156,16 +156,32 @@ function gaDamageControls(item, index) {
   const note = escapeAttributeData(item.ghiChuGarage || '');
   const chips = GA_DAMAGE_TYPES.map(type => `<button type="button" class="ga-pill" aria-pressed="${selected.includes(type)}" onclick="toggleDamageSeverityTag(${index}, '${type}')">${type}</button>`).join('');
   return `<div class="ga-damage">
-    <div class="ga-field"><span class="ga-label">1 · Phương án xử lý</span>
+    <div class="ga-field"><span class="ga-label">Phương án</span>
       <div class="ga-seg">
         <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${sua}" onclick="setProposedAction(${index}, 'sua_chua')">${gaIcon(GA_ICONS.wrench, 16)}<span>Sửa chữa</span></button>
         <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${thay}" onclick="setProposedAction(${index}, 'thay_the')">${gaIcon(GA_ICONS.swap, 16)}<span>Thay thế</span></button>
       </div></div>
-    <div class="ga-field"><span class="ga-label">2 · Loại tổn thất <em>(chọn nhiều)</em></span><div class="ga-pills">${chips}</div></div>
-    <div class="ga-field"><span class="ga-label">3 · Ghi chú thêm</span>
-      <input type="text" id="garageEvidenceNote_${index}" class="evidence-note ga-input" aria-label="Ghi chú tổn thất" placeholder="Mô tả thêm nếu cần..." value="${note}" onblur="saveGarageEvidenceNoteDirect(${index}, this.value)">
+    <div class="ga-field"><span class="ga-label">Loại tổn thất</span><div class="ga-pills">${chips}</div></div>
+    <div class="ga-field"><span class="ga-label">Ghi chú</span>
+      <input type="text" id="garageEvidenceNote_${index}" class="evidence-note ga-input" aria-label="Ghi chú tổn thất" placeholder="Ghi chú thêm..." value="${note}" onblur="saveGarageEvidenceNoteDirect(${index}, this.value)">
       <div id="garageEvidenceNoteState_${index}" class="autosave-state ga-autosave">Tự động lưu</div></div>
   </div>`;
+}
+
+// Cập nhật riêng khối phương án/loại tổn thất của một hạng mục, không vẽ lại cả trang (tránh nháy và nhảy cuộn).
+function gaRefreshDamageControls(index) {
+  const item = localActiveRequestedItems[index];
+  const holder = document.querySelector(`#evidenceRequestCard_${index} .ga-damage`);
+  if (!item || !holder) return false;
+  const note = document.getElementById(`garageEvidenceNote_${index}`);
+  const noteValue = note ? note.value : null;
+  holder.outerHTML = gaDamageControls(item, index);
+  const fresh = document.getElementById(`garageEvidenceNote_${index}`);
+  if (fresh) {
+    if (noteValue !== null) fresh.value = noteValue;
+    fresh.addEventListener('input', () => scheduleGarageEvidenceNoteAutosave(index, fresh.value));
+  }
+  return true;
 }
 
 function gaStep(item, index, number, isLast, isDamage) {
@@ -319,6 +335,7 @@ function syncGarageAppFlow() {
 }
 
 window.garageGoto = garageGoto;
+window.gaRefreshDamageControls = gaRefreshDamageControls;
 window.gaToggleAddItem = gaToggleAddItem;
 window.gaQuickAddItem = gaQuickAddItem;
 window.renderGarageApp = renderGarageApp;
