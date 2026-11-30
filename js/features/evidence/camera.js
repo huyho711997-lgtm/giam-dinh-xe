@@ -220,7 +220,7 @@ async function addWatermarkToImageFile(file,categoryName,options={}) {
         try {
           const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
           const ctx=canvas.getContext('2d');if(!ctx){resolve(file);return;}ctx.drawImage(img,0,0);
-          const w=canvas.width,h=canvas.height,padding=Math.max(8,Math.round(w/45)),fontSize=Math.max(8,Math.round(w/80)),lineHeight=fontSize*1.35;
+          const w=canvas.width,h=canvas.height,padding=Math.max(8,Math.round(w/45)),fontSize=Math.max(8,Math.round(Math.min(Math.max(w,h)/70,w/32))),lineHeight=fontSize*1.35;
           ctx.font='bold '+fontSize+'px sans-serif';ctx.fillStyle='#fff';ctx.textBaseline='bottom';ctx.textAlign='right';
           ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=Math.max(2,Math.round(fontSize/7));ctx.shadowOffsetX=Math.max(1,Math.round(fontSize/12));ctx.shadowOffsetY=ctx.shadowOffsetX;
           const lines=cameraWatermarkLines(location,metadata.capturedAt,metadata.source).flatMap(line=>wrapCameraWatermarkText(ctx,line,Math.max(20,w-padding*2)));
