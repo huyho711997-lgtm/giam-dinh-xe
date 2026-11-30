@@ -958,10 +958,8 @@ body.light-mode [data-garage-portal="active"] { --border:rgba(28,31,38,.09); }
   .workshop-bottom-bar .btn-premium { width:100% !important; min-width:0; height:44px; min-height:44px; padding:0 9px; gap:6px; border-radius:11px; font-family:inherit; font-size:11px; font-weight:750; box-shadow:0 3px 8px rgba(179,140,67,.12); white-space:nowrap; }
   .workshop-bottom-bar .workshop-draft { color:var(--text-soft); background:var(--bg-soft); border-color:var(--border); box-shadow:none; }
   .workshop-bottom-bar svg { width:15px; height:15px; flex:0 0 15px; }
-  body:has([data-garage-portal="active"]) #tasco-floating-dock { right:12px; bottom:calc(100px + env(safe-area-inset-bottom)); padding:4px; gap:4px; border-radius:13px; box-shadow:0 4px 12px rgba(0,0,0,.06); }
-  body:has([data-garage-portal="active"]) .tasco-floating-action { width:32px; height:32px; border-radius:9px; }
-  body:has([data-garage-portal="active"]) .tasco-floating-action::before { display:none; }
-  body:has([data-garage-portal="active"]) .tasco-floating-action svg { width:15px; height:15px; }
+  /* Cổng gara: không hiện nút nổi (lên đầu trang / trợ lý AI) — gara chỉ cần thao tác chụp ảnh và gửi kết quả. */
+  body:has([data-garage-portal="active"]) #tasco-floating-dock { display:none !important; }
 }
 @media(max-width:600px) {
   .workshop-toolbar { flex-direction:column; align-items:stretch; gap:12px; }
