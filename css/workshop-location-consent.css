@@ -1,0 +1,32 @@
+/* Hộp thoại xin quyền vị trí của cổng gara (js/features/workshop/location-consent.js). */
+.wsl-overlay { position:fixed; inset:0; z-index:2600; display:flex; align-items:flex-end; justify-content:center; padding:16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); background:rgba(15,23,42,.5); -webkit-backdrop-filter:blur(10px) saturate(1.2); backdrop-filter:blur(10px) saturate(1.2); animation:wslFade .28s ease both; }
+.wsl-overlay.is-leaving { animation:wslFadeOut .2s ease both; }
+.wsl-card { position:relative; width:100%; max-width:400px; padding:30px 22px 20px; overflow:hidden; text-align:center; border:1px solid rgba(216,180,109,.32); border-radius:28px; background:radial-gradient(120% 70% at 50% 0%,rgba(216,180,109,.2),transparent 65%),var(--bg-soft,#fff); box-shadow:0 30px 70px -20px rgba(15,23,42,.5); animation:wslRise .42s cubic-bezier(.22,1,.36,1) both; }
+.wsl-card::before { content:""; position:absolute; inset:0 0 auto 0; height:1px; background:linear-gradient(90deg,transparent,rgba(216,180,109,.8),transparent); }
+.wsl-icon { position:relative; display:grid; place-items:center; width:68px; height:68px; margin:0 auto 18px; border-radius:50%; color:#2a1f08; background:linear-gradient(135deg,#f0d896,#c49a4d); box-shadow:0 14px 28px -12px rgba(179,140,67,.75),inset 0 1px 0 rgba(255,255,255,.5); }
+.wsl-icon svg { width:30px; height:30px; }
+.wsl-icon::after { content:""; position:absolute; inset:-8px; border:1.5px solid rgba(216,180,109,.45); border-radius:50%; animation:wslPulse 2.4s ease-out infinite; }
+.wsl-overlay[data-view="loading"] .wsl-icon svg { animation:wslBob 1.1s ease-in-out infinite; }
+.wsl-overlay[data-view="success"] .wsl-icon { background:linear-gradient(135deg,#34d399,#059669); color:#fff; box-shadow:0 14px 28px -12px rgba(5,150,105,.65),inset 0 1px 0 rgba(255,255,255,.4); }
+.wsl-overlay[data-view="success"] .wsl-icon::after { border-color:rgba(5,150,105,.4); animation:none; }
+.wsl-overlay[data-view="denied"] .wsl-icon,.wsl-overlay[data-view="failed"] .wsl-icon { color:var(--text-main,#1f2937); background:color-mix(in srgb,var(--text-muted,#64748b) 16%,var(--bg-soft,#fff)); box-shadow:none; }
+.wsl-overlay[data-view="denied"] .wsl-icon::after,.wsl-overlay[data-view="failed"] .wsl-icon::after { display:none; }
+.wsl-eyebrow { display:block; margin-bottom:6px; color:var(--primary,#b8914a); font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.wsl-title { margin:0; color:var(--text-main,#1f2937); font-size:20px; font-weight:800; line-height:1.3; letter-spacing:-.02em; }
+.wsl-text { margin:10px 0 0; color:var(--text-muted,#64748b); font-size:13.5px; line-height:1.6; }
+.wsl-hint { margin:14px 0 0; padding:10px 12px; color:var(--text-muted,#64748b); border-radius:12px; background:var(--surface-soft,rgba(148,163,184,.12)); font-size:11.5px; font-weight:550; line-height:1.5; }
+.wsl-actions { display:flex; flex-direction:column; gap:6px; margin-top:20px; }
+.wsl-actions:not(:has(button:not([hidden]))) { display:none; }
+.wsl-primary { height:52px; border:0; border-radius:16px; color:#2a1f08; background:linear-gradient(135deg,#f0d896,#c49a4d); box-shadow:0 12px 24px -10px rgba(179,140,67,.7),inset 0 1px 0 rgba(255,255,255,.5); font-family:inherit; font-size:14.5px; font-weight:800; cursor:pointer; transition:transform .18s cubic-bezier(.22,1,.36,1),filter .2s; }
+.wsl-primary:hover { filter:brightness(1.05); }
+.wsl-primary:active { transform:scale(.98); }
+.wsl-secondary { height:44px; border:0; border-radius:14px; color:var(--text-muted,#64748b); background:transparent; font-family:inherit; font-size:13px; font-weight:650; cursor:pointer; transition:color .2s,background .2s; }
+.wsl-secondary:hover { color:var(--text-main,#1f2937); background:var(--surface-soft,rgba(148,163,184,.12)); }
+.wsl-primary:focus-visible,.wsl-secondary:focus-visible { outline:2px solid var(--primary,#b8914a); outline-offset:2px; }
+@keyframes wslFade { from { opacity:0; } to { opacity:1; } }
+@keyframes wslFadeOut { to { opacity:0; } }
+@keyframes wslRise { from { opacity:0; transform:translateY(28px) scale(.97); } to { opacity:1; transform:none; } }
+@keyframes wslPulse { 0% { transform:scale(.88); opacity:.9; } 100% { transform:scale(1.32); opacity:0; } }
+@keyframes wslBob { 50% { transform:translateY(-3px); } }
+@media(min-width:700px) { .wsl-overlay { align-items:center; } .wsl-card { padding:34px 28px 24px; } }
+@media(prefers-reduced-motion:reduce) { .wsl-overlay,.wsl-card,.wsl-icon::after,.wsl-icon svg { animation:none !important; } }

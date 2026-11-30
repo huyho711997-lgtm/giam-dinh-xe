@@ -158,7 +158,9 @@ async function acquireCameraPosition() {
 async function ensureRealtimeGpsCoordinates(options={}) {
   const revision=++cameraLocationState.uiRevision;
   updateCameraLocationUI(null,true);
-  const position=options.background&&cameraLocationState.latest&&Date.now()-cameraLocationState.latest.timestamp<10000?cameraLocationState.latest:await acquireCameraPosition();
+  // Dùng lại vị trí còn mới: mỗi ảnh không bật lại GPS độ chính xác cao (nguồn nóng máy khi chụp liên tiếp). Nút thử lại (forceAddress) luôn lấy mới.
+  const latestFix=cameraLocationState.latest,reuseWindow=options.forceAddress?0:options.background?10000:30000;
+  const position=latestFix?.coords&&Date.now()-latestFix.timestamp<reuseWindow?latestFix:await acquireCameraPosition();
   const snapshot={...position,coords:position.coords?{...position.coords}:null,address:null};
   if(snapshot.coords){
     const resolved=await reverseGeocodeAddress(snapshot.coords.latitude,snapshot.coords.longitude,{force:options.forceAddress});
@@ -231,7 +233,10 @@ async function addWatermarkToImageFile(file,categoryName,options={}) {
   });
 }
 
+let cameraOrientationLastAt=0;
 function cameraHandleDeviceOrientation(event) {
+  // Sự kiện đến ~60 lần/giây; tư thế cầm máy chỉ cần cập nhật vài lần mỗi giây.
+  const nowAt=performance.now();if(nowAt-cameraOrientationLastAt<200)return;cameraOrientationLastAt=nowAt;
   if(!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
   const beta=event.beta*Math.PI/180,gamma=event.gamma*Math.PI/180;
   const x=Math.sin(gamma)*Math.cos(beta),y=Math.sin(beta);
@@ -380,8 +385,9 @@ function triggerCustomCameraCapture() {
       video.muted = true;
 
       const constraintOptions = [
-        { video: { facingMode: customCameraFacingMode, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
-        { video: { facingMode: customCameraFacingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+        // Giới hạn 24 khung/giây: xem trước 30 khung/giây ở 1080p làm cảm biến, ISP và GPU nóng nhanh mà không cải thiện ảnh chụp.
+        { video: { facingMode: customCameraFacingMode, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 24, max: 24 } }, audio: false },
+        { video: { facingMode: customCameraFacingMode, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 24 } }, audio: false },
         { video: { facingMode: customCameraFacingMode }, audio: false },
         { video: true, audio: false }
       ];
