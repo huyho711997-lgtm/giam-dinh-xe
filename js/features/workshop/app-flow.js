@@ -136,8 +136,8 @@ function gaRenderHome(node) {
   </div>`;
   return `${gaAppbar('Chi tiết giám định', { chip: 'Tại xưởng' })}
     <main class="ga-scroll"><h2 class="ga-h2">Các công việc cần thực hiện</h2>
-      <section class="ga-card ga-requester"><span class="ga-avatar">${gaIcon(GA_ICONS.user, 22)}</span><div><strong>Người yêu cầu giám định</strong><span>${escapeHtmlOutput(info.name)}</span><small>Thời gian yêu cầu: ${escapeHtmlOutput(info.when)}</small></div></section>
-      <dl class="ga-facts"><div><dt>Số hồ sơ</dt><dd>${escapeHtmlOutput(info.caseId)}</dd></div><div><dt>Xe</dt><dd>${escapeHtmlOutput(info.plate)}</dd></div><div><dt>Garage</dt><dd>${escapeHtmlOutput(info.garage)}</dd></div></dl>
+      <dl class="ga-facts"><div class="ga-fact-wide"><dt>Số hồ sơ</dt><dd>${escapeHtmlOutput(info.caseId)}</dd></div><div><dt>Xe</dt><dd>${escapeHtmlOutput(info.plate)}</dd></div><div><dt>Garage</dt><dd>${escapeHtmlOutput(info.garage)}</dd></div></dl>
+      <section class="ga-card ga-requester"><span class="ga-avatar">${gaIcon(GA_ICONS.user, 20)}</span><div><strong>Người yêu cầu giám định</strong><span>${escapeHtmlOutput(info.name)}</span><small>Thời gian yêu cầu: ${escapeHtmlOutput(info.when)}</small></div></section>
       <div class="ga-tasks">${poolCard}${taskCards}</div>${rows}</main>${gaFooter('home')}`;
 }
 
@@ -202,7 +202,7 @@ function gaRenderTask(key) {
   const steps = indices.map((idx, n) => gaStep(localActiveRequestedItems[idx], idx, n + 1, n === indices.length - 1, key === 'damages')).join('');
   const empty = indices.length ? '' : '<p class="ga-empty">Chưa có hạng mục nào trong nhóm này.</p>';
   return `${gaAppbar('Quy trình giám định', { back: true })}
-    <main class="ga-scroll"><section class="ga-card ga-task-head"><span class="ga-task-icon ga-tone-${key === 'documents' ? 'blue' : key === 'overall' ? 'green' : 'amber'}">${gaIcon(group.icon, 22)}</span><div><strong>${group.title}</strong><small id="gaTaskCount">${stats.done}/${stats.total} hạng mục đã chụp</small></div></section>
+    <main class="ga-scroll"><section class="ga-card ga-task-head"><span class="ga-task-icon ga-tone-${key === 'documents' ? 'blue' : key === 'overall' ? 'green' : 'amber'}">${gaIcon(group.icon, 20)}</span><div><strong>${group.title}</strong><small id="gaTaskCount">${stats.done}/${stats.total} hạng mục đã chụp</small></div></section>
       <ol class="ga-steps">${steps}</ol>${empty}${key === 'damages' ? gaAddItemBox() : ''}</main>${gaFooter(key)}`;
 }
 
