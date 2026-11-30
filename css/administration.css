@@ -1228,3 +1228,27 @@ body.light-mode .camera-next-btn { background:#eef1fb; border-color:rgba(31,47,1
 body.light-mode .custom-camera-modal .camera-footer .camera-control-left #cameraPhotoCount { color:#5d6785; }
 .custom-camera-modal .btn-flash-cam.active { border-color:var(--cam-gold); color:var(--cam-gold); background:rgba(157,176,255,.22); }
 body.light-mode .custom-camera-modal .btn-flash-cam.active { background:#eef1fb; border-color:#3a55c8; color:#3a55c8; }
+
+/* ===== Camera: bố cục gọn — thanh đầu trong suốt, chỉ còn các nút/nhãn nổi trên hình, chân trang tối giản ===== */
+.custom-camera-modal .camera-overlay-header, body.light-mode .custom-camera-modal .camera-overlay-header { background:none !important; pointer-events:none; padding-bottom:0; }
+.custom-camera-modal .camera-overlay-header > * { pointer-events:auto; }
+.custom-camera-modal .camera-heading { flex:1; min-width:0; display:flex; }
+.custom-camera-modal .camera-heading > span { display:none; }
+.custom-camera-modal .camera-current-category { display:block !important; width:auto !important; max-width:100%; padding:7px 12px !important; border-radius:12px !important; background:rgba(11,17,36,.66) !important; color:#fff !important; font-size:12px !important; font-weight:700 !important; white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; -webkit-line-clamp:1 !important; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+body.light-mode .custom-camera-modal .camera-current-category { background:rgba(255,255,255,.92) !important; color:#14213d !important; box-shadow:0 1px 3px rgba(20,33,61,.12); }
+.custom-camera-modal #cameraPhotoCount { display:none; }
+.custom-camera-modal .camera-footer { gap:8px; }
+.custom-camera-modal .camera-location-status { padding:6px 10px; }
+.custom-camera-modal .camera-location-copy { gap:1px; }
+.custom-camera-modal .camera-location-copy span { -webkit-line-clamp:1; }
+.custom-camera-modal .camera-location-status .camera-location-retry { width:30px; height:30px; min-height:30px; flex-basis:30px; }
+.custom-camera-modal .camera-control-left { align-items:flex-start; justify-content:center; }
+.custom-camera-modal .camera-next-btn { height:38px; }
+/* Ngang: cột điều khiển bên phải gọn, ẩn địa chỉ dài */
+.custom-camera-modal[data-orientation="landscape"] .camera-footer { width:150px; flex-basis:150px; gap:10px; }
+.custom-camera-modal[data-orientation="landscape"] .camera-location-copy span, .custom-camera-modal[data-orientation="landscape"] .camera-location-attribution { display:none; }
+.custom-camera-modal[data-orientation="landscape"] .camera-location-status { padding:6px 8px; justify-content:space-between; }
+.custom-camera-modal[data-orientation="landscape"] .camera-controls { gap:10px; }
+.custom-camera-modal[data-orientation="landscape"] .camera-control-left { align-items:stretch; }
+.custom-camera-modal[data-orientation="landscape"] .camera-next-btn { width:100%; justify-content:center; }
+.custom-camera-modal[data-ui-rotate] .camera-overlay-header { padding:12px 14px 0; }
