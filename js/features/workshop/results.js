@@ -52,8 +52,8 @@
     }
     window.switchResultsTab = switchResultsTab;
 
-    function renderPortalResultReadOnlyView(renderMode) {
-      if (!localActiveImageStack.length && !localActiveRequestedItems.length) return renderErrorLayoutState('Không thể cấu trúc dữ liệu kết quả của hồ sơ.');
+    // Dựng HTML chi tiết hồ sơ giám định từ dữ liệu localActive*; dùng cho cả trang routed lẫn form (overlay).
+    function buildResultDetailMarkup(backAction) {
       const completedItems = localActiveImageStack.filter(item => String(item.hangMucBaoGia || '').trim()).length;
       const completedEvidenceItems = localActiveRequestedItems.filter(item => normalizeEvidenceImageUrls(item).length).length;
 
@@ -194,10 +194,10 @@
       const statusDone = node.trangThai === STATUS_COMPLETED;
       const fact = (label, value, extra = '') => `<div><dt>${label}</dt><dd>${value}${extra}</dd></div>`;
 
-      rootContainer.innerHTML = `
-        <div class="portal-shell results-page">
+      return `
+        <div class="portal-shell results-page" role="dialog" aria-modal="true" aria-label="Chi tiết hồ sơ giám định">
           <header class="rs-topbar">
-            <button type="button" class="rs-back" aria-label="Quay lại danh sách hồ sơ" onclick="navigateHeaderTab('list')">
+            <button type="button" class="rs-back" aria-label="Quay lại danh sách hồ sơ" onclick="${backAction}">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
             </button>
             <div class="rs-topbar-copy">
@@ -250,9 +250,90 @@
             </section>
           </div>
         </div>`;
+    }
+
+    function renderPortalResultReadOnlyView(renderMode) {
+      if (!localActiveImageStack.length && !localActiveRequestedItems.length) return renderErrorLayoutState('Không thể cấu trúc dữ liệu kết quả của hồ sơ.');
+      rootContainer.innerHTML = buildResultDetailMarkup("navigateHeaderTab('list')");
       if (renderMode === 'result') updateAdjusterSummaryStats();
       initializeSidebarCollapse();
     }
+
+    // ---- Form chi tiết (overlay) mở trực tiếp trên danh sách hồ sơ giám định, giống form hồ sơ bồi thường ----
+    const InspectionDetailForm = (() => {
+      const HOST_ID = 'inspectionDetailOverlay';
+      let ref = null, handler = null, returnFocus = null, openKey = null;
+
+      function host() { return document.getElementById(HOST_ID); }
+      function detach() {
+        if (ref && handler) ref.off('value', handler);
+        ref = handler = null;
+      }
+      function paint(markup) {
+        let el = host();
+        if (!el) {
+          el = document.createElement('div');
+          el.id = HOST_ID;
+          document.body.appendChild(el);
+        }
+        // Giữ nguyên tab đang xem và vị trí cuộn khi dữ liệu realtime cập nhật.
+        const activeTab = el.querySelector('.rs-tab.is-active')?.dataset.tab;
+        const search = el.querySelector('#searchHangMucInput')?.value || '';
+        const content = el.querySelector('.rs-tab-content')?.scrollTop || 0;
+        el.innerHTML = markup;
+        if (activeTab) el.querySelector(`.rs-tab[data-tab="${activeTab}"]`)?.click();
+        const input = el.querySelector('#searchHangMucInput');
+        if (input && search) { input.value = search; filterHangMucRows(search); }
+        const area = el.querySelector('.rs-tab-content');
+        if (area) area.scrollTop = content;
+        return el;
+      }
+      function showMessage(text) {
+        paint(`<div class="portal-shell results-page" role="dialog" aria-modal="true"><header class="rs-topbar"><button type="button" class="rs-back" aria-label="Đóng" onclick="closeInspectionDetail()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button><div class="rs-topbar-copy"><span class="rs-eyebrow">Hồ sơ giám định · Xe cơ giới</span><h1>${escapeHtmlOutput(text)}</h1></div></header></div>`);
+      }
+      function open(caseKey) {
+        if (!caseKey || typeof dbNodeInstance === 'undefined' || !dbNodeInstance) return;
+        if (!host()) returnFocus = document.activeElement;
+        detach();
+        openKey = caseKey;
+        document.body.classList.add('inspection-detail-open');
+        showMessage('Đang tải hồ sơ…');
+        ref = dbNodeInstance.ref(`cases/${caseKey}`);
+        handler = snapshot => {
+          const data = snapshot.val();
+          if (!data) return showMessage('Hồ sơ không tồn tại hoặc đã bị xóa.');
+          const user = firebase.auth().currentUser;
+          const isAdmin = activeUserProfile && String(activeUserProfile.role || '').trim().toLowerCase() === 'admin';
+          if (user && !isAdmin && data.nguoiTao && data.nguoiTao.uid !== user.uid) return showMessage('Bạn không có quyền truy cập hồ sơ này.');
+          localActiveCaseNode = data;
+          localActiveImageStack = Array.isArray(data.hinhAnh) ? data.hinhAnh : Object.values(data.hinhAnh || {});
+          localActiveRequestedItems = Array.isArray(data.hangMucYeuCauAnh) ? data.hangMucYeuCauAnh : Object.values(data.hangMucYeuCauAnh || {});
+          if (!localActiveImageStack.length && !localActiveRequestedItems.length) return showMessage('Không thể cấu trúc dữ liệu kết quả của hồ sơ.');
+          paint(buildResultDetailMarkup('closeInspectionDetail()'));
+          if (!host().dataset.focused) { host().dataset.focused = '1'; host().querySelector('.rs-back')?.focus({ preventScroll: true }); }
+        };
+        ref.on('value', handler, error => showMessage('Lỗi kết nối: ' + error.message));
+      }
+      function close() {
+        detach();
+        openKey = null;
+        host()?.remove();
+        document.body.classList.remove('inspection-detail-open');
+        if (returnFocus?.isConnected && returnFocus.getClientRects().length) returnFocus.focus({ preventScroll: true });
+        returnFocus = null;
+      }
+      document.addEventListener('keydown', event => {
+        if (!host() || event.defaultPrevented || event.key !== 'Escape') return;
+        if (document.getElementById('lightbox')?.classList.contains('show')) return;
+        event.preventDefault();
+        close();
+      });
+      return { open, close, isOpen: () => !!host() };
+    })();
+    function openInspectionDetail(caseKey) { InspectionDetailForm.open(caseKey); }
+    function closeInspectionDetail() { InspectionDetailForm.close(); }
+    window.openInspectionDetail = openInspectionDetail;
+    window.closeInspectionDetail = closeInspectionDetail;
 
 
     function compileRawTextSummaryReportBlock() {
