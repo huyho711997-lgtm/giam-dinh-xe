@@ -139,7 +139,8 @@ body:has([data-garage-portal="active"]) .app-container,[data-garage-portal="acti
 [data-garage-portal="active"] .focus-portal-layout,[data-garage-portal="active"] .workshop-workspace { min-width:0; max-width:100%; }
 
 @media(max-width:1050px) {
-  .workshop-sticky { top:calc(env(safe-area-inset-top) + 4px); }
+  /* Dán sát mép trên: khe hở 4px làm thẻ cuộn qua lọt ra phía trên thanh, nhìn như bị rung. */
+  .workshop-sticky { top:env(safe-area-inset-top,0px); border-top-left-radius:14px; border-top-right-radius:14px; }
   [data-garage-portal="active"] .workshop-bottom-bar { grid-template-columns:64px minmax(0,1fr); }
   .workshop-bottom-bar .mobile-bottom-bar-percentage { font-size:18px; }
 }

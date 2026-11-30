@@ -915,6 +915,8 @@
 
       initializeSidebarCollapse();
       refreshGarageProgressUI();
+      // Lần đầu vào hồ sơ: hỏi quyền vị trí trước khi gara bắt đầu chụp ảnh (location-consent.js).
+      if (isFirstPaint && typeof window.promptWorkshopLocationConsent === 'function') window.promptWorkshopLocationConsent();
       if (portalSearchTerm || (window.workshopStatusFilter && window.workshopStatusFilter !== 'all')) {
         filterPortalHangMucCards(portalSearchTerm || '');
       }
