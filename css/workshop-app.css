@@ -208,3 +208,13 @@ body:not(.light-mode) .ga-app { --ga-grad: linear-gradient(145deg, #1a2550 0%, #
 .ga-footer { background: color-mix(in srgb, var(--ga-card) 90%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
 .ga-scroll > * { flex: none; }
 .ga-app .ga-seg-btn.workshop-plan-button[aria-pressed="true"] { background: var(--ga-grad) !important; box-shadow: 0 8px 18px -8px rgba(43,63,143,.6) !important; }
+
+/* Chống tràn viền: lề hai bên rộng hơn, theo vùng an toàn của thiết bị, nền body khớp theme. */
+body:has(.ga-app) { background: #f3f5fa; }
+body.light-mode:has(.ga-app) { background: #f3f5fa; }
+body:not(.light-mode):has(.ga-app) { background: #0d1220; }
+.ga-app { height: 100dvh; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.ga-appbar { padding-left: 20px; padding-right: 16px; }
+.ga-scroll { padding: 18px 20px 28px; gap: 16px; }
+.ga-footer { padding: 12px 20px calc(18px + env(safe-area-inset-bottom)); }
+.ga-hero, .ga-task, .ga-rows, .ga-card, .ga-step-card.evidence-request-card { max-width: 100%; }
