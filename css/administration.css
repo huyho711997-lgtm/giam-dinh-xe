@@ -1252,3 +1252,26 @@ body.light-mode .custom-camera-modal .camera-current-category { background:rgba(
 .custom-camera-modal[data-orientation="landscape"] .camera-control-left { align-items:stretch; }
 .custom-camera-modal[data-orientation="landscape"] .camera-next-btn { width:100%; justify-content:center; }
 .custom-camera-modal[data-ui-rotate] .camera-overlay-header { padding:12px 14px 0; }
+
+/* ===== Camera: cột nút gọn & kiểu dáng đồng bộ (pill bo tròn, navy phẳng) ===== */
+.custom-camera-modal .camera-next-btn, .custom-camera-modal .camera-save-btn { height:44px; min-width:0; border-radius:999px; font-size:12px; font-weight:750; }
+.custom-camera-modal .camera-save-btn { padding:0 18px; }
+.custom-camera-modal .camera-next-btn { padding:0 14px; justify-content:center; }
+.custom-camera-modal .camera-capture-outer:active { transform:scale(.94); }
+.custom-camera-modal .camera-location-copy strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+.custom-camera-modal .camera-location-copy strong::before { display:inline-block; margin-right:6px; vertical-align:middle; }
+.custom-camera-modal .camera-location-status { border-radius:999px; padding:5px 6px 5px 12px; }
+/* Ngang: cột phải = [vị trí] — [nút chụp ở giữa] — [Hạng mục kế, Xong] */
+.custom-camera-modal[data-orientation="landscape"] .camera-footer { width:148px; flex-basis:148px; gap:10px; justify-content:flex-start; }
+.custom-camera-modal[data-orientation="landscape"] .camera-controls { display:flex; flex:1; flex-direction:column; justify-content:flex-start; align-items:stretch; gap:8px; order:1; min-height:0; }
+.custom-camera-modal[data-orientation="landscape"] .camera-controls .camera-capture-outer { order:1; margin:auto; flex:none; }
+.custom-camera-modal[data-orientation="landscape"] .camera-controls .camera-control-left { order:2; padding:0; display:block; }
+.custom-camera-modal[data-orientation="landscape"] .camera-controls .camera-save-btn { order:3; width:100%; height:44px; justify-self:stretch; }
+.custom-camera-modal[data-orientation="landscape"] .camera-next-btn { width:100%; height:44px; }
+.custom-camera-modal[data-orientation="landscape"] .camera-location-status { order:0; padding:5px 6px 5px 12px; }
+.custom-camera-modal[data-orientation="landscape"] .camera-preview-container { display:none; }
+/* Nút nổi trên hình: cùng một kiểu */
+.custom-camera-modal .camera-action-btn { width:42px; height:42px; flex-basis:42px; border-radius:999px; }
+.camera-lens-bar { background:rgba(11,17,36,.62); }
+.custom-camera-modal .camera-location-status { border-radius:18px; }
+.custom-camera-modal[data-orientation="landscape"] .camera-location-status { border-radius:999px; }
