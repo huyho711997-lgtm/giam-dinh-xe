@@ -53,7 +53,7 @@
 
   <link rel="stylesheet" href="css/base.css?v=20261201-cam-1">
 <link rel="stylesheet" href="css/scene-toolbar.css">
-<link rel="stylesheet" href="css/administration.css?v=20261201-cam-7" id="systemAdminPremiumStyles">
+<link rel="stylesheet" href="css/administration.css?v=20261201-cam-10" id="systemAdminPremiumStyles">
 <link rel="stylesheet" href="css/workshop-mobile.css?v=20261130-premium-11">
 <link rel="stylesheet" href="css/workshop-app.css?v=20261201-16">
 <link rel="stylesheet" href="css/workshop-location-consent.css?v=20261201-2">
@@ -1889,11 +1889,7 @@
           <button type="button" class="camera-action-btn btn-switch-cam" onclick="switchCustomCamera()" aria-label="Đổi camera trước hoặc sau" title="Đổi camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M19.5 12a7.5 7.5 0 0 0-12.8-5.3L4 9M4.5 12a7.5 7.5 0 0 0 12.8 5.3L20 15"/></svg></button>
         </div>
       </div>
-      <div class="camera-lens-bar" id="cameraLensBar" role="group" aria-label="Chọn ống kính" hidden>
-        <button type="button" class="camera-lens-btn" data-lens="0.5" onclick="setCameraLens(0.5)" aria-label="Góc siêu rộng 0,5x" hidden>0,5</button>
-        <button type="button" class="camera-lens-btn is-active" data-lens="1" onclick="setCameraLens(1)" aria-label="Góc chuẩn 1x">1x</button>
-        <button type="button" class="camera-lens-btn" data-lens="2" onclick="setCameraLens(2)" aria-label="Zoom 2x">2</button>
-      </div>
+      <div class="camera-watermark-preview" id="cameraWatermarkPreview" aria-hidden="true"></div>
       <div class="camera-flash-effect" id="cameraFlashEffect"></div>
       <div class="camera-target-crosshair" aria-hidden="true"></div><div id="cameraFocusRing" class="camera-focus-ring" aria-hidden="true"></div>
     </div>
@@ -1906,7 +1902,14 @@
       <div class="camera-preview-container" hidden><div class="camera-preview-strip" id="cameraPreviewStrip" aria-label="Ảnh vừa chụp"></div></div>
       <div class="camera-controls">
         <div class="camera-control-left"><span id="cameraPhotoCount" aria-live="polite">Chạm để chụp</span><button type="button" class="camera-next-btn" id="btnCameraNextItem" onclick="goToNextCameraItem()" aria-label="Chuyển sang hạng mục kế tiếp">Hạng mục kế<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></button></div>
-        <button type="button" class="camera-capture-outer" id="cameraCaptureButton" onclick="triggerCustomCameraCapture()" aria-label="Chụp ảnh"><span class="camera-capture-inner"></span></button>
+        <div class="camera-shutter-group">
+        <div class="camera-lens-bar" id="cameraLensBar" role="group" aria-label="Chọn ống kính" hidden>
+          <button type="button" class="camera-lens-btn" data-lens="0.5" onclick="setCameraLens(0.5)" aria-label="Góc siêu rộng 0,5x" hidden>0,5</button>
+          <button type="button" class="camera-lens-btn is-active" data-lens="1" onclick="setCameraLens(1)" aria-label="Góc chuẩn 1x">1x</button>
+          <button type="button" class="camera-lens-btn" data-lens="2" onclick="setCameraLens(2)" aria-label="Zoom 2x">2</button>
+        </div>
+          <button type="button" class="camera-capture-outer" id="cameraCaptureButton" onclick="triggerCustomCameraCapture()" aria-label="Chụp ảnh"><span class="camera-capture-inner"></span></button>
+        </div>
         <button type="button" class="camera-save-btn" id="btnSaveCustomCameraPhotos" onclick="closeCustomCameraModal(true)" disabled>Xong (0)</button>
       </div>
     </div>
@@ -1956,7 +1959,7 @@
   <script src="js/features/workshop/app-flow.js?v=20261201-17"></script>
   <script src="js/features/workshop/portal.js?v=20261201-del-1"></script>
   <script src="js/features/workshop/location-consent.js?v=20261130-3"></script>
-  <script src="js/features/evidence/camera.js?v=20261201-cam-5"></script>
+  <script src="js/features/evidence/camera.js?v=20261201-cam-6"></script>
   <script src="js/features/evidence/uploads.js?v=20261201-1"></script>
   <script src="js/features/workshop/results.js"></script>
   <script src="js/core/ui.js?v=20261130-loading-1"></script>

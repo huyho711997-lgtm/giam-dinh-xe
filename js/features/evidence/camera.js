@@ -11,7 +11,7 @@ function updateCameraLocationUI(location,pending=false) {
   if(!status||!detail)return;
   status.dataset.state=pending?'pending':location?.address&&location.hasWard!==false?'ready':location?.coords?'partial':'error';
   detail.textContent=pending?'Đang lấy vị trí và địa chỉ…':cameraLocationMessage(location);
-  detail.title=detail.textContent;
+  detail.title=detail.textContent;updateCameraWatermarkPreview();
   const label=status.querySelector('strong');if(label)label.textContent=pending?'Đang định vị':location?.address?(location.hasWard===false?'Thiếu phường/xã':'Địa điểm chụp'):location?.coords?'GPS đã sẵn sàng':'Cần kiểm tra vị trí';
   const credit=document.getElementById('cameraLocationCredit');if(credit){credit.textContent=location?.provider==='bigdatacloud'?'BigDataCloud':['nominatim','overpass'].includes(location?.provider)?'© OpenStreetMap':'';credit.href=location?.provider==='bigdatacloud'?'https://www.bigdatacloud.com/':'https://www.openstreetmap.org/copyright';credit.hidden=!location?.address;}
 }
@@ -246,17 +246,20 @@ function cameraHandleDeviceOrientation(event) {
   const beta=event.beta*Math.PI/180,gamma=event.gamma*Math.PI/180;
   const x=Math.sin(gamma)*Math.cos(beta),y=Math.sin(beta);
   let physical=null;
+  const z=Math.cos(beta)*Math.cos(gamma);
+  // Máy gần như nằm phẳng (úp/ngửa, chúi đầu xuống đất hay hướng lên trời): trọng lực gần như vuông góc màn hình nên không xác định được ngang/dọc → về mặc định dọc.
+  if(Math.abs(z)>.75)physical={orientation:'flat',angle:0};
   // Ngưỡng cao (máy nghiêng rõ ~45°+) để tránh lật khi cầm hơi nghiêng.
-  if(Math.abs(x)>.7&&Math.abs(x)>Math.abs(y)*1.6)physical={orientation:'landscape',angle:x>0?270:90,at:Date.now()};
+  else if(Math.abs(x)>.7&&Math.abs(x)>Math.abs(y)*1.6)physical={orientation:'landscape',angle:x>0?270:90,at:Date.now()};
   else if(Math.abs(y)>.7&&Math.abs(y)>Math.abs(x)*1.6)physical={orientation:'portrait',angle:y>0?0:180,at:Date.now()};
   if(!physical){cameraOrientationCandidate=null;return;}
-  const current=cameraUiState.physicalOrientation;
-  if(current&&current.orientation===physical.orientation&&current.angle===physical.angle){cameraOrientationCandidate=null;return;}
+  const current=cameraUiState.physicalOrientation,currentKey=current?current.orientation+current.angle:'flat0',nextKey=physical.orientation+physical.angle;
+  if(currentKey===nextKey){cameraOrientationCandidate=null;return;}
   // Chỉ đổi hướng khi tư thế mới giữ ổn định liên tục ≥ 0,8 giây (chống rung/lật nhầm).
-  if(!cameraOrientationCandidate||cameraOrientationCandidate.orientation!==physical.orientation||cameraOrientationCandidate.angle!==physical.angle){cameraOrientationCandidate={orientation:physical.orientation,angle:physical.angle,since:nowAt};return;}
+  if(!cameraOrientationCandidate||cameraOrientationCandidate.key!==nextKey){cameraOrientationCandidate={key:nextKey,since:nowAt};return;}
   if(nowAt-cameraOrientationCandidate.since<800)return;
   cameraOrientationCandidate=null;
-  cameraUiState.physicalOrientation=physical;
+  cameraUiState.physicalOrientation=physical.orientation==='flat'?null:physical;
   syncCameraViewport();
 }
 
@@ -342,11 +345,12 @@ function onCustomCameraOpen() {
   cameraUiState.previousOverflow=document.body.style.overflow;cameraUiState.previousFocus=document.activeElement;
   cameraUiState.physicalOrientation=null;cameraOrientationOverride=null;cameraOrientationLastAt=0;cameraOrientationCandidate=null;syncCameraOrientationButton();startCameraOrientationSensor();
   document.body.style.overflow='hidden';
-  updateCameraLocationUI(null,true);syncCameraPhotoTray();syncCameraViewport();
+  updateCameraLocationUI(null,true);syncCameraPhotoTray();syncCameraViewport();startCameraWatermarkPreview();
   document.querySelector('#customCameraModal .btn-close-cam')?.focus({preventScroll:true});
 }
 
 function onCustomCameraClose() {
+  stopCameraWatermarkPreview();
   cameraUiState.session++;cameraUiState.captureBusy=false;
   window.removeEventListener('deviceorientation',cameraHandleDeviceOrientation);cameraUiState.physicalOrientation=null;cameraOrientationOverride=null;
   if(cameraUiState.previousOverflow!==null)document.body.style.overflow=cameraUiState.previousOverflow;
@@ -731,3 +735,17 @@ async function goToNextCameraItem() {
   if(label)label.textContent='Đang chụp: '+(localActiveRequestedItems[next]?.tenHangMuc||'Hạng mục '+(next+1));
   syncCameraNextButton();
 }
+
+
+/* ---------- Xem trước watermark ngay trong khung hình ---------- */
+let cameraWatermarkTimer=null;
+function updateCameraWatermarkPreview() {
+  const node=document.getElementById('cameraWatermarkPreview');if(!node)return;
+  const lines=cameraWatermarkLines(cameraLocationState.latest,Date.now(),'camera');
+  node.replaceChildren(...lines.map(text=>{const row=document.createElement('div');row.textContent=text;return row;}));
+}
+function startCameraWatermarkPreview() {
+  stopCameraWatermarkPreview();updateCameraWatermarkPreview();
+  cameraWatermarkTimer=setInterval(updateCameraWatermarkPreview,1000);
+}
+function stopCameraWatermarkPreview() {if(cameraWatermarkTimer){clearInterval(cameraWatermarkTimer);cameraWatermarkTimer=null;}}

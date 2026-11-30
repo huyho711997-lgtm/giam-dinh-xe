@@ -1275,3 +1275,18 @@ body.light-mode .custom-camera-modal .camera-current-category { background:rgba(
 .camera-lens-bar { background:rgba(11,17,36,.62); }
 .custom-camera-modal .camera-location-status { border-radius:18px; }
 .custom-camera-modal[data-orientation="landscape"] .camera-location-status { border-radius:999px; }
+
+/* ===== Camera: bộ chọn ống kính nằm sát nút chụp, watermark xem trước trong khung hình ===== */
+.custom-camera-modal .camera-shutter-group .camera-lens-bar { position:static; transform:none; align-self:center; background:rgba(157,176,255,.14); padding:3px; gap:2px; }
+.custom-camera-modal .camera-shutter-group .camera-lens-bar .camera-lens-btn { min-width:36px; height:30px; color:var(--cam-gold); font-size:12px; }
+.custom-camera-modal .camera-shutter-group .camera-lens-bar .camera-lens-btn.is-active { background:#fff; color:#1f2f66; }
+body.light-mode .custom-camera-modal .camera-shutter-group .camera-lens-bar { background:#eef1fb; }
+body.light-mode .custom-camera-modal .camera-shutter-group .camera-lens-bar .camera-lens-btn { color:#1f2f66; }
+body.light-mode .custom-camera-modal .camera-shutter-group .camera-lens-bar .camera-lens-btn.is-active { background:#1f2f66; color:#fff; }
+.custom-camera-modal[data-orientation="landscape"] .camera-shutter-group .camera-lens-bar .camera-lens-btn { min-width:32px; }
+.camera-watermark-preview { position:absolute; right:12px; bottom:10px; z-index:4; max-width:72%; text-align:right; color:#fff; font-size:11px; line-height:1.35; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,.9); pointer-events:none; overflow-wrap:anywhere; }
+.camera-shutter-group { display:flex; flex-direction:column; align-items:center; gap:8px; min-width:0; }
+.custom-camera-modal .camera-shutter-group .camera-lens-bar { position:static; transform:none; }
+.custom-camera-modal .camera-controls { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:end; }
+.custom-camera-modal .camera-control-left, .custom-camera-modal .camera-save-btn { align-self:end; margin-bottom:14px; }
+.custom-camera-modal[data-orientation="landscape"] .camera-controls .camera-shutter-group { order:1; margin:auto; }
