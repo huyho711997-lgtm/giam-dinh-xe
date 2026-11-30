@@ -150,44 +150,52 @@ function gaRenderHome(node) {
 const GA_DAMAGE_TYPES = ['Trầy xước', 'Móp méo', 'Bể / Vỡ', 'Cong vênh', 'Rách', 'Bong tróc'];
 
 window.gaDamageOpen = window.gaDamageOpen || {};
+const GA_PLAN_LABEL = { sua_chua: 'Sửa chữa', thay_the: 'Thay thế' };
 
-function gaToggleDamageDropdown(index) {
+function gaTogglePlanPanel(index) {
   window.gaDamageOpen[index] = !window.gaDamageOpen[index];
   gaRefreshDamageControls(index);
 }
 
+function gaPlanEyebrow(item, index) {
+  const label = GA_PLAN_LABEL[item.phuongAnDeXuat];
+  return `<span id="gaPlanEyebrow_${index}" class="ga-plan-eyebrow${label ? ' is-set is-' + item.phuongAnDeXuat : ''}">${label ? gaIcon(item.phuongAnDeXuat === 'thay_the' ? GA_ICONS.swap : GA_ICONS.wrench, 12) : ''}${label || 'Chưa chọn phương án'}</span>`;
+}
+
+function gaPlanButton(item, index) {
+  const open = !!window.gaDamageOpen[index];
+  const label = GA_PLAN_LABEL[item.phuongAnDeXuat];
+  return `<button type="button" id="gaPlanBtn_${index}" class="ga-btn ga-btn-ghost ga-btn-sm ga-plan-btn${open ? ' is-open' : ''}${label ? ' is-set' : ''}" aria-expanded="${open}" onclick="gaTogglePlanPanel(${index})">${gaIcon(item.phuongAnDeXuat === 'thay_the' ? GA_ICONS.swap : GA_ICONS.wrench, 17)}<span>${label || 'Phương án'}</span><svg class="ga-plan-chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>`;
+}
+
 function gaDamageControls(item, index) {
-  const sua = item.phuongAnDeXuat === 'sua_chua';
-  const thay = item.phuongAnDeXuat === 'thay_the';
   const selected = String(item.mucDoHuHong || '').split(',').map(t => t.trim()).filter(Boolean);
   const open = !!window.gaDamageOpen[index];
-  const value = selected.length
-    ? selected.map(t => `<span class="ga-tag">${escapeHtmlOutput(t)}</span>`).join('')
-    : '<em>Chọn loại tổn thất</em>';
-  const options = GA_DAMAGE_TYPES.map(type => {
+  const planCard = (key, icon, title, hint) => `<button type="button" class="workshop-plan-button ga-plan-card" aria-pressed="${item.phuongAnDeXuat === key}" onclick="setProposedAction(${index}, '${key}')"><span class="ga-plan-card-icon">${gaIcon(icon, 20)}</span><strong>${title}</strong><small>${hint}</small></button>`;
+  const types = GA_DAMAGE_TYPES.map(type => {
     const on = selected.includes(type);
-    return `<button type="button" class="ga-dd-opt" role="option" aria-selected="${on}" onclick="toggleDamageSeverityTag(${index}, '${type}')"><span class="ga-dd-check">${on ? gaIcon(GA_ICONS.check, 14) : ''}</span><span>${type}</span></button>`;
+    return `<button type="button" class="ga-pill" aria-pressed="${on}" onclick="toggleDamageSeverityTag(${index}, '${type}')">${on ? gaIcon(GA_ICONS.check, 13) : ''}${type}</button>`;
   }).join('');
-  return `<div class="ga-damage">
-    <div class="ga-field"><span class="ga-label">Phương án</span>
-      <div class="ga-seg">
-        <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${sua}" onclick="setProposedAction(${index}, 'sua_chua')">${gaIcon(GA_ICONS.wrench, 16)}<span>Sửa chữa</span></button>
-        <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${thay}" onclick="setProposedAction(${index}, 'thay_the')">${gaIcon(GA_ICONS.swap, 16)}<span>Thay thế</span></button>
-      </div></div>
-    <div class="ga-field"><span class="ga-label">Loại tổn thất</span>
-      <div class="ga-dd${open ? ' is-open' : ''}">
-        <button type="button" class="ga-dd-trigger" aria-expanded="${open}" onclick="gaToggleDamageDropdown(${index})"><span class="ga-dd-value">${value}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
-        <div class="ga-dd-menu" role="listbox" aria-multiselectable="true">${options}</div>
-      </div></div>
+  return `<div class="ga-damage${open ? ' is-open' : ''}">
+    <div class="ga-panel">
+      <span class="ga-label">Phương án đề xuất</span>
+      <div class="ga-plan-cards">${planCard('sua_chua', GA_ICONS.wrench, 'Sửa chữa', 'Nắn, hàn, sơn lại')}${planCard('thay_the', GA_ICONS.swap, 'Thay thế', 'Thay phụ tùng mới')}</div>
+      <span class="ga-label">Loại tổn thất <em>· chọn nhiều</em></span>
+      <div class="ga-pills">${types}</div>
+    </div>
   </div>`;
 }
 
-// Cập nhật riêng khối phương án/loại tổn thất của một hạng mục, không vẽ lại cả trang (tránh nháy và nhảy cuộn).
+// Cập nhật tại chỗ nhãn phương án, nút Phương án và khối mở rộng của một hạng mục (không vẽ lại cả trang).
 function gaRefreshDamageControls(index) {
   const item = localActiveRequestedItems[index];
   const holder = document.querySelector(`#evidenceRequestCard_${index} .ga-damage`);
   if (!item || !holder) return false;
   holder.outerHTML = gaDamageControls(item, index);
+  const eyebrow = document.getElementById(`gaPlanEyebrow_${index}`);
+  if (eyebrow) eyebrow.outerHTML = gaPlanEyebrow(item, index);
+  const btn = document.getElementById(`gaPlanBtn_${index}`);
+  if (btn) btn.outerHTML = gaPlanButton(item, index);
   return true;
 }
 
@@ -199,13 +207,13 @@ function gaStep(item, index, number, isLast, isDamage) {
   return `<li class="ga-step${done ? ' is-done' : ''}">
     <span class="ga-step-rail"><span class="ga-step-dot">${done ? gaIcon(GA_ICONS.check, 16) : number}</span>${isLast ? '' : '<span class="ga-step-line"></span>'}</span>
     <article id="evidenceRequestCard_${index}" class="evidence-request-card ga-step-card${done ? ' is-complete' : ''}">
-      <header class="ga-step-head"><div><h3>${title}</h3>${item.taoBoiGara ? '<small>Garage tự thêm</small>' : ''}</div>
+      <header class="ga-step-head"><div>${isDamage ? gaPlanEyebrow(item, index) : ''}<h3>${title}</h3>${item.taoBoiGara ? '<small>Garage tự thêm</small>' : ''}</div>
         <span id="evidenceStatus_${index}" class="evidence-request-status badge-status ga-state ${done ? 'is-done completed' : 'is-todo pending'}">${done ? `${urls.length} ảnh đã lưu` : 'Chưa chụp'}</span>
         ${canDelete ? `<button type="button" class="ga-icon-btn ga-del" aria-label="Xóa hạng mục" onclick="triggerRemoveGarageCustomItem(${index})">${gaIcon(GA_ICONS.trash, 18)}</button>` : ''}</header>
       <input id="garageEvidenceInput_${index}" class="garage-evidence-input" data-request-index="${index}" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden />
       <div class="ga-step-actions">
         <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="openMobileCameraForEvidence(${index})">${gaIcon(GA_ICONS.camera, 17)}<span>${done ? 'Chụp thêm' : 'Thực hiện ngay'}</span></button>
-        <button type="button" class="ga-btn ga-btn-ghost ga-btn-sm" onclick="triggerUploadFromGallery(${index})">${gaIcon(GA_ICONS.upload, 17)}<span>Tải từ máy</span></button>
+        ${isDamage ? gaPlanButton(item, index) : `<button type="button" class="ga-btn ga-btn-ghost ga-btn-sm" onclick="triggerUploadFromGallery(${index})">${gaIcon(GA_ICONS.upload, 17)}<span>Tải từ máy</span></button>`}
       </div>
       ${isDamage ? gaDamageControls(item, index) : ''}
       <div id="evidenceGalleryContainer_${index}" class="evidence-existing-wrap ga-gallery" style="${done ? '' : 'display:none;'}">
@@ -343,7 +351,7 @@ function syncGarageAppFlow() {
 
 window.garageGoto = garageGoto;
 window.gaRefreshDamageControls = gaRefreshDamageControls;
-window.gaToggleDamageDropdown = gaToggleDamageDropdown;
+window.gaTogglePlanPanel = gaTogglePlanPanel;
 window.gaToggleAddItem = gaToggleAddItem;
 window.gaQuickAddItem = gaQuickAddItem;
 window.renderGarageApp = renderGarageApp;
