@@ -23,19 +23,24 @@ body.light-mode .inspection-page {
 .inspection-page .inspection-hero p { color:var(--inspection-muted); font-size:11.5px; line-height:1.7; }
 .inspection-page .inspection-create { min-height:40px; padding:0 15px; border:1px solid var(--inspection-action); border-radius:10px; background:var(--inspection-action); color:var(--inspection-action-text); box-shadow:none; font-size:11.5px; font-weight:750; }
 .inspection-page .inspection-create:hover { filter:brightness(.96); transform:none; }
-.inspection-page .inspection-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; margin:0 0 20px; padding:14px 0; border:1px solid var(--inspection-line); border-radius:16px; background:var(--inspection-paper); box-shadow:var(--inspection-shadow); }
-.inspection-page .inspection-metrics .claims-metric-card { position:relative; min-width:0; min-height:0; padding:8px 25px; border:0; border-radius:0; background:transparent; box-shadow:none; transform:none; }
+.inspection-page .inspection-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 0 20px; padding:10px; border:1px solid var(--inspection-line); border-radius:18px; background:var(--inspection-paper); box-shadow:var(--inspection-shadow); }
+.inspection-page .inspection-metrics .claims-metric-card { position:relative; display:flex; flex-direction:column; min-width:0; min-height:132px; padding:16px 18px; overflow:hidden; border:1px solid var(--inspection-line); border-radius:13px; background:var(--inspection-paper); box-shadow:none; text-align:left; transform:none; transition:border-color .18s,background .18s,box-shadow .18s; }
 .inspection-page .inspection-metrics .claims-metric-card + .claims-metric-card { border-left:1px solid var(--inspection-line); }
 .inspection-page .inspection-metrics .claims-metric-card::before,.inspection-page .inspection-metrics .claims-metric-card::after { display:none; }
-.inspection-page .inspection-metrics .claims-metric-card:hover,.inspection-page .inspection-metrics .claims-metric-card[aria-pressed="true"] { background:var(--inspection-gold-bg); box-shadow:inset 0 -2px 0 var(--inspection-gold); transform:none; }
-.inspection-page .inspection-metrics .claims-metric-head { justify-content:space-between; flex-direction:row-reverse; }
-.inspection-page .inspection-metrics .claims-metric-label { color:var(--inspection-muted); font-size:9.5px; letter-spacing:.045em; }
-.inspection-page .inspection-metrics .claims-metric-icon { width:26px; height:26px; flex-basis:26px; border-radius:8px; box-shadow:none; }
-.inspection-page .inspection-metrics .claims-metric-value { color:var(--inspection-ink); font-size:30px; font-variant-numeric:tabular-nums; }
+.inspection-page .inspection-metrics .claims-metric-card:hover { border-color:var(--inspection-gold); background:var(--inspection-soft); box-shadow:none; transform:none; }
+.inspection-page .inspection-metrics .claims-metric-card[aria-pressed="true"] { border-color:var(--inspection-gold); background:var(--inspection-gold-bg); box-shadow:0 2px 8px rgba(161,124,59,.08); transform:none; }
+.inspection-page .inspection-metrics .claims-metric-head { display:flex; align-items:center; justify-content:flex-start; flex-direction:row; gap:10px; }
+.inspection-page .inspection-metrics .claims-metric-label { color:var(--inspection-muted); font-size:10px; font-weight:750; letter-spacing:.055em; line-height:1.45; }
+.inspection-page .inspection-metrics .claims-metric-icon { width:32px; height:32px; flex:0 0 32px; border:1px solid var(--inspection-line); border-radius:10px; color:var(--inspection-gold); background:var(--inspection-gold-bg); box-shadow:none; }
+.inspection-page .inspection-metrics .claims-metric-card--green .claims-metric-icon { color:var(--inspection-green); background:color-mix(in srgb,var(--inspection-green) 10%,var(--inspection-paper)); border-color:color-mix(in srgb,var(--inspection-green) 24%,var(--inspection-line)); }
+.inspection-page .inspection-metrics .claims-metric-value-row { margin-top:10px; align-items:baseline; }
+.inspection-page .inspection-metrics .claims-metric-value { color:var(--inspection-ink); font-size:29px; font-weight:800; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums; }
 .inspection-page .inspection-metrics .claims-metric-card--green .claims-metric-value { color:var(--inspection-green); }
 .inspection-page .inspection-metrics .claims-metric-unit,.inspection-page .inspection-metrics .claims-metric-foot { color:var(--inspection-muted); }
-.inspection-page .inspection-metrics .claims-metric-foot { min-height:0; margin-top:5px; padding-top:0; font-size:10px; font-weight:500; }
-.inspection-page .inspection-metrics .claims-metric-track { height:2px; margin-top:9px; background:var(--inspection-line); }
+.inspection-page .inspection-metrics .claims-metric-foot { min-height:0; margin-top:auto; padding-top:8px; font-size:10.5px; font-weight:500; line-height:1.5; }
+.inspection-page .inspection-metrics .claims-metric-foot strong { color:var(--inspection-gold); font-size:10px; font-variant-numeric:tabular-nums; }
+.inspection-page .inspection-metrics .claims-metric-card--green .claims-metric-foot strong { color:var(--inspection-green); }
+.inspection-page .inspection-metrics .claims-metric-track { height:3px; margin-top:8px; background:var(--inspection-line); }
 .inspection-page .inspection-metrics .claims-metric-track i { box-shadow:none; }
 .inspection-page .inspection-register { --register-fill:var(--inspection-gold-bg); --register-line:var(--inspection-line); }
 .inspection-page .inspection-toolbar { gap:8px; margin-bottom:16px; padding:16px 18px; border-color:var(--inspection-line); border-radius:16px; background:var(--inspection-soft); box-shadow:none; }
@@ -56,9 +61,9 @@ body.light-mode .inspection-page {
   .inspection-page .inspection-hero { padding:22px 20px; }
   .inspection-page .inspection-hero h1 { font-size:23px; }
   .inspection-page .inspection-create { width:100%; }
-  .inspection-page .inspection-metrics { grid-template-columns:minmax(0,1fr); padding:6px 0; }
-  .inspection-page .inspection-metrics .claims-metric-card { padding:12px 18px; }
-  .inspection-page .inspection-metrics .claims-metric-card + .claims-metric-card { border-left:0; border-top:1px solid var(--inspection-line); }
+  .inspection-page .inspection-metrics { grid-template-columns:minmax(0,1fr); gap:8px; padding:8px; }
+  .inspection-page .inspection-metrics .claims-metric-card { min-height:0; padding:13px 15px; }
+  .inspection-page .inspection-metrics .claims-metric-card + .claims-metric-card { border-left:1px solid var(--inspection-line); }
   .inspection-page .inspection-metrics .claims-metric-value { font-size:25px; }
   .inspection-page .inspection-toolbar { padding:14px; }
 }
