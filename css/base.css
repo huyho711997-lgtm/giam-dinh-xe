@@ -2069,35 +2069,10 @@ body.light-mode .collection-guide-preview iframe { background: #eae8e1; color-sc
     .lightbox-nav-btn.next { right: 20px; }
     .lightbox-nav-btn:disabled { opacity: 0.15; cursor: not-allowed; }
     
-    .lightbox-delete-btn {
-      position: absolute;
-      bottom: 90px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(239, 83, 80, 0.12);
-      color: #ff6b7a;
-      border: 1px solid rgba(239, 83, 80, 0.35);
-      font-weight: 700;
-      font-size: 12px;
-      padding: 10px 24px;
-      border-radius: 30px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: background 0.2s, border-color 0.2s, transform 0.15s;
-      z-index: 10;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .lightbox-delete-btn:hover {
-      background: rgba(239, 83, 80, 0.25);
-      border-color: #ef5350;
-    }
-    .lightbox-delete-btn:active {
-      transform: translateX(-50%) scale(0.95);
-    }
+    .lightbox-toolbar .lightbox-delete-btn { position:static; flex:0 0 38px; width:38px; height:38px; transform:none; color:#ff7f89; background:transparent; border:0; border-radius:10px; box-shadow:none; }
+    .lightbox-toolbar .lightbox-delete-btn:hover { color:#ffabb1; background:rgba(239,83,80,.15); }
+    .lightbox-toolbar .lightbox-delete-btn:active { transform:scale(.9); }
+    @media (max-width:380px) { .lightbox-toolbar { gap:0; padding:6px; max-width:calc(100vw - 20px); } .lightbox-toolbar button,.lightbox-toolbar .lightbox-delete-btn { flex:0 1 36px; min-width:30px; } .lightbox-toolbar .toolbar-divider { margin:0 2px; } }
     .lightbox-counter-label {
       position: absolute;
       top: 24px;

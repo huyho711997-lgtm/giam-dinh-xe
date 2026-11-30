@@ -83,7 +83,9 @@
      * GENERIC INFRASTRUCTURE HELPERS UTILS
      ****************************************************/
     function renderLoadingLayoutIndicator(friendlyMessage) {
-      rootContainer.innerHTML = `<div class="p-card state-card"><div class="spinner-premium"></div><h3 style="font-size:16px">${escapeHtmlOutput(friendlyMessage)}</h3><p style="margin-top:6px;color:var(--text-muted);font-size:11px">Đang đồng bộ dữ liệu thời gian thực.</p></div>`;
+      const existing = rootContainer.querySelector('.app-loading');
+      if (existing) { existing.querySelector('.app-loading-message').textContent = friendlyMessage; return; }
+      rootContainer.innerHTML = `<div class="app-loading" role="status" aria-live="polite"><div class="app-loading-card"><span class="app-loading-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-5"/></svg></span><span class="app-loading-eyebrow">TASCO DLK · XE CƠ GIỚI</span><h1>Đang tải dữ liệu</h1><p class="app-loading-message">${escapeHtmlOutput(friendlyMessage)}</p><div class="app-loading-progress" aria-hidden="true"><span></span></div></div></div>`;
     }
 
 

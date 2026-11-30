@@ -41,9 +41,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <!-- Thư viện chỉ dùng khi người dùng thao tác (nhập/xuất Excel, xuất ảnh, biểu đồ báo cáo): tải song song bằng
        defer, KHÔNG chặn hiển thị trang. Đã kiểm tra: không file nào của app dùng chúng lúc tải trang. -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -54,10 +51,11 @@
   <!-- Ghim phiên bản: '/npm/chart.js' (không số phiên bản) tự nhảy lên bản lớn mới và có thể làm hỏng biểu đồ. -->
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-  <link rel="stylesheet" href="css/base.css?v=20261028-print-1">
+  <link rel="stylesheet" href="css/base.css?v=20261130-lightbox-2">
 <link rel="stylesheet" href="css/scene-toolbar.css">
 <link rel="stylesheet" href="css/administration.css?v=20261130-nodock-1" id="systemAdminPremiumStyles">
 <link rel="stylesheet" href="css/workshop-mobile.css?v=20261130-premium-11">
+<link rel="stylesheet" href="css/app-loading.css?v=20261130-1">
 <link rel="stylesheet" href="css/outstanding-report.css?v=20261113-field-sync-1">
 <link rel="stylesheet" href="css/report-dropdowns.css?v=20261122-cur-period-1">
 <link rel="stylesheet" href="css/weekly-report.css?v=20261128-center-1">
@@ -1833,7 +1831,7 @@
 
 <div class="app-container">
 
-    <main id="appRoot"></main>
+    <main id="appRoot"><div class="app-loading" role="status" aria-live="polite"><div class="app-loading-card"><span class="app-loading-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-5"/></svg></span><span class="app-loading-eyebrow">TASCO DLK · XE CƠ GIỚI</span><h1>Đang tải dữ liệu</h1><p class="app-loading-message">Vui lòng đợi trong giây lát…</p><div class="app-loading-progress" aria-hidden="true"><span></span></div></div></div></main>
   </div>
 
   <div id="lightbox" class="premium-lightbox" onclick="closeLightbox()">
@@ -1867,11 +1865,11 @@
       <button type="button" onclick="lightboxResetTransform()" title="Đặt lại (0)">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
       </button>
+      <button type="button" class="lightbox-delete-btn" id="lightboxDeleteBtn" onclick="deleteCurrentImageFromLightbox(event)" aria-label="Xóa ảnh" title="Xóa ảnh" style="display: none;">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+      </button>
     </div>
-    <button class="lightbox-delete-btn" id="lightboxDeleteBtn" onclick="deleteCurrentImageFromLightbox(event)" style="display: none;">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-      <span>Xóa ảnh</span>
-    </button>
+
   </div>
 
   <!-- Custom In-App Camera Modal -->
@@ -1906,6 +1904,9 @@
   </div>
 
 
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="js/core/assets.js"></script>
   <script src="js/config.js"></script>
   <script src="js/core/icons.js"></script>
@@ -1947,7 +1948,7 @@
   <script src="js/features/evidence/camera.js"></script>
   <script src="js/features/evidence/uploads.js"></script>
   <script src="js/features/workshop/results.js"></script>
-  <script src="js/core/ui.js?v=20261025-toast-2"></script>
+  <script src="js/core/ui.js?v=20261130-loading-1"></script>
   <script src="js/features/evidence/lightbox.js?v=20261023-claim-library-3"></script>
   <script src="js/core/utils.js"></script>
   <script src="js/features/reports/dropdowns.js?v=20261122-cur-period-1"></script>
