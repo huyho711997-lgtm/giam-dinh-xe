@@ -258,3 +258,19 @@ body:not(.light-mode):has(.ga-app) { background: #0d1220; }
 .ga-field { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .ga-field .ga-autosave { grid-column: auto; }
 .ga-pills, .ga-field > .ga-input { grid-column: auto; }
+
+/* Dropdown chọn loại tổn thất (mở ngay trong thẻ, chọn nhiều). */
+.ga-dd { position: relative; }
+.ga-dd-trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 6px 12px; border-radius: 14px; border: 1.5px solid var(--ga-line); background: var(--ga-bg); color: var(--ga-text); font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+.ga-dd-trigger svg { flex: none; color: var(--ga-soft); transition: transform .2s; }
+.ga-dd.is-open .ga-dd-trigger { border-color: var(--ga-accent); background: var(--ga-card); }
+.ga-dd.is-open .ga-dd-trigger svg { transform: rotate(180deg); color: var(--ga-accent); }
+.ga-dd-value { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.ga-dd-value em { font-style: normal; color: var(--ga-soft); font-weight: 600; }
+.ga-tag { padding: 3px 9px; border-radius: 999px; background: var(--ga-navy); color: #fff; font-size: 11px; font-weight: 700; }
+.ga-dd-menu { display: none; margin-top: 6px; padding: 6px; border-radius: 14px; border: 1px solid var(--ga-line); background: var(--ga-card); box-shadow: 0 14px 30px -14px rgba(20,33,61,.35); }
+.ga-dd.is-open .ga-dd-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.ga-dd-opt { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ga-text); font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; text-align: left; }
+.ga-dd-opt[aria-selected="true"] { background: color-mix(in srgb, var(--ga-accent) 12%, transparent); color: var(--ga-accent); font-weight: 750; }
+.ga-dd-check { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid var(--ga-line); display: grid; place-items: center; flex: none; }
+.ga-dd-opt[aria-selected="true"] .ga-dd-check { background: var(--ga-navy); border-color: var(--ga-navy); color: #fff; }

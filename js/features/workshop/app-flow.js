@@ -147,24 +147,38 @@ function gaRenderHome(node) {
 }
 
 /* ---------- Stepper từng hạng mục ---------- */
-const GA_DAMAGE_TYPES = ['Trầy xước', 'Móp méo', 'Bể / Vỡ', 'Cong vênh', 'Rách', 'Sơn bong tróc'];
+const GA_DAMAGE_TYPES = ['Trầy xước', 'Móp méo', 'Bể / Vỡ', 'Cong vênh', 'Rách', 'Bong tróc'];
+
+window.gaDamageOpen = window.gaDamageOpen || {};
+
+function gaToggleDamageDropdown(index) {
+  window.gaDamageOpen[index] = !window.gaDamageOpen[index];
+  gaRefreshDamageControls(index);
+}
 
 function gaDamageControls(item, index) {
   const sua = item.phuongAnDeXuat === 'sua_chua';
   const thay = item.phuongAnDeXuat === 'thay_the';
   const selected = String(item.mucDoHuHong || '').split(',').map(t => t.trim()).filter(Boolean);
-  const note = escapeAttributeData(item.ghiChuGarage || '');
-  const chips = GA_DAMAGE_TYPES.map(type => `<button type="button" class="ga-pill" aria-pressed="${selected.includes(type)}" onclick="toggleDamageSeverityTag(${index}, '${type}')">${type}</button>`).join('');
+  const open = !!window.gaDamageOpen[index];
+  const value = selected.length
+    ? selected.map(t => `<span class="ga-tag">${escapeHtmlOutput(t)}</span>`).join('')
+    : '<em>Chọn loại tổn thất</em>';
+  const options = GA_DAMAGE_TYPES.map(type => {
+    const on = selected.includes(type);
+    return `<button type="button" class="ga-dd-opt" role="option" aria-selected="${on}" onclick="toggleDamageSeverityTag(${index}, '${type}')"><span class="ga-dd-check">${on ? gaIcon(GA_ICONS.check, 14) : ''}</span><span>${type}</span></button>`;
+  }).join('');
   return `<div class="ga-damage">
     <div class="ga-field"><span class="ga-label">Phương án</span>
       <div class="ga-seg">
         <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${sua}" onclick="setProposedAction(${index}, 'sua_chua')">${gaIcon(GA_ICONS.wrench, 16)}<span>Sửa chữa</span></button>
         <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${thay}" onclick="setProposedAction(${index}, 'thay_the')">${gaIcon(GA_ICONS.swap, 16)}<span>Thay thế</span></button>
       </div></div>
-    <div class="ga-field"><span class="ga-label">Loại tổn thất</span><div class="ga-pills">${chips}</div></div>
-    <div class="ga-field"><span class="ga-label">Ghi chú</span>
-      <input type="text" id="garageEvidenceNote_${index}" class="evidence-note ga-input" aria-label="Ghi chú tổn thất" placeholder="Ghi chú thêm..." value="${note}" onblur="saveGarageEvidenceNoteDirect(${index}, this.value)">
-      <div id="garageEvidenceNoteState_${index}" class="autosave-state ga-autosave">Tự động lưu</div></div>
+    <div class="ga-field"><span class="ga-label">Loại tổn thất</span>
+      <div class="ga-dd${open ? ' is-open' : ''}">
+        <button type="button" class="ga-dd-trigger" aria-expanded="${open}" onclick="gaToggleDamageDropdown(${index})"><span class="ga-dd-value">${value}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="ga-dd-menu" role="listbox" aria-multiselectable="true">${options}</div>
+      </div></div>
   </div>`;
 }
 
@@ -173,14 +187,7 @@ function gaRefreshDamageControls(index) {
   const item = localActiveRequestedItems[index];
   const holder = document.querySelector(`#evidenceRequestCard_${index} .ga-damage`);
   if (!item || !holder) return false;
-  const note = document.getElementById(`garageEvidenceNote_${index}`);
-  const noteValue = note ? note.value : null;
   holder.outerHTML = gaDamageControls(item, index);
-  const fresh = document.getElementById(`garageEvidenceNote_${index}`);
-  if (fresh) {
-    if (noteValue !== null) fresh.value = noteValue;
-    fresh.addEventListener('input', () => scheduleGarageEvidenceNoteAutosave(index, fresh.value));
-  }
   return true;
 }
 
@@ -336,6 +343,7 @@ function syncGarageAppFlow() {
 
 window.garageGoto = garageGoto;
 window.gaRefreshDamageControls = gaRefreshDamageControls;
+window.gaToggleDamageDropdown = gaToggleDamageDropdown;
 window.gaToggleAddItem = gaToggleAddItem;
 window.gaQuickAddItem = gaQuickAddItem;
 window.renderGarageApp = renderGarageApp;
