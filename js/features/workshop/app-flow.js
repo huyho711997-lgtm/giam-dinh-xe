@@ -147,22 +147,24 @@ function gaRenderHome(node) {
 }
 
 /* ---------- Stepper từng hạng mục ---------- */
+const GA_DAMAGE_TYPES = ['Trầy xước', 'Móp méo', 'Bể / Vỡ', 'Cong vênh', 'Rách', 'Sơn bong tróc'];
+
 function gaDamageControls(item, index) {
   const sua = item.phuongAnDeXuat === 'sua_chua';
   const thay = item.phuongAnDeXuat === 'thay_the';
-  const note = escapeAttributeData(item.ghiChuGarage || item.mucDoHuHong || '');
+  const selected = String(item.mucDoHuHong || '').split(',').map(t => t.trim()).filter(Boolean);
+  const note = escapeAttributeData(item.ghiChuGarage || '');
+  const chips = GA_DAMAGE_TYPES.map(type => `<button type="button" class="ga-pill" aria-pressed="${selected.includes(type)}" onclick="toggleDamageSeverityTag(${index}, '${type}')">${type}</button>`).join('');
   return `<div class="ga-damage">
-    <span class="ga-label">Phương án xử lý</span>
-    <div class="ga-seg">
-      <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${sua}" onclick="setProposedAction(${index}, 'sua_chua')">${gaIcon(GA_ICONS.wrench, 16)}<span>Sửa chữa</span></button>
-      <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${thay}" onclick="setProposedAction(${index}, 'thay_the')">${gaIcon(GA_ICONS.swap, 16)}<span>Thay thế</span></button>
-    </div>
-    <span class="ga-label">Mô tả tổn thất</span>
-    <div id="damageCombobox_${index}" class="ga-note-row">
-      <button type="button" class="ga-preset" onclick="toggleCustomDamageDropdown(${index}, event)">${gaIcon(GA_ICONS.note, 16)}<span>Mẫu</span><svg id="customDropdownArrow_${index}" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s"><polyline points="6 9 12 15 18 9"/></svg></button>
-      <input type="text" id="garageEvidenceNote_${index}" class="evidence-note ga-input" aria-label="Mô tả chi tiết tổn thất" placeholder="Mô tả chi tiết tổn thất..." value="${note}" onblur="saveGarageEvidenceNoteDirect(${index}, this.value)">
-    </div>
-    <div id="garageEvidenceNoteState_${index}" class="autosave-state ga-autosave">Tự động lưu</div>
+    <div class="ga-field"><span class="ga-label">1 · Phương án xử lý</span>
+      <div class="ga-seg">
+        <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${sua}" onclick="setProposedAction(${index}, 'sua_chua')">${gaIcon(GA_ICONS.wrench, 16)}<span>Sửa chữa</span></button>
+        <button type="button" class="workshop-plan-button ga-seg-btn" aria-pressed="${thay}" onclick="setProposedAction(${index}, 'thay_the')">${gaIcon(GA_ICONS.swap, 16)}<span>Thay thế</span></button>
+      </div></div>
+    <div class="ga-field"><span class="ga-label">2 · Loại tổn thất <em>(chọn nhiều)</em></span><div class="ga-pills">${chips}</div></div>
+    <div class="ga-field"><span class="ga-label">3 · Ghi chú thêm</span>
+      <input type="text" id="garageEvidenceNote_${index}" class="evidence-note ga-input" aria-label="Ghi chú tổn thất" placeholder="Mô tả thêm nếu cần..." value="${note}" onblur="saveGarageEvidenceNoteDirect(${index}, this.value)">
+      <div id="garageEvidenceNoteState_${index}" class="autosave-state ga-autosave">Tự động lưu</div></div>
   </div>`;
 }
 
@@ -193,10 +195,10 @@ function gaStep(item, index, number, isLast, isDamage) {
 function gaAddItemBox() {
   const chips = ['Vè trước trái', 'Cản trước', 'Đèn pha', 'Gương chiếu hậu', 'Cánh cửa']
     .map(name => `<button type="button" class="ga-chip-btn" onclick="(function(b){var i=document.getElementById('txtGarageNewItemName');if(!i)return;i.value=b.textContent;i.focus();})(this)">${name}</button>`).join('');
-  return `<section class="ga-card ga-add" aria-label="Thêm hạng mục chụp ảnh">
-    <h3>Thêm hạng mục phát sinh</h3><p>Nhập tên bộ phận tổn thất hoặc sửa chữa thực tế để tạo bước chụp ảnh mới.</p>
-    <div class="ga-add-row"><input id="txtGarageNewItemName" class="ga-input" type="text" enterkeyhint="done" autocomplete="off" aria-label="Tên bộ phận cần chụp ảnh" placeholder="Ví dụ: Vè trước trái" onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}">
-      <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="triggerAddNewGarageItemFromPortal()">${gaIcon(GA_ICONS.plus, 17)}<span>Tạo</span></button></div>
+  return `<section class="ga-card ga-add" aria-label="Thêm bộ phận tổn thất">
+    <h3>Thêm bộ phận tổn thất khác</h3><p>Bộ phận phát sinh tại xưởng chưa có trong danh sách trên.</p>
+    <div class="ga-add-row"><input id="txtGarageNewItemName" class="ga-input" type="text" enterkeyhint="done" autocomplete="off" aria-label="Tên bộ phận" placeholder="Tên bộ phận, ví dụ: Vè trước trái" onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}">
+      <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="triggerAddNewGarageItemFromPortal()">${gaIcon(GA_ICONS.plus, 17)}<span>Thêm</span></button></div>
     <div class="ga-chips">${chips}</div></section>`;
 }
 

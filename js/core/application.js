@@ -72,7 +72,17 @@
         return;
       }
 
+      // Chống treo ở màn "Đang tải dữ liệu": nếu Firebase Auth không phản hồi (mạng chập chờn, IndexedDB trên iOS...),
+      // sau 8 giây vẫn định tuyến bằng phiên hiện có; khi Auth phản hồi muộn, callback bên dưới sẽ định tuyến lại.
+      let authStateResolved = false;
+      setTimeout(() => {
+        if (authStateResolved) return;
+        console.warn('Firebase Auth chưa phản hồi sau 8s, định tuyến bằng phiên hiện có.');
+        try { evaluateViewRoutingState(firebase.auth().currentUser || null); } catch (e) { console.error(e); }
+      }, 8000);
+
       firebase.auth().onAuthStateChanged(async (userInstance) => {
+        authStateResolved = true;
         try {
           if (userInstance) {
             activeUserProfile = await loadUserProfile(userInstance);

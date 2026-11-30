@@ -216,3 +216,14 @@ body:not(.light-mode):has(.ga-app) { background: #0d1220; }
 .ga-scroll { padding: 18px 20px 28px; gap: 16px; }
 .ga-footer { padding: 12px 20px calc(18px + env(safe-area-inset-bottom)); }
 .ga-hero, .ga-task, .ga-rows, .ga-card, .ga-step-card.evidence-request-card { max-width: 100%; }
+
+/* Khối tổn thất: 3 mục rõ ràng (phương án → loại tổn thất → ghi chú). */
+.ga-damage { gap: 14px; padding-top: 12px; border-top: 1px dashed var(--ga-line); }
+.ga-field { display: flex; flex-direction: column; }
+.ga-field .ga-label { margin-bottom: 8px; }
+.ga-label em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 600; opacity: .8; }
+.ga-seg { margin-bottom: 0 !important; }
+.ga-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.ga-pill { padding: 8px 13px; border-radius: 999px; border: 1.5px solid var(--ga-line); background: transparent; color: var(--ga-text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ga-pill[aria-pressed="true"] { background: var(--ga-navy); border-color: var(--ga-navy); color: #fff; }
+.ga-add { margin-top: 4px; }
