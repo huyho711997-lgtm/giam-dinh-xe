@@ -110,7 +110,7 @@
 [data-garage-portal="active"] .evidence-request-body { padding:14px !important; background:color-mix(in srgb,var(--primary) 4%,var(--bg-soft)); }
 [data-garage-portal="active"] .evidence-upload-actions { gap:8px !important; margin-bottom:16px !important; }
 [data-garage-portal="active"] .evidence-upload-actions .btn-premium { height:44px; min-height:44px !important; border-radius:12px !important; font-size:12px; }
-[data-garage-portal="active"] .evidence-upload-actions .btn-premium:not(.btn-secondary) { color:#fffaf0 !important; background:#293f36 !important; border-color:#293f36 !important; box-shadow:0 5px 12px rgba(35,61,48,.15) !important; }
+[data-garage-portal="active"] .evidence-upload-actions .btn-premium:not(.btn-secondary) { color:#2a1f08 !important; background:linear-gradient(135deg,#ecd08e,#c49a4d) !important; border-color:transparent !important; box-shadow:0 8px 20px -8px rgba(179,140,67,.55),inset 0 1px 0 rgba(255,255,255,.45) !important; }
 [data-garage-portal="active"] .evidence-upload-actions .btn-secondary { color:var(--text-main) !important; }
 [data-garage-portal="active"] .workshop-field-label { display:block; margin:0 0 7px; color:var(--text-muted); font-size:10px; font-weight:750; letter-spacing:.035em; }
 [data-garage-portal="active"] .workshop-plan-button { min-width:0; min-height:42px; border-radius:11px !important; font-size:12px !important; }
@@ -183,7 +183,7 @@ body:has([data-garage-portal="active"]) .app-container,[data-garage-portal="acti
 .gai-chips { display:flex; flex-wrap:wrap; gap:6px; margin:7px 0 16px; }
 [data-garage-portal="active"] .garage-add-item-box .gai-chip { display:inline-flex; align-items:center; justify-content:center; width:auto !important; max-width:100%; min-height:34px; padding:0 10px; border:1px solid var(--border); border-radius:9px; color:var(--text-soft); background:var(--bg-soft); font-family:inherit; font-size:11px; font-weight:650; cursor:pointer; transition:color .2s,border-color .2s,background .2s; }
 [data-garage-portal="active"] .garage-add-item-box .gai-chip:hover,[data-garage-portal="active"] .garage-add-item-box .gai-chip:focus-visible { color:var(--primary); border-color:var(--ws-gold-line); background:var(--ws-gold-soft); }
-[data-garage-portal="active"] .garage-add-item-box .gai-submit { display:flex; align-items:center; justify-content:center; gap:8px; width:100% !important; min-height:46px; padding:0 14px; border:1px solid transparent; border-radius:12px; color:#fffaf0; background:#293f36; box-shadow:0 5px 12px rgba(35,61,48,.16); font-family:inherit; font-size:12px; font-weight:750; cursor:pointer; transition:filter .2s,transform .15s; }
+[data-garage-portal="active"] .garage-add-item-box .gai-submit { display:flex; align-items:center; justify-content:center; gap:8px; width:100% !important; min-height:46px; padding:0 14px; border:1px solid transparent; border-radius:12px; color:#2a1f08; background:linear-gradient(135deg,#ecd08e,#c49a4d); box-shadow:0 8px 20px -8px rgba(179,140,67,.55),inset 0 1px 0 rgba(255,255,255,.45); font-family:inherit; font-size:12px; font-weight:750; cursor:pointer; transition:filter .2s,transform .15s; }
 .gai-submit svg { width:17px; height:17px; flex:0 0 auto; }
 .gai-submit:hover { filter:brightness(1.12); }
 .gai-submit:active { transform:scale(.98); }
