@@ -8,6 +8,10 @@ Tài liệu này quy chuẩn hóa quy trình làm việc song song của **4 AI 
 
 ---
 
+> **Agent mới nhận việc về cổng Garage / camera:** đọc trước `docs/CODEX-HANDOFF.md` (kiến trúc, quyết định UI đã chốt, việc còn mở).
+
+---
+
 ## 1. Kiến trúc phân tách không gian làm việc (Git Worktrees)
 
 Để tránh tình trạng 4 agent ghi đè file của nhau, gây khóa file hoặc xung đột git cục bộ, dự án sử dụng mô hình **Git Worktrees** độc lập. Mỗi agent có một thư mục riêng biệt nhưng dùng chung một cơ sở dữ liệu git `.git`:
