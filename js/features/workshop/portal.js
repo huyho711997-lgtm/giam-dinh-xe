@@ -1,7 +1,11 @@
 
 
     function bindAndFetchCaseRealtimeSync(caseId, currentViewFlag) {
-      renderLoadingLayoutIndicator('Đang khởi chạy luồng liên kết bảo mật dữ liệu...');
+      // Nếu cổng gara của đúng hồ sơ này đang hiển thị thì giữ nguyên, tránh nháy "đang tải" rồi vẽ lại toàn bộ (gây giật).
+      const portalAlreadyShown = currentViewFlag !== 'result' && garagePortalMounted
+        && localActiveCaseNode && localActiveCaseNode.idCa === caseId
+        && !!document.querySelector('[data-garage-portal="active"]');
+      if (!portalAlreadyShown) renderLoadingLayoutIndicator('Đang khởi chạy luồng liên kết bảo mật dữ liệu...');
 
       dbNodeInstance.ref(`cases/${caseId}`).on('value', (dataSnapshot) => {
         const databaseValueObject = dataSnapshot.val();
@@ -864,8 +868,12 @@
       const workshopSingleGroup = workshopKeys.size === 0 || (workshopKeys.size === 1 && workshopKeys.has('damages'));
       const activeThemeIcon = currentTheme === 'light' ? SVGS.MOON : SVGS.SUN;
       const nodeData = localActiveCaseNode || {};
+      // Chỉ chạy hiệu ứng xuất hiện ở lần dựng đầu của hồ sơ; các lần vẽ lại sau đó (đồng bộ, đổi bộ lọc...) không nhấp nháy.
+      const enterKey = String(nodeData.idCa || '');
+      const isFirstPaint = window.__workshopPaintedCase !== enterKey;
+      window.__workshopPaintedCase = enterKey;
       rootContainer.innerHTML = `
-        <div class="portal-shell" data-garage-portal="active">
+        <div class="portal-shell${isFirstPaint ? ' is-entering' : ''}" data-garage-portal="active">
           ${renderWorkshopHero(nodeData,activeThemeIcon)}
           ${renderWorkshopStickyBar(localActiveRequestedItems.length, localActiveImageStack.length > 0)}
 
