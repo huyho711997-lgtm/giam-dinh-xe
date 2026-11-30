@@ -744,7 +744,7 @@
             ${['Vè trước trái', 'Cản trước', 'Đèn pha', 'Gương chiếu hậu', 'Cánh cửa'].map(name => `<button type="button" class="gai-chip" onclick="(function(b){var i=document.getElementById('txtGarageNewItemName');if(!i)return;i.value=b.textContent.trim();i.focus();})(this)">${name}</button>`).join('')}
           </div>
           <button type="button" class="gai-submit" onclick="triggerAddNewGarageItemFromPortal()">
-            ${SVGS.CAMERA}<span>Tạo hạng mục &amp; tải ảnh</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Tạo hạng mục</span>
           </button>
         </article>
       `;
