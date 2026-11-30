@@ -2860,17 +2860,17 @@ body.light-mode .collection-guide-preview iframe { background: #eae8e1; color-sc
       0% {
         transform: translate(-50%, -50%) scale(1.7) rotate(45deg);
         opacity: 0;
-        color: #ffca28;
-        filter: drop-shadow(0 0 5px rgba(255,202,40,0.5));
+        color: #9db0ff;
+        filter: drop-shadow(0 0 5px rgba(157,176,255,0.5));
       }
       18% {
         transform: translate(-50%, -50%) scale(1) rotate(0deg);
         opacity: 1;
-        color: #ffca28;
-        filter: drop-shadow(0 0 8px rgba(255,202,40,0.6));
+        color: #9db0ff;
+        filter: drop-shadow(0 0 8px rgba(157,176,255,0.6));
       }
       33% { opacity: 0.2; }
-      48% { opacity: 1; color: #ffca28; }
+      48% { opacity: 1; color: #9db0ff; }
       63% { opacity: 0.2; }
       78% { opacity: 1; color: #2ecc71; filter: drop-shadow(0 0 8px rgba(46,204,113,0.7)); }
       100% {

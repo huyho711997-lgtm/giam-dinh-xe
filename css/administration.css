@@ -989,16 +989,16 @@ body.light-mode [data-garage-portal="active"] { --border:rgba(28,31,38,.09); }
 }
 @media(prefers-reduced-motion:reduce) { [data-garage-portal="active"] * { transition:none !important; } }
 
-.custom-camera-modal { --cam-gold:#dfbd78; --cam-muted:#98a2b2; --cam-line:rgba(224,193,135,.16); width:var(--camera-viewport-width,100vw); height:var(--camera-viewport-height,100dvh); max-width:none; max-height:none; flex-direction:column; overflow:hidden; background:#090c11; color:#f5f6f8; font-family:inherit; touch-action:manipulation; }
+.custom-camera-modal { --cam-gold:#9db0ff; --cam-muted:#9aa6c4; --cam-line:rgba(157,176,255,.18); width:var(--camera-viewport-width,100vw); height:var(--camera-viewport-height,100dvh); max-width:none; max-height:none; flex-direction:column; overflow:hidden; background:#0b1124; color:#f2f5ff; font-family:inherit; touch-action:manipulation; }
 .custom-camera-modal,.custom-camera-modal .camera-stream-container,.custom-camera-modal .camera-footer { transition:none !important; }
-.custom-camera-modal .camera-stream-container { flex:1 1 0; min-width:0; min-height:0; background:#05070a; }
+.custom-camera-modal .camera-stream-container { flex:1 1 0; min-width:0; min-height:0; background:#060a15; }
 .custom-camera-modal #customCameraVideo { display:block; width:100%; height:100%; object-fit:contain; transition:none !important; }
-.custom-camera-modal .camera-overlay-header { position:absolute; inset:0 0 auto; display:flex; align-items:center; gap:10px; width:auto; padding:calc(12px + env(safe-area-inset-top,0px)) 14px 18px; background:linear-gradient(rgba(5,7,10,.78),rgba(5,7,10,.45) 65%,transparent); z-index:4; }
+.custom-camera-modal .camera-overlay-header { position:absolute; inset:0 0 auto; display:flex; align-items:center; gap:10px; width:auto; padding:calc(12px + env(safe-area-inset-top,0px)) 14px 18px; background:rgba(11,17,36,.72); z-index:4; }
 .camera-heading { flex:1; min-width:0; }
 .camera-heading > span { display:block; margin-bottom:4px; color:var(--cam-gold); font-size:9px; line-height:1.4; letter-spacing:.1em; font-weight:750; }
 .custom-camera-modal .camera-current-category { position:static; transform:none; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; max-width:100%; width:auto; margin:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; color:#f5f6f8; font-size:12px; line-height:1.5; font-weight:650; letter-spacing:0; text-transform:none; white-space:normal; text-align:left; }
 .camera-header-actions { display:flex; flex-shrink:0; gap:8px; }
-.custom-camera-modal .camera-action-btn { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; padding:0; border:1px solid rgba(255,255,255,.18); border-radius:13px; background:rgba(13,17,24,.74); color:#f0f2f6; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+.custom-camera-modal .camera-action-btn { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; padding:0; border:1px solid rgba(255,255,255,.18); border-radius:13px; background:rgba(15,23,48,.82); color:#f0f2f6; box-shadow:0 2px 8px rgba(0,0,0,.12); }
 .custom-camera-modal .camera-action-btn svg { width:18px; height:18px; }
 .custom-camera-modal .camera-orientation-btn { display:flex; width:auto; min-width:54px; flex:0 0 auto; padding:0 7px; color:var(--cam-gold); font-size:9px; font-weight:750; white-space:nowrap; }
 .custom-camera-modal .camera-action-btn:hover { border-color:var(--cam-gold); color:var(--cam-gold); }
@@ -1007,15 +1007,15 @@ body.light-mode [data-garage-portal="active"] { --border:rgba(28,31,38,.09); }
 .custom-camera-modal .camera-target-crosshair::before { inset:5px; border-color:var(--cam-gold); }
 .custom-camera-modal .camera-target-crosshair::after { background:var(--cam-gold); width:3px; height:3px; }
 .custom-camera-modal .camera-grid-overlay .grid-line { border-color:rgba(255,255,255,.1); }
-.custom-camera-modal .camera-footer { display:flex; flex-direction:column; flex:0 0 auto; gap:10px; min-width:0; padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--cam-line); background:linear-gradient(145deg,#11161f,#090c11); }
-.camera-location-status { position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0; min-width:0; padding:8px 10px; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:rgba(255,255,255,.025); color:#d9e0e9; }
+.custom-camera-modal .camera-footer { display:flex; flex-direction:column; flex:0 0 auto; gap:10px; min-width:0; padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--cam-line); background:#0f1730; }
+.camera-location-status { position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0; min-width:0; padding:8px 10px; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:rgba(157,176,255,.05); color:#d7def2; }
 .camera-location-copy { display:flex; flex:1; flex-direction:column; gap:3px; min-width:0; }
 .camera-location-copy strong { display:flex; align-items:center; gap:6px; color:var(--cam-gold); font-size:9px; line-height:1.4; font-weight:700; }
 .camera-location-copy strong::before { content:''; width:5px; height:5px; flex:0 0 5px; border-radius:50%; background:currentColor; }
-.camera-location-status[data-state="ready"] .camera-location-copy strong { color:#82d6b4; }
-.camera-location-status[data-state="partial"] .camera-location-copy strong,.camera-location-status[data-state="error"] .camera-location-copy strong { color:#e4b974; }
+.camera-location-status[data-state="ready"] .camera-location-copy strong { color:#7fdcae; }
+.camera-location-status[data-state="partial"] .camera-location-copy strong,.camera-location-status[data-state="error"] .camera-location-copy strong { color:#ffb4a8; }
 .camera-location-copy span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
-.camera-location-status .camera-location-retry { display:grid; place-items:center; width:36px; height:36px; min-height:36px; flex:0 0 36px; padding:0; border:1px solid var(--cam-line); border-radius:10px; color:var(--cam-gold); background:rgba(224,193,135,.045); cursor:pointer; }
+.camera-location-status .camera-location-retry { display:grid; place-items:center; width:36px; height:36px; min-height:36px; flex:0 0 36px; padding:0; border:1px solid var(--cam-line); border-radius:10px; color:var(--cam-gold); background:rgba(157,176,255,.08); cursor:pointer; }
 .camera-location-retry svg { width:16px; height:16px; }
 .camera-location-attribution { position:absolute; left:10px; bottom:4px; color:var(--cam-muted); font-size:7px; line-height:1.3; font-weight:400; }
 .camera-location-status:has(.camera-location-attribution:not([hidden])) { padding-bottom:15px; }
@@ -1024,19 +1024,19 @@ body.light-mode [data-garage-portal="active"] { --border:rgba(28,31,38,.09); }
 .custom-camera-modal .camera-preview-strip { height:58px; gap:9px; padding:0 2px; }
 .custom-camera-modal .camera-preview-wrapper { width:64px; height:48px; }
 .custom-camera-modal .camera-preview-thumbnail { border:1px solid var(--cam-line); border-radius:7px; }
-.custom-camera-modal .camera-thumb-badge { top:2px; left:3px; width:14px; height:14px; border:0; border-radius:4px; background:#d7b36e; color:#17130b; font-size:8px; box-shadow:none; }
-.custom-camera-modal .camera-thumb-delete { top:-2px; right:-3px; width:22px; height:22px; border:1px solid rgba(255,255,255,.24); border-radius:8px; background:#252b35; color:#f3f4f7; }
+.custom-camera-modal .camera-thumb-badge { top:2px; left:3px; width:14px; height:14px; border:0; border-radius:4px; background:#9db0ff; color:#0b1124; font-size:8px; box-shadow:none; }
+.custom-camera-modal .camera-thumb-delete { top:-2px; right:-3px; width:22px; height:22px; border:1px solid rgba(255,255,255,.24); border-radius:8px; background:#1c2748; color:#f3f4f7; }
 .custom-camera-modal .camera-thumb-delete svg { width:12px; height:12px; }
 .custom-camera-modal .camera-controls { display:grid; grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr); align-items:center; gap:12px; padding:0; }
 .custom-camera-modal .camera-control-left { min-width:0; padding-left:2px; }
 #cameraPhotoCount { color:var(--cam-muted); font-size:10px; font-weight:600; line-height:1.5; }
-.custom-camera-modal .camera-capture-outer { display:grid; place-items:center; width:72px; height:72px; padding:5px; margin:0; border:1px solid rgba(224,193,135,.75); border-radius:50%; background:rgba(224,193,135,.08); box-shadow:0 0 0 3px rgba(224,193,135,.06); cursor:pointer; }
-.custom-camera-modal .camera-capture-outer:hover { background:rgba(224,193,135,.15); box-shadow:0 0 0 3px rgba(224,193,135,.12); transform:none; }
-.custom-camera-modal .camera-capture-inner { display:block; width:58px; height:58px; border:0; border-radius:50%; background:linear-gradient(145deg,#fff,#dde2e9); box-shadow:inset 0 1px 2px rgba(255,255,255,.8); }
+.custom-camera-modal .camera-capture-outer { display:grid; place-items:center; width:72px; height:72px; padding:5px; margin:0; border:1px solid rgba(157,176,255,.8); border-radius:50%; background:rgba(157,176,255,.1); box-shadow:0 0 0 3px rgba(157,176,255,.08); cursor:pointer; }
+.custom-camera-modal .camera-capture-outer:hover { background:rgba(157,176,255,.18); box-shadow:0 0 0 3px rgba(157,176,255,.14); transform:none; }
+.custom-camera-modal .camera-capture-inner { display:block; width:58px; height:58px; border:0; border-radius:50%; background:#ffffff; box-shadow:inset 0 1px 2px rgba(255,255,255,.8); }
 .custom-camera-modal .camera-capture-outer:active { transform:scale(.97); }
 .custom-camera-modal .camera-capture-outer:disabled { opacity:.45; cursor:wait; }
-.custom-camera-modal .camera-save-btn { justify-self:end; display:flex; align-items:center; justify-content:center; width:auto; min-width:86px; max-width:100%; height:42px; padding:0 15px; border:1px solid rgba(224,193,135,.4); border-radius:12px; background:linear-gradient(135deg,#f1d394,#c49a48 60%,#94702f); color:#171309; box-shadow:0 4px 14px rgba(172,132,56,.15); font-family:inherit; font-size:11px; font-weight:750; text-transform:none; letter-spacing:0; }
-.custom-camera-modal .camera-save-btn:disabled { border-color:rgba(255,255,255,.1); background:rgba(255,255,255,.035); color:#667182; opacity:1; box-shadow:none; }
+.custom-camera-modal .camera-save-btn { justify-self:end; display:flex; align-items:center; justify-content:center; width:auto; min-width:86px; max-width:100%; height:42px; padding:0 15px; border:1px solid rgba(157,176,255,.35); border-radius:12px; background:#3a55c8; color:#ffffff; box-shadow:none; font-family:inherit; font-size:11px; font-weight:750; text-transform:none; letter-spacing:0; }
+.custom-camera-modal .camera-save-btn:disabled { border-color:rgba(255,255,255,.1); background:rgba(255,255,255,.035); color:#6c7899; opacity:1; box-shadow:none; }
 .custom-camera-modal button:focus-visible { outline:2px solid var(--cam-gold); outline-offset:3px; }
 .custom-camera-modal[data-orientation="landscape"] { flex-direction:row; }
 .custom-camera-modal[data-orientation="landscape"] .camera-footer { width:184px; flex:0 0 184px; justify-content:space-between; gap:8px; padding:12px calc(12px + env(safe-area-inset-right,0px)) 12px 12px; border-top:0; border-left:1px solid var(--cam-line); }

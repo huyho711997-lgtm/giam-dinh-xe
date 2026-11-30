@@ -88,7 +88,13 @@ body:has(.ga-app) { overflow: hidden; background: var(--ga-bg, #0d1220); }
 .ga-step-head > div { flex: 1; min-width: 0; }
 .ga-step-head h3 { margin: 0; font-size: 12.9px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
 .ga-step-head small { color: var(--ga-soft); font-size: 9.9px; }
-.ga-del { width: 32px; height: 32px; color: #d64545; }
+.ga-del { width: 32px; height: 32px; border-radius: 10px; color: var(--ga-soft); background: var(--ga-todo-bg); transition: color .18s, background-color .18s; }
+.ga-del svg { width: 17px; height: 17px; stroke-width: 1.9; }
+@media (hover: hover) { .ga-del:hover { color: #d64545; background: color-mix(in srgb, #d64545 12%, transparent); } }
+.ga-del:active { color: #d64545; background: color-mix(in srgb, #d64545 16%, transparent); }
+/* Chuyển màu chỉ áp lên chính phần tử được chạm, không lan sang phần khác. */
+.ga-plan-btn, .ga-plan-eyebrow, .ga-pill, .ga-app .ga-plan-card.workshop-plan-button, .ga-state { transition: color .18s, background-color .18s, border-color .18s !important; }
+
 .ga-step-actions { display: flex; gap: 8px; }
 .ga-step-actions .ga-btn { flex: 1; }
 
@@ -139,7 +145,7 @@ body:has(.ga-app) { overflow: hidden; background: var(--ga-bg, #0d1220); }
 .ga-footer-progress { display: flex; justify-content: space-between; font-size: 10.8px; color: var(--ga-soft); font-weight: 700; } .ga-footer-progress strong { color: var(--ga-text); } .ga-footer-pct { color: var(--ga-accent); font-weight: 800; }
 .ga-footer-actions { display: flex; gap: 8px; } .ga-footer-actions .ga-btn-primary { flex: 1; } .ga-footer-actions .ga-btn-ghost { flex: none; }
 
-@media (prefers-reduced-motion: no-preference) { .ga-app .ga-scroll > * { animation: gaIn .25s ease both; } }
+@media (prefers-reduced-motion: no-preference) { .ga-app.ga-enter .ga-scroll > * { animation: gaIn .25s ease both; } }
 @keyframes gaIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* Chặn style thừa từ các lớp dùng chung của cổng cũ (evidence-request-card, badge-status, workshop-plan-button, autosave-state). */

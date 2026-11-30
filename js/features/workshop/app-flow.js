@@ -45,7 +45,7 @@ const GA_ICONS = {
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   images: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
-  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+  trash: '<path d="M4 7h16"/><path d="M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7"/><path d="M6.2 7l.8 11.2A2 2 0 0 0 9 20h6a2 2 0 0 0 2-1.8L17.8 7"/>',
   wrench: GA_GROUPS.damages.icon,
   swap: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
   car: '<path d="M5 17h14M3 13l2-6a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 6v4H3z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>',
@@ -189,13 +189,40 @@ function gaDamageControls(item, index) {
 // Cập nhật tại chỗ nhãn phương án, nút Phương án và khối mở rộng của một hạng mục (không vẽ lại cả trang).
 function gaRefreshDamageControls(index) {
   const item = localActiveRequestedItems[index];
-  const holder = document.querySelector(`#evidenceRequestCard_${index} .ga-damage`);
+  const card = document.getElementById(`evidenceRequestCard_${index}`);
+  const holder = card && card.querySelector('.ga-damage');
   if (!item || !holder) return false;
-  holder.outerHTML = gaDamageControls(item, index);
+  // Chỉ chỉnh thuộc tính của đúng phần tử vừa thao tác để transition chạy và các phần khác không bị vẽ lại.
+  const open = !!window.gaDamageOpen[index];
+  holder.classList.toggle('is-open', open);
+  const plan = item.phuongAnDeXuat;
+  holder.querySelectorAll('.ga-plan-card').forEach((btn, i) => btn.setAttribute('aria-pressed', String(plan === (i === 0 ? 'sua_chua' : 'thay_the'))));
+  const selected = String(item.mucDoHuHong || '').split(',').map(t => t.trim()).filter(Boolean);
+  holder.querySelectorAll('.ga-pill').forEach((pill, i) => {
+    const on = selected.includes(GA_DAMAGE_TYPES[i]);
+    if (pill.getAttribute('aria-pressed') === String(on)) return;
+    pill.setAttribute('aria-pressed', String(on));
+    const icon = pill.querySelector('svg');
+    if (on && !icon) pill.insertAdjacentHTML('afterbegin', gaIcon(GA_ICONS.check, 13));
+    else if (!on && icon) icon.remove();
+  });
+  const label = GA_PLAN_LABEL[plan];
+  const planIcon = gaIcon(plan === 'thay_the' ? GA_ICONS.swap : GA_ICONS.wrench, 12);
   const eyebrow = document.getElementById(`gaPlanEyebrow_${index}`);
-  if (eyebrow) eyebrow.outerHTML = gaPlanEyebrow(item, index);
+  if (eyebrow) {
+    eyebrow.className = `ga-plan-eyebrow${label ? ' is-set is-' + plan : ''}`;
+    eyebrow.innerHTML = `${label ? planIcon : ''}${label || 'Chưa chọn phương án'}`;
+  }
   const btn = document.getElementById(`gaPlanBtn_${index}`);
-  if (btn) btn.outerHTML = gaPlanButton(item, index);
+  if (btn) {
+    btn.classList.toggle('is-open', open);
+    btn.classList.toggle('is-set', !!label);
+    btn.setAttribute('aria-expanded', String(open));
+    const text = btn.querySelector('span');
+    if (text) text.textContent = label || 'Phương án';
+    const lead = btn.querySelector('svg:not(.ga-plan-chev)');
+    if (lead) lead.outerHTML = gaIcon(plan === 'thay_the' ? GA_ICONS.swap : GA_ICONS.wrench, 17);
+  }
   return true;
 }
 
@@ -209,7 +236,7 @@ function gaStep(item, index, number, isLast, isDamage) {
     <article id="evidenceRequestCard_${index}" class="evidence-request-card ga-step-card${done ? ' is-complete' : ''}">
       <header class="ga-step-head"><div>${isDamage ? gaPlanEyebrow(item, index) : ''}<h3>${title}</h3>${item.taoBoiGara ? '<small>Garage tự thêm</small>' : ''}</div>
         <span id="evidenceStatus_${index}" class="evidence-request-status badge-status ga-state ${done ? 'is-done completed' : 'is-todo pending'}">${done ? `${urls.length} ảnh đã lưu` : 'Chưa chụp'}</span>
-        ${canDelete ? `<button type="button" class="ga-icon-btn ga-del" aria-label="Xóa hạng mục" onclick="triggerRemoveGarageCustomItem(${index})">${gaIcon(GA_ICONS.trash, 18)}</button>` : ''}</header>
+        ${canDelete ? `<button type="button" class="ga-icon-btn ga-del" aria-label="Xóa hạng mục" onclick="triggerRemoveGarageCustomItem(${index})">${gaIcon(GA_ICONS.trash, 17)}</button>` : ''}</header>
       <input id="garageEvidenceInput_${index}" class="garage-evidence-input" data-request-index="${index}" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden />
       <div class="ga-step-actions">
         <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="openMobileCameraForEvidence(${index})">${gaIcon(GA_ICONS.camera, 17)}<span>${done ? 'Chụp thêm' : 'Thực hiện ngay'}</span></button>
@@ -298,7 +325,8 @@ function renderGarageApp() {
   const node = localActiveCaseNode || {};
   const screen = gaResolveScreen();
   const prevScroll = document.querySelector('.ga-app .ga-scroll');
-  const keepScroll = prevScroll && rootContainer.querySelector('.ga-app')?.dataset.gaScreen === screen ? prevScroll.scrollTop : 0;
+  const sameScreen = rootContainer.querySelector('.ga-app')?.dataset.gaScreen === screen;
+  const keepScroll = prevScroll && sameScreen ? prevScroll.scrollTop : 0;
   let inner;
   if (screen === 'home') inner = gaRenderHome(node);
   else if (GA_GROUPS[screen]) inner = gaRenderTask(screen);
@@ -307,7 +335,7 @@ function renderGarageApp() {
   const enterKey = String(node.idCa || '');
   const isFirstPaint = window.__workshopPaintedCase !== enterKey;
   window.__workshopPaintedCase = enterKey;
-  rootContainer.innerHTML = `<div class="portal-shell ga-app" data-garage-portal="active" data-ga-screen="${screen}">${inner}</div>`;
+  rootContainer.innerHTML = `<div class="portal-shell ga-app${sameScreen ? '' : ' ga-enter'}" data-garage-portal="active" data-ga-screen="${screen}">${inner}</div>`;
   const scroller = rootContainer.querySelector('.ga-scroll');
   if (scroller && keepScroll) scroller.scrollTop = keepScroll;
   return { isFirstPaint };

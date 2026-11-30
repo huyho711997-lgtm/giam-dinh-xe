@@ -484,7 +484,7 @@ function triggerCustomCameraCapture() {
       if (flashBtn) {
         flashBtn.classList.remove('active');
         flashBtn.style.color = '#ffffff';
-        flashBtn.style.background = 'rgba(15, 12, 8, 0.6)';
+        flashBtn.style.background = 'rgba(15, 23, 48, 0.82)';
         flashBtn.style.borderColor = 'rgba(255, 255, 255, 0.2)';
       }
     }
@@ -519,9 +519,9 @@ function triggerCustomCameraCapture() {
         const flashBtn = document.getElementById('btnToggleCameraFlash');
         if (flashBtn) {
           flashBtn.classList.toggle('active', customCameraTorchActive);
-          flashBtn.style.color = customCameraTorchActive ? '#ffca28' : '#ffffff';
-          flashBtn.style.background = customCameraTorchActive ? 'rgba(255, 202, 40, 0.2)' : 'rgba(15, 12, 8, 0.6)';
-          flashBtn.style.borderColor = customCameraTorchActive ? '#ffca28' : 'rgba(255, 255, 255, 0.2)';
+          flashBtn.style.color = customCameraTorchActive ? '#9db0ff' : '#ffffff';
+          flashBtn.style.background = customCameraTorchActive ? 'rgba(157, 176, 255, 0.22)' : 'rgba(15, 23, 48, 0.82)';
+          flashBtn.style.borderColor = customCameraTorchActive ? '#9db0ff' : 'rgba(255, 255, 255, 0.2)';
         }
       } catch (err) {
         console.error('Torch toggle failed:', err);
