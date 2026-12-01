@@ -16,6 +16,13 @@ Trình duyệt vẫn tự đọc như cũ nếu worker chưa kịp xử lý (kh�
    Mật khẩu chỉ nằm trên máy này, không đưa vào repo.
 4. Kiểm tra: `node scripts/ocr-worker.mjs --check`
 
+## Cài đặt trên web app (Admin)
+Trên trang kết quả → tab Thông báo tai nạn → biểu tượng cài đặt OCR, Admin có thêm khối **Máy trung gian · tự đọc giấy tờ nền**:
+bật/tắt worker, chọn mô hình, chu kỳ quét, nút **Quét ngay** và trạng thái hoạt động (nhịp tim cập nhật mỗi 30 giây).
+Cấu hình lưu ở Firebase `settings/ocrWorker`, trạng thái ở `settings/ocrWorkerStatus`; worker đọc lại mỗi 5 giây, **không cần khởi động lại** khi đổi.
+Email/mật khẩu worker KHÔNG đặt trên web, chỉ ở `local-settings.json`. Tài khoản worker cần đăng nhập app một lần (để có hồ sơ người dùng, đọc được `settings/…`).
+Nếu worker không đọc được cấu hình từ Firebase, nó dùng cấu hình cục bộ.
+
 ## Chạy
 - Thử một lượt: `node scripts/ocr-worker.mjs --once`
 - Chạy liên tục: `node scripts/ocr-worker.mjs`

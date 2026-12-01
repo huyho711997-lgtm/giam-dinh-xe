@@ -101,3 +101,34 @@ test('mã nguồn phía trình duyệt xuất đủ hàm cho worker', async () =
   const AN = await W.loadAccidentNotice();
   for (const name of ['PROMPT', 'signature', 'planOcr', 'mergeOcrDocs', 'urlKey', 'parseOcr', 'mapDocs', 'slimDocs']) assert.ok(AN[name], name);
 });
+
+test('effectiveConfig: cấu hình web đè cấu hình máy; model không hợp lệ bị bỏ; tắt được', async () => {
+  const AN = await W.loadAccidentNotice(), local = {model: 'gemini-3-flash', intervalSeconds: 60, scanLast: 80};
+  assert.deepEqual({...W.effectiveConfig(local, null, AN)}, {enabled: true, model: 'gemini-3-flash', intervalSeconds: 60, scanLast: 80});
+  assert.deepEqual({...W.effectiveConfig(local, {enabled: true, model: 'gemini-3-pro-high', intervalSeconds: 120}, AN)}, {enabled: true, model: 'gemini-3-pro-high', intervalSeconds: 120, scanLast: 80});
+  assert.equal(W.effectiveConfig(local, {model: 'rm -rf /; x'}, AN).model, 'gemini-3-flash');
+  assert.equal(W.effectiveConfig(local, {enabled: false}, AN).enabled, false);
+  assert.equal(W.effectiveConfig(local, {intervalSeconds: 1}, AN).intervalSeconds, 60);
+});
+
+test('dueForScan: hết chu kỳ hoặc có yêu cầu "Quét ngay" mới', () => {
+  const base = {now: 100000, lastScanAt: 90000, intervalSeconds: 60, scanRequestedAt: 0, handledRequest: 0};
+  assert.equal(W.dueForScan(base), false);
+  assert.equal(W.dueForScan({...base, now: 151000}), true);
+  assert.equal(W.dueForScan({...base, scanRequestedAt: 99000}), true);
+  assert.equal(W.dueForScan({...base, scanRequestedAt: 99000, handledRequest: 99000}), false);
+});
+
+test('web app: trạng thái worker, form Admin và chuẩn hóa cấu hình', async () => {
+  const AN = await W.loadAccidentNotice(), now = 1000000;
+  assert.equal(AN.workerState(null, now).online, false);
+  assert.equal(AN.workerState({at: now - 20000, lastScan: {updated: 3, errors: 1}}, now).online, true);
+  assert.match(AN.workerState({at: now - 20000, lastScan: {updated: 3, errors: 1}}, now).label, /Đang hoạt động · 20 giây trước · lượt quét gần nhất: 3 hồ sơ đã đọc, 1 lỗi/);
+  assert.equal(AN.workerState({at: now - 300000}, now).online, false);
+  assert.equal(AN.renderWorkerBox(null, []), '', 'không phải Admin thì không có khối worker');
+  const html = AN.renderWorkerBox({loaded: true, status: {at: Date.now()}, settings: AN.normalizeWorkerSettings({enabled: false, model: 'gemini-3-pro-high', intervalSeconds: 120})}, [{provider: 'antigravity', model: 'gemini-3-flash'}, {provider: 'gemini', model: 'x'}]);
+  assert.match(html, /id="anWkEnabled"(?![^>]*checked)/);
+  assert.match(html, /value="gemini-3-pro-high"/); assert.match(html, /<option value="120" selected>/);
+  assert.match(html, /<option value="gemini-3-flash">/); assert.doesNotMatch(html, /value="x"/);
+  assert.deepEqual({...AN.normalizeWorkerSettings({model: '<script>', intervalSeconds: 99999})}, {enabled: true, model: '', intervalSeconds: 3600});
+});

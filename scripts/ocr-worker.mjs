@@ -107,8 +107,20 @@ export function createFirebase({email, password, fetchImpl = fetch, now = Date.n
   return {
     auth,
     recentCases: limit => request('cases', {}, '&orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=' + Number(limit || 80)),
+    readSettings: () => request('settings/ocrWorker'),   // cấu hình chỉnh trên web app (Admin → Cài đặt OCR)
+    writeStatus: value => request('settings/ocrWorkerStatus', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(value)}),
     writeReading: (key, value) => request('cases/' + key, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({thongTinGiayTo: value})})
   };
+}
+
+// Cấu hình hiệu lực = cấu hình chỉnh trên web app (nếu có) đè lên cấu hình cục bộ của máy; lỗi đọc Firebase thì dùng cấu hình cục bộ.
+export function effectiveConfig(local, remote, AN) {
+  const r = AN.normalizeWorkerSettings(remote);
+  return {enabled: r.enabled, model: r.model || local.model, intervalSeconds: r.intervalSeconds || local.intervalSeconds, scanLast: local.scanLast};
+}
+// Đến lúc quét khi hết chu kỳ, hoặc khi người dùng bấm "Quét ngay" trên web (scanRequestedAt mới hơn lần đã xử lý).
+export function dueForScan({now, lastScanAt, intervalSeconds, scanRequestedAt, handledRequest}) {
+  return (Number(scanRequestedAt) || 0) > (Number(handledRequest) || 0) || now - lastScanAt >= intervalSeconds * 1000;
 }
 
 // ---- Xử lý một hồ sơ ----
@@ -188,13 +200,32 @@ async function main() {
     try { const r = await fetch('http://127.0.0.1:18317/v1/models', {headers: {Authorization: 'Bearer ' + config.upstreamKey}, signal: AbortSignal.timeout(5000)}); console.log(r.ok ? 'OK    CLIProxyAPI (Antigravity) đang chạy' : 'LỖI  CLIProxyAPI HTTP ' + r.status); if (!r.ok) process.exit(1); } catch { console.log('LỖI  Không kết nối được CLIProxyAPI ở cổng 18317'); process.exit(1); }
     return;
   }
-  const deps = {AN, firebase, model: config.model, upstreamKey: config.upstreamKey, scanLast: config.scanLast, log}, state = {failures: new Map()};
-  log('Worker OCR chạy (mô hình ' + config.model + ', quét ' + config.scanLast + ' hồ sơ mới nhất mỗi ' + config.intervalSeconds + 's).');
+  const startedAt = Date.now(), state = {failures: new Map()}, once = process.argv.includes('--once');
+  let lastScanAt = 0, lastBeat = 0, totalUpdated = 0, lastScan = null, handledRequest = null, announced = '';
+  log('Worker OCR chạy (quét ' + config.scanLast + ' hồ sơ mới nhất; cấu hình bật/tắt, mô hình, chu kỳ có thể chỉnh trên web app).');
   for (;;) {
-    try { const s = await scanOnce(deps, state); if (s.updated || s.errors) log('Lượt quét: ' + s.updated + ' đã đọc, ' + s.errors + ' lỗi, ' + s.skipped + ' tạm bỏ qua.'); }
-    catch (error) { log('LỖI lượt quét: ' + (error.message || error)); }
-    if (process.argv.includes('--once')) return;
-    await new Promise(resolve => setTimeout(resolve, config.intervalSeconds * 1000));
+    let remote = null;
+    try { remote = await firebase.readSettings(); } catch (_) { /* dùng cấu hình cục bộ */ }
+    const cfg = effectiveConfig(config, remote, AN);
+    if (handledRequest === null) handledRequest = Number(remote?.scanRequestedAt) || 0;   // bỏ qua yêu cầu cũ từ trước khi worker khởi động
+    const label = cfg.model + '/' + cfg.intervalSeconds + 's/' + (cfg.enabled ? 'bật' : 'tắt');
+    if (label !== announced) { announced = label; log('Cấu hình: mô hình ' + cfg.model + ', chu kỳ ' + cfg.intervalSeconds + 's, ' + (cfg.enabled ? 'đang bật' : 'ĐANG TẮT trên web app') + '.'); }
+    const requested = Number(remote?.scanRequestedAt) || 0;
+    if (cfg.enabled && (once || dueForScan({now: Date.now(), lastScanAt, intervalSeconds: cfg.intervalSeconds, scanRequestedAt: requested, handledRequest}))) {
+      handledRequest = Math.max(handledRequest, requested); lastScanAt = Date.now();
+      try {
+        const s = await scanOnce({AN, firebase, model: cfg.model, upstreamKey: config.upstreamKey, scanLast: cfg.scanLast, log}, state);
+        totalUpdated += s.updated; lastScan = {at: Date.now(), checked: s.checked, updated: s.updated, errors: s.errors};
+        if (s.updated || s.errors) log('Lượt quét: ' + s.updated + ' đã đọc, ' + s.errors + ' lỗi, ' + s.skipped + ' tạm bỏ qua.');
+      } catch (error) { log('LỖI lượt quét: ' + (error.message || error)); lastScan = {at: Date.now(), checked: 0, updated: 0, errors: 1}; }
+      lastBeat = 0;   // báo trạng thái ngay sau lượt quét
+    }
+    if (Date.now() - lastBeat >= 30000 || once) {
+      lastBeat = Date.now();
+      await firebase.writeStatus({at: Date.now(), startedAt, enabled: cfg.enabled, model: cfg.model, intervalSeconds: cfg.intervalSeconds, totalUpdated, ...(lastScan ? {lastScan} : {})}).catch(() => {});
+    }
+    if (once) return;
+    await new Promise(resolve => setTimeout(resolve, 5000));
   }
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();
