@@ -119,6 +119,40 @@ function gaTaskCard(opts) {
     <span class="ga-task-chev">${gaIcon(GA_ICONS.chevron, 20)}</span></button>`;
 }
 
+// Biểu mẫu lấy từ dữ liệu hiện có, không ghi đè hồ sơ khi tải.
+function gaRenderDocuments() {
+  const icon = '<path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/>';
+  const row = (kind, title, description) => `<button type="button" class="ga-document-row" data-ga-document="${kind}" onclick="gaDownloadDocument('${kind}', this)"><span class="ga-document-icon">${gaIcon(GA_ICONS.note, 20)}</span><span class="ga-document-copy"><strong>${title}</strong><small>${description}</small></span><span class="ga-document-type">DOCX</span><span class="ga-document-download" aria-hidden="true">${gaIcon(icon, 19)}</span></button>`;
+  return `<section class="ga-documents" aria-labelledby="gaDocumentsTitle"><div class="ga-documents-head"><div><h2 id="gaDocumentsTitle">Tài liệu hồ sơ</h2><p>Tải biểu mẫu từ thông tin hiện có.</p></div></div><div class="ga-document-list">${row('notice', 'Thông báo tai nạn', 'Yêu cầu bồi thường')}${row('report', 'Biên bản giám định', 'Xác định thiệt hại')}</div><p class="ga-documents-status" id="gaDocumentsStatus" role="status" aria-live="polite"></p></section>`;
+}
+async function gaDownloadDocument(kind, button) {
+  if (button?.disabled) return;
+  const status = document.getElementById('gaDocumentsStatus');
+  const node = typeof localActiveCaseNode !== 'undefined' ? localActiveCaseNode : null;
+  const api = kind === 'notice' ? window.AccidentNotice : kind === 'report' ? window.DamageReport : null;
+  if (!api || !node) {
+    if (status) status.textContent = 'Không thể tải biểu mẫu. Vui lòng tải lại trang và thử lại.';
+    return;
+  }
+  if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
+  if (status) status.textContent = 'Đang chuẩn bị tệp…';
+  try {
+    const data = kind === 'notice' ? api.buildData(node) : api.buildData(node, localActiveRequestedItems.filter(item => getCategoryGroupInfo(item.tenHangMuc, !!item.taoBoiGara, item).key === 'damages'));
+    const blob = kind === 'notice' ? await api.buildNoticeBlob(data) : await api.buildReportBlob(data);
+    const plate = String(data.plate || node.bienSo || 'xe').replace(/[^\w-]+/g, '') || 'xe';
+    const filename = (kind === 'notice' ? 'Thong-bao-tai-nan-' : 'Bien-ban-giam-dinh-') + plate + '.docx';
+    const url = URL.createObjectURL(blob), link = document.createElement('a');
+    link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    if (status) status.textContent = 'Đã chuẩn bị ' + filename + '. Hãy kiểm tra lại thông tin trong biểu mẫu.';
+  } catch (error) {
+    if (status) status.textContent = 'Không tải được biểu mẫu. Vui lòng thử lại.';
+    if (typeof triggerToast === 'function') triggerToast('Không tải được biểu mẫu: ' + (error.message || error), 'warning');
+  } finally {
+    if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
+  }
+}
+
 function gaRenderHome(node) {
   const info = gaRequesterInfo(node);
   const overall = gaOverallStats();
@@ -143,7 +177,7 @@ function gaRenderHome(node) {
         <div class="ga-hero-meta"><span>${gaIcon(GA_ICONS.car, 15)}${escapeHtmlOutput(info.plate)}</span><span>${gaIcon(GA_ICONS.pin, 15)}${escapeHtmlOutput(info.garage)}</span></div>
         <div class="ga-hero-req"><span class="ga-avatar">${gaIcon(GA_ICONS.user, 16)}</span><div><b>${escapeHtmlOutput(info.name)}</b><small>Yêu cầu lúc ${escapeHtmlOutput(info.when)}</small></div></div>
       </section>
-      <div class="ga-tasks">${poolCard}${taskCards}</div>${rows}</main>${gaFooter('home')}`;
+      <div class="ga-tasks">${poolCard}${taskCards}</div>${gaRenderDocuments()}${rows}</main>${gaFooter('home')}`;
 }
 
 /* ---------- Stepper từng hạng mục ---------- */
