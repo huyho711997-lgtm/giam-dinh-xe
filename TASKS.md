@@ -15,6 +15,7 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 
 | Mã Task | Tiêu đề / Nhiệm vụ | Phân hệ / File ảnh hưởng | Agent phụ trách | Trạng thái | Cập nhật lần cuối |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **TASK-015** | Ẩn khung nút nổi rỗng trên trang kết quả Garage | `css/workshop-results-premium.css`, `index.html`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **TASK-014** | Sửa trạng thái và khóa liên kết chụp ảnh đã hoàn thành | `js/features/workshop/results.js`, `js/features/workshop/portal.js`, `js/features/claims/case-management.js`, `index.html`, `tests/`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **TASK-013** | Thu nhỏ tiêu đề, chuyển nơi sửa chữa và lọc thông tin bảo hiểm | `css/workshop-results-premium.css`, `js/features/documents/accident-notice.js`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **TASK-011** | Tab Thông tin hồ sơ ở trang Kết quả đối chiếu chuyển sang bố cục hàng ngang như Thông báo tai nạn | `js/features/workshop/results.js`, `css/workshop-results-premium.css`, `index.html`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
