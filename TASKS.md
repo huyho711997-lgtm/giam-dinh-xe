@@ -15,6 +15,7 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 
 | Mã Task | Tiêu đề / Nhiệm vụ | Phân hệ / File ảnh hưởng | Agent phụ trách | Trạng thái | Cập nhật lần cuối |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **TASK-034** | Sửa quyền lưu thông tin giấy tờ Garage | `firebase/database.rules.json`, `js/features/workshop/app-flow.js`, `tests/database-rules.test.mjs`, `tests/garage-ocr-cards.test.mjs`, `index.html`, `TASKS.md` | `[Codex]` | `IN_PROGRESS` | 2026-12-01 |
 | **TASK-013** | Cài đặt chọn mô hình AI dùng để OCR giấy tờ (Tự động / mô hình đọc được ảnh) ở tab Thông báo tai nạn | `js/features/documents/accident-notice.js`, `css/workshop-results-premium.css`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 | **TASK-012** | Nút Kiểm tra TT: xem ảnh giấy tờ và thông tin OCR theo từng ảnh ở tab Thông báo tai nạn | `js/features/documents/accident-notice.js`, `css/workshop-results-premium.css`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 | **TASK-033** | Đặt thông báo Garage tránh che nút quay lại | `css/workshop-app.css`, `index.html`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |

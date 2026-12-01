@@ -57,7 +57,7 @@ test('lỗi ghi Firebase: báo lỗi và mở lại nút Lưu', async () => {
   const c = load({localActiveCaseNode: {idCa: 'K1'}, dbNodeInstance: {ref: () => ({update: async () => { throw new Error('PERMISSION_DENIED'); }})}, triggerToast: (m, t) => toasts.push([m, t])});
   c.document.querySelector = () => box;
   await c.gaSaveOcrCard('gplx');
-  assert.equal(button.disabled, false); assert.equal(toasts[0][1], 'warning'); assert.match(toasts[0][0], /PERMISSION_DENIED/);
+  assert.equal(button.disabled, false); assert.equal(toasts[0][1], 'warning'); assert.match(toasts[0][0], /chưa được cấp quyền/);
 });
 
 test('màn Thông tin chi tiết có hai thẻ và portal cập nhật khi AI đọc xong', () => {

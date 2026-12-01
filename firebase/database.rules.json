@@ -19,6 +19,18 @@
         },
         "trangThai": {
           ".write": "newData.val() === 'Đã điền' && root.child('cases').child($caseId).exists() && root.child('cases').child($caseId).child('trangThai').val() !== 'Đã điền'"
+        },
+        "thongTinTaiNan": {
+          "$field": {
+            ".write": "$field.matches(/^(dkSo|dkFrom|dkTo|driver|gplxSo|gplxHang|gplxFrom|gplxTo)$/) && root.child('cases').child($caseId).exists() && root.child('cases').child($caseId).child('trangThai').val() !== 'Đã điền'",
+            ".validate": "auth != null || (newData.isString() && newData.val().length <= 200)"
+          },
+          "_xoa": {
+            "$field": {
+              ".write": "$field.matches(/^(dkSo|dkFrom|dkTo|driver|gplxSo|gplxHang|gplxFrom|gplxTo)$/) && root.child('cases').child($caseId).exists() && root.child('cases').child($caseId).child('trangThai').val() !== 'Đã điền'",
+              ".validate": "auth != null || newData.val() === true"
+            }
+          }
         }
       }
     },

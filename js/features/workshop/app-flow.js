@@ -461,7 +461,10 @@ async function gaSaveOcrCard(id) {
     if (typeof triggerToast === 'function') triggerToast(`Đã lưu thông tin ${card.title.toLowerCase()}.`, 'success');
   } catch (error) {
     if (button) button.disabled = false;
-    if (typeof triggerToast === 'function') triggerToast('Không lưu được: ' + (error.message || error), 'warning');
+    if (typeof triggerToast === 'function') {
+      const denied = /permission.denied/i.test(String(error?.code || '') + ' ' + String(error?.message || ''));
+      triggerToast(denied ? 'Không lưu được: hồ sơ có thể đã hoàn tất hoặc chưa được cấp quyền lưu thông tin giấy tờ. Vui lòng liên hệ giám định viên.' : 'Không lưu được: ' + (error?.message || 'Lỗi kết nối, vui lòng thử lại.'), 'warning');
+    }
   }
 }
 

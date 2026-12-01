@@ -158,6 +158,27 @@ test('cổng gara (chưa đăng nhập) giữ nguyên hành vi hiện có', () =
   assert.equal(canWrite(null, 'users/gdv1/profile/role', 'Admin', DB), false);
 });
 
+test('garage chỉ sửa các trường giấy tờ cho hồ sơ đang mở', () => {
+  const fields = ['dkSo', 'dkFrom', 'dkTo', 'driver', 'gplxSo', 'gplxHang', 'gplxFrom', 'gplxTo'];
+  for (const key of fields) {
+    assert.equal(canWrite(null, `cases/k1/thongTinTaiNan/${key}`, 'Giá trị', DB), true, key);
+    assert.equal(canWrite(null, `cases/k1/thongTinTaiNan/${key}`, null, DB), true, key);
+    assert.equal(canWrite(null, `cases/k1/thongTinTaiNan/_xoa/${key}`, true, DB), true, key);
+    assert.equal(canWrite(null, `cases/k1/thongTinTaiNan/_xoa/${key}`, null, DB), true, key);
+    assert.equal(canWrite(null, `cases/k1/thongTinTaiNan/${key}`, 'x'.repeat(201), DB), false, key);
+    assert.equal(canWrite(null, `cases/k1/thongTinTaiNan/${key}`, {bad: true}, DB), false, key);
+    assert.equal(canWrite(null, `cases/k1/thongTinTaiNan/_xoa/${key}`, 'true', DB), false, key);
+    const locked = {...DB, cases: {k1: {trangThai: 'Đã điền'}}};
+    assert.equal(canWrite(null, `cases/k1/thongTinTaiNan/${key}`, 'x', locked), false, key);
+    assert.equal(canWrite(null, `cases/k1/thongTinTaiNan/_xoa/${key}`, true, locked), false, key);
+    assert.equal(canWrite(null, `cases/missing/thongTinTaiNan/${key}`, 'x', DB), false, key);
+  }
+  assert.equal(canWrite(null, 'cases/k1/thongTinTaiNan', {dkSo: 'x', driver: 'x'}, DB), false);
+  assert.equal(canWrite(null, 'cases/k1/thongTinTaiNan/_xoa', {dkSo: true}, DB), false);
+  assert.equal(canWrite(null, 'cases/k1/thongTinTaiNan/bienSo', 'x', DB), false);
+  assert.equal(canWrite(null, 'cases/k1/thongTinTaiNan/_xoa/bienSo', true, DB), false);
+});
+
 test('garage chưa đăng nhập không thể sửa ảnh hoặc trạng thái sau khi hoàn thành', () => {
   const db = {...DB, cases:{k1:{trangThai:'Đã điền',hinhAnh:['old'],hangMucYeuCauAnh:[{tenHangMuc:'A'}]}}};
   assert.equal(canWrite(null, 'cases/k1/hinhAnh', ['new'], db), false);
