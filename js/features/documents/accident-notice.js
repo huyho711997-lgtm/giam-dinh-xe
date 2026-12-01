@@ -9,7 +9,7 @@
     ['Lái xe', [['driver', 'Họ tên lái xe'], ['driverPhone', 'SĐT lái xe'], ['gplxSo', 'GPLX số'], ['gplxHang', 'Hạng'], ['gplxFrom', 'Hiệu lực từ'], ['gplxTo', 'Hiệu lực đến']]],
     ['Đăng kiểm', [['dkSo', 'Đăng kiểm số'], ['dkFrom', 'Đăng kiểm từ'], ['dkTo', 'Đăng kiểm đến']]],
     ['Bảo hiểm', [['bhBbSo', 'GCN bắt buộc số'], ['bhBbFrom', 'Bắt buộc từ'], ['bhBbTo', 'Bắt buộc đến'], ['bhTnSo', 'GCN tự nguyện số'], ['bhTnFrom', 'Tự nguyện từ'], ['bhTnTo', 'Tự nguyện đến']]],
-    ['Tai nạn', [['ngayGio', 'Ngày, giờ xảy ra'], ['diaDiem', 'Địa điểm'], ['deXuat', 'Nơi sửa chữa'], ['dienBien', 'Diễn biến & nguyên nhân', 'area']]]
+    ['Tai nạn', [['ngayGio', 'Ngày, giờ xảy ra'], ['diaDiem', 'Địa điểm'], ['dienBien', 'Diễn biến & nguyên nhân', 'area'], ['deXuat', 'Nơi sửa chữa']]]
   ];
   const KEYS = SECTIONS.flatMap(section => section[1].map(field => field[0]));
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));

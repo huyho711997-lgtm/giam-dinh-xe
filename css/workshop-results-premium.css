@@ -218,6 +218,7 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 .results-page .an-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px 18px; }
 .results-page .an-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
 .results-page .an-field.is-wide { grid-column:1 / -1; }
+.results-page .an-field:has([data-an="diaDiem"]) { grid-column:span 3; }
 .results-page .an-field[data-an-insurance] { display:none; }
 .results-page .an-grid:has([data-an-box="tndsbb"]:checked) [data-an-insurance="mandatory"],
 .results-page .an-grid:has([data-an-box="vcx"]:checked, [data-an-box="tndsTn"]:checked, [data-an-box="tndsHh"]:checked) [data-an-insurance="voluntary"] { display:flex; }
@@ -235,7 +236,7 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 .results-page .an-chip input:checked + b { border-color:var(--rs-gold); color:var(--rs-action-text); background:var(--rs-action); }
 .results-page .an-chip input:checked + b::before { content:'✓'; font-size:11px; }
 .results-page .an-chip input:focus-visible + b { box-shadow:0 0 0 3px color-mix(in srgb,var(--rs-gold) 28%,transparent); }
-@media (max-width:1100px) { .results-page .an-card { grid-template-columns:160px minmax(0,1fr); gap:18px; } .results-page .an-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:1100px) { .results-page .an-field:has([data-an="diaDiem"]) { grid-column:auto; } .results-page .an-card { grid-template-columns:160px minmax(0,1fr); gap:18px; } .results-page .an-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:640px) { .results-page .an-card { grid-template-columns:1fr; gap:14px; padding:18px 0; } .results-page .an-grid { grid-template-columns:1fr; } }
 
 /* Màn Kiểm tra thông tin OCR: ảnh giấy tờ bên trái, thông tin AI đọc được bên phải */

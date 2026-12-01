@@ -102,13 +102,13 @@ test('thao tác thông báo nằm riêng trên thanh trên và đọc lại ch�
 });
 
 
-test('nơi sửa chữa nằm sau địa điểm và trước diễn biến tai nạn', () => {
+test('nơi sửa chữa nằm dưới diễn biến tai nạn', () => {
   const pane = load().renderPane(NODE);
   const date = pane.indexOf('data-an="ngayGio"');
   const location = pane.indexOf('data-an="diaDiem"');
   const repair = pane.indexOf('data-an="deXuat"');
   const details = pane.indexOf('data-an="dienBien"');
-  assert.ok(date >= 0 && date < location && location < repair && repair < details);
+  assert.ok(date >= 0 && date < location && location < details && details < repair);
 });
 
 
