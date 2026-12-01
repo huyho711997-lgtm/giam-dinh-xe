@@ -78,6 +78,23 @@
     return out;
   }
 
+  // Các trường người dùng đã chỉnh tay (có giá trị, hoặc chủ ý xóa trắng) — dùng cho nhãn "Đã chỉnh tay".
+  function manualKeys(node) {
+    const saved = node?.thongTinTaiNan || {};
+    return KEYS.filter(key => (saved[key] !== undefined && clean(saved[key])) || (saved._xoa && saved._xoa[key]));
+  }
+  // Từ giá trị trên form tạo bản lưu chỉ gồm phần KHÁC giá trị tự động (vụ tổn thất + OCR): ô trùng thì không lưu để OCR mới còn cập nhật được;
+  // ô bị xóa trắng trong khi tự động có giá trị thì lưu rỗng kèm cờ _xoa.
+  function manualLayer(node, form) {
+    const auto = buildData({...(node || {}), thongTinTaiNan: null}), out = {...form}, cleared = {};
+    KEYS.forEach(key => {
+      if (key === 'deXuat' || form[key] === undefined) return;
+      if (clean(form[key]) === clean(auto[key])) delete out[key];
+      else if (!clean(form[key])) cleared[key] = true;
+    });
+    if (Object.keys(cleared).length) out._xoa = cleared;
+    return out;
+  }
   // ---- Gộp nguồn dữ liệu: thông tin vụ tổn thất < OCR giấy tờ < chỉnh sửa tay ----
   function baseFromNode(node) {
     const v = node?.thongTinVuTonThat || {}, out = {loaiHinh: {}};
@@ -97,7 +114,7 @@
   function buildData(node) {
     const layers = [baseFromNode(node), node?.thongTinGiayTo?.truong || {}, node?.thongTinTaiNan || {}], data = {loaiHinh: {}};
     layers.forEach((layer, index) => {
-      KEYS.forEach(key => { if (layer[key] !== undefined && (index === 2 || clean(layer[key]))) data[key] = clean(layer[key]); });
+      KEYS.forEach(key => { if (layer[key] !== undefined && (clean(layer[key]) || (index === 2 && layer._xoa && layer._xoa[key]))) data[key] = clean(layer[key]); });   // ô lưu rỗng chỉ đè khi người dùng chủ ý xóa (_xoa); ô rỗng do lưu cả form không che kết quả OCR
       Object.entries(layer.loaiHinh || {}).forEach(([key, on]) => { if (index === 2 || on) data.loaiHinh[key] = !!on; });
     });
     // Dữ liệu cũ dạng Hiệu/loại xe "HÃNG / MODEL" + Tên xe "HÃNG MODEL": tách lại hãng và tên xe (ưu tiên tên xe đầy đủ từ thông tin vụ tổn thất).
@@ -465,7 +482,7 @@
     if (next.docs.length) update['thongTinGiayTo/docs'] = next.docs;
     update['thongTinGiayTo/truong'] = next.truong; update['thongTinGiayTo/edited'] = Date.now();
     // Ô thông báo nào đổi theo OCR thì bỏ bản chỉnh tay cũ để form dùng giá trị vừa sửa.
-    next.changedKeys.forEach(key => { update['thongTinTaiNan/' + key] = null; });
+    next.changedKeys.forEach(key => { update['thongTinTaiNan/' + key] = null; update['thongTinTaiNan/_xoa/' + key] = null; });
     if (next.loaiChanged) update['thongTinTaiNan/loaiHinh'] = null;
     try {
       await ref.update(update); checkPending = {}; closeWarned = false;
@@ -666,7 +683,7 @@
     const node = caseNode();
     if (!urls.length) { // đã xóa hết ảnh giấy tờ: bỏ kết quả đọc cũ và các giá trị lấy từ giấy tờ đó
       if (!node.thongTinGiayTo) return;
-      const update = {thongTinGiayTo: null}; staleKeys(savedDocs(node.thongTinGiayTo), [], []).concat(Object.keys(node.thongTinGiayTo.truong || {}).filter(key => key !== 'loaiHinh')).forEach(key => { if (node.thongTinTaiNan?.[key] !== undefined) update['thongTinTaiNan/' + key] = null; });
+      const update = {thongTinGiayTo: null}; staleKeys(savedDocs(node.thongTinGiayTo), [], []).concat(Object.keys(node.thongTinGiayTo.truong || {}).filter(key => key !== 'loaiHinh')).forEach(key => { if (node.thongTinTaiNan?.[key] !== undefined) update['thongTinTaiNan/' + key] = null; if (node.thongTinTaiNan?._xoa?.[key]) update['thongTinTaiNan/_xoa/' + key] = null; });
       running = true; try { await ref.update(update); } catch (error) { toast(error.message, 'warning'); } finally { running = false; }
       return;
     }
@@ -684,7 +701,7 @@
       // Giá trị đã lưu của thông báo đè lên OCR → khi giấy tờ đổi (đọc ảnh mới / xóa ảnh cũ / đọc lại) phải bỏ các trường tương ứng, nếu không kết quả mới không hiện.
       const clear = new Set(force ? KEYS.filter(key => fields[key]) : staleKeys(savedDocs(read), plan.kept, fresh));
       const update = {thongTinGiayTo: {sig: failed.size ? '' : sig, srcs, at: Date.now(), truong: fields, docs: slimDocs(merged), model}};
-      clear.forEach(key => { if (node.thongTinTaiNan?.[key] !== undefined) update['thongTinTaiNan/' + key] = null; });
+      clear.forEach(key => { if (node.thongTinTaiNan?.[key] !== undefined) update['thongTinTaiNan/' + key] = null; if (node.thongTinTaiNan?._xoa?.[key]) update['thongTinTaiNan/_xoa/' + key] = null; });
       await ref.update(update);
       if (failed.size) attempted.delete(sig);
       toast('Đã đọc giấy tờ và điền vào thông báo tai nạn.');
@@ -700,7 +717,7 @@
   }
   async function save(silent) {
     const ref = caseRef(); if (!ref) return;
-    await ref.child('thongTinTaiNan').set(readForm());
+    await ref.child('thongTinTaiNan').set(manualLayer(caseNode(), readForm()));
     if (!silent) toast('Đã lưu thông tin thông báo tai nạn.');
   }
   async function download() {
@@ -724,7 +741,7 @@
   const icon = name => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
   const SECTION_ICON = ['car', 'user', 'check', 'shield', 'alert'];
   function renderPane(node) {
-    const data = buildData(node), urls = documentUrls(), read = node?.thongTinGiayTo, ai = read?.truong || {}, saved = node?.thongTinTaiNan || {};
+    const data = buildData(node), urls = documentUrls(), read = node?.thongTinGiayTo, ai = read?.truong || {}, manual = new Set(manualKeys(node));
     const hint = !urls.length ? 'Garage chưa tải giấy tờ xe — thông tin được điền từ vụ tổn thất, bạn bổ sung các ô còn trống.'
       : read ? 'AI đã đọc ' + urls.length + ' ảnh giấy tờ' + (read.at ? ' lúc ' + new Date(read.at).toLocaleString('vi-VN') : '') + '. Hãy kiểm tra lại trước khi tải.' : 'AI đang đọc giấy tờ của hồ sơ…';
     const sections = SECTIONS.map(([title, fields], index) => {
@@ -732,7 +749,7 @@
       return '<section class="an-card"><header><span class="an-ico">' + icon(SECTION_ICON[index]) + '</span><h4>' + title + '</h4><em>0' + (index + 1) + '</em></header><div class="an-grid">'
         + insuranceChoices
         + fields.map(([key, label, kind]) => {
-          const fromAi = !!ai[key] && saved[key] === undefined, wide = kind === 'area' ? ' is-wide' : '';
+          const fromAi = !!ai[key] && !manual.has(key), wide = kind === 'area' ? ' is-wide' : '';
           const insurance = key.startsWith('bhBb') ? ' data-an-insurance="mandatory"' : key.startsWith('bhTn') ? ' data-an-insurance="voluntary"' : '';
           return '<label class="an-field' + wide + (data[key] ? ' is-filled' : '') + '"' + insurance + '><span>' + label + (fromAi ? '<i class="an-ai" title="AI đọc từ giấy tờ">AI</i>' : '') + '</span>'
             + (kind === 'area' ? '<textarea data-an="' + key + '" rows="4" placeholder="Mô tả diễn biến, nguyên nhân">' + esc(data[key]) + '</textarea>' : '<input type="text" data-an="' + key + '" value="' + esc(data[key]) + '" placeholder="Chưa có" autocomplete="off">') + '</label>';
@@ -763,5 +780,5 @@
   function autoRun() { if (documentUrls().length || caseNode()?.thongTinGiayTo) setTimeout(() => run(false), 300); }
 
   Object.assign(window, {accidentNoticeRun: run, accidentNoticeCheck: openCheck, accidentNoticeOcrSettings: openOcrSettings, accidentNoticeSave: () => save(false), accidentNoticeDownload: download, accidentNoticeTouch: touch});
-  window.AccidentNotice = {normalizeWorkerSettings, workerState, renderWorkerBox, PROMPT, signature, planOcr, mergeOcrDocs, staleKeys, urlKey, parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, checkEntries, applyOcrEdits, viewTransform, slimDocs, renderOcrSettings, normalizeOcrPref, prefLabel, autoRun, KEYS};
+  window.AccidentNotice = {normalizeWorkerSettings, workerState, renderWorkerBox, PROMPT, signature, planOcr, mergeOcrDocs, staleKeys, manualKeys, manualLayer, urlKey, parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, checkEntries, applyOcrEdits, viewTransform, slimDocs, renderOcrSettings, normalizeOcrPref, prefLabel, autoRun, KEYS};
 })();

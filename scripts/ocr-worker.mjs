@@ -133,7 +133,7 @@ export function dueForScan({now, lastScanAt, intervalSeconds, scanRequestedAt, h
 export async function processCase(key, node, deps) {
   const {AN, model, upstreamKey, fetchImpl = fetch, firebase, log = () => {}} = deps;
   const urls = documentUrlsFromCase(node), read = node.thongTinGiayTo;
-  const savedKeys = keys => keys.filter(name => node.thongTinTaiNan && node.thongTinTaiNan[name] !== undefined);
+  const savedKeys = keys => keys.flatMap(name => [...(node.thongTinTaiNan && node.thongTinTaiNan[name] !== undefined ? [name] : []), ...(node.thongTinTaiNan?._xoa?.[name] ? ['_xoa/' + name] : [])]);
   if (!urls.length) {   // đã xóa hết ảnh giấy tờ: bỏ kết quả đọc cũ và các giá trị lấy từ giấy tờ đó
     if (!read) return {status: 'skip'};
     await firebase.writeReading(key, null, savedKeys([...AN.staleKeys(Array.isArray(read.docs) ? read.docs : Object.values(read.docs || {}), [], []), ...Object.keys(read.truong || {}).filter(name => name !== 'loaiHinh')]));

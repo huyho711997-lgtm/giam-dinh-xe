@@ -360,18 +360,18 @@ const GA_OCR_CARDS = [
   {id: 'gplx', title: 'Giấy phép lái xe', hint: 'GPLX', icon: 'user', tone: 'blue', fields: [['driver', 'Họ tên'], ['gplxSo', 'Số GPLX'], ['gplxHang', 'Hạng'], ['gplxFrom', 'Có hiệu lực từ'], ['gplxTo', 'Có giá trị đến']]}
 ];
 function gaOcrValues(node) {
-  const api = window.AccidentNotice, data = api && api.buildData ? api.buildData(node || {}) : {}, ai = node?.thongTinGiayTo?.truong || {}, saved = node?.thongTinTaiNan || {};
-  return {data, ai, saved};
+  const api = window.AccidentNotice, data = api && api.buildData ? api.buildData(node || {}) : {}, ai = node?.thongTinGiayTo?.truong || {}, manual = new Set(api && api.manualKeys ? api.manualKeys(node || {}) : []);
+  return {data, ai, manual};
 }
 function gaOcrCardState(card, values) {
-  const fromAi = card.fields.some(([key]) => values.ai[key] && values.saved[key] === undefined), edited = card.fields.some(([key]) => values.saved[key] !== undefined && String(values.saved[key] || '') !== String(values.ai[key] || ''));
+  const fromAi = card.fields.some(([key]) => values.ai[key] && !values.manual.has(key)), edited = card.fields.some(([key]) => values.manual.has(key));
   return edited ? {cls: 'is-edited', text: 'Đã chỉnh tay'} : fromAi ? {cls: 'is-ai', text: 'AI đã đọc'} : {cls: 'is-empty', text: 'Chưa có dữ liệu'};
 }
 function gaRenderOcrCards(node) {
   const values = gaOcrValues(node), reading = !!node?.thongTinGiayTo === false;
   return GA_OCR_CARDS.map(card => {
     const state = gaOcrCardState(card, values);
-    const inputs = card.fields.map(([key, label]) => `<div class="ga-field ga-ocr-field"><label class="ga-label" for="gaOcr_${key}">${label}${values.ai[key] && values.saved[key] === undefined ? '<i class="ga-ocr-ai" title="AI đọc từ giấy tờ">AI</i>' : ''}</label><div class="ga-ocr-input-wrap"><input id="gaOcr_${key}" class="ga-input" type="text" data-ga-ocr="${key}" value="${escapeAttributeData(values.data[key] || '')}" placeholder="${/From|To$|Hang$/.test(key) ? (key === 'gplxHang' ? 'VD: B2' : 'dd/mm/yyyy') : 'Chưa có'}" autocomplete="off" oninput="gaOcrDirty(this)"><button type="button" class="ga-ocr-clear" aria-label="Xóa ${label}" title="Xóa ${label}" onclick="gaOcrClear(this)"${values.data[key] ? '' : ' hidden'}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>`).join('');
+    const inputs = card.fields.map(([key, label]) => `<div class="ga-field ga-ocr-field"><label class="ga-label" for="gaOcr_${key}">${label}${values.ai[key] && !values.manual.has(key) ? '<i class="ga-ocr-ai" title="AI đọc từ giấy tờ">AI</i>' : ''}</label><div class="ga-ocr-input-wrap"><input id="gaOcr_${key}" class="ga-input" type="text" data-ga-ocr="${key}" value="${escapeAttributeData(values.data[key] || '')}" placeholder="${/From|To$|Hang$/.test(key) ? (key === 'gplxHang' ? 'VD: B2' : 'dd/mm/yyyy') : 'Chưa có'}" autocomplete="off" oninput="gaOcrDirty(this)"><button type="button" class="ga-ocr-clear" aria-label="Xóa ${label}" title="Xóa ${label}" onclick="gaOcrClear(this)"${values.data[key] ? '' : ' hidden'}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>`).join('');
     return `<section class="ga-card ga-ocr-card" data-ga-ocr-card="${card.id}"><header class="ga-ocr-head"><span class="ga-task-icon ga-tone-${card.tone}">${gaIcon(GA_ICONS[card.icon] || GA_ICONS.info, 18)}</span><div><strong>${card.title}</strong><small>${reading && state.cls === 'is-empty' ? 'Đang chờ AI đọc ' + card.hint.toLowerCase() + '…' : 'Thông tin đọc từ ' + card.hint.toLowerCase()}</small></div><span class="ga-ocr-state ${state.cls}" data-ga-ocr-state>${state.text}</span></header><div class="ga-ocr-grid">${inputs}</div><div class="ga-ocr-foot"><small>Kiểm tra và sửa nếu AI đọc chưa đúng.</small><button type="button" class="ga-btn ga-btn-primary ga-btn-sm" data-ga-ocr-save onclick="gaSaveOcrCard('${card.id}')" disabled>Lưu thay đổi</button></div></section>`;
   }).join('');
 }
@@ -412,7 +412,14 @@ async function gaSaveOcrCard(id) {
   const card = GA_OCR_CARDS.find(item => item.id === id), box = document.querySelector(`[data-ga-ocr-card="${id}"]`), node = typeof localActiveCaseNode !== 'undefined' ? localActiveCaseNode : null;
   if (!card || !box || !node || !node.idCa || typeof dbNodeInstance === 'undefined' || !dbNodeInstance) return;
   const button = box.querySelector('[data-ga-ocr-save]'), update = {};
-  card.fields.forEach(([key]) => { const input = box.querySelector(`[data-ga-ocr="${key}"]`); if (input) update[key] = String(input.value || '').replace(/\s+/g, ' ').trim().slice(0, 200); });
+  // Chỉ lưu phần KHÁC giá trị tự động (vụ tổn thất + OCR); xóa trắng ô đang có giá trị tự động thì lưu rỗng kèm cờ _xoa; ô trùng thì bỏ bản lưu để OCR mới còn cập nhật được.
+  const auto = window.AccidentNotice.buildData({...node, thongTinTaiNan: null});
+  card.fields.forEach(([key]) => {
+    const input = box.querySelector(`[data-ga-ocr="${key}"]`); if (!input) return;
+    const value = String(input.value || '').replace(/\s+/g, ' ').trim().slice(0, 200), same = value === String(auto[key] || '');
+    update[key] = same ? null : value;
+    update['_xoa/' + key] = !same && !value ? true : null;
+  });
   if (button) button.disabled = true;
   try {
     await dbNodeInstance.ref(`cases/${node.idCa}/thongTinTaiNan`).update(update);   // chỉ ghi các trường của thẻ này, giữ nguyên phần còn lại

@@ -48,7 +48,7 @@ test('lưu thẻ chỉ ghi đúng các trường của thẻ đó vào thongTinT
   const c = load({localActiveCaseNode: {idCa: 'K1'}, dbNodeInstance: {ref: path => ({update: async value => { written.push([path, value]); }})}, triggerToast: (m, t) => toasts.push([m, t])});
   c.document.querySelector = s => /data-ga-ocr-card="dangkiem"/.test(s) ? box : null;
   await c.gaSaveOcrCard('dangkiem');
-  assert.deepEqual(j(written), [['cases/K1/thongTinTaiNan', {dkSo: 'DK 777', dkFrom: '01/01/2026', dkTo: '01/01/2027'}]]);
+  assert.deepEqual(j(written), [['cases/K1/thongTinTaiNan', {dkSo: 'DK 777', dkFrom: '01/01/2026', dkTo: '01/01/2027', '_xoa/dkSo': null, '_xoa/dkFrom': null, '_xoa/dkTo': null}]]);
   assert.equal(inputs.dkSo.dataset.dirty, undefined); assert.match(toasts[0][0], /Đã lưu thông tin đăng kiểm/);
 });
 
@@ -81,4 +81,24 @@ test('mỗi ô OCR có nút xóa có nhãn và ô trống không hiện nút', (
   assert.equal((html.match(/class="ga-ocr-clear"/g)||[]).length,8);
   assert.match(html,/aria-label="Xóa Số đăng kiểm"/);
   assert.match(html,/aria-label="Xóa Có hiệu lực từ"[^>]* hidden/);
+});
+
+test('ô lưu rỗng cũ (lưu cả form) không che kết quả OCR; chủ ý xóa (_xoa) thì vẫn xóa được', () => {
+  const c = load(), cards = vm.runInContext('GA_OCR_CARDS', c);
+  const frozen = {thongTinGiayTo: {truong: {driver: 'NGUYEN VAN A', gplxSo: '123'}}, thongTinTaiNan: {driver: '', gplxSo: '', gplxHang: ''}};
+  const values = c.gaOcrValues(frozen);
+  assert.equal(values.data.driver, 'NGUYEN VAN A'); assert.equal(values.data.gplxSo, '123');
+  assert.equal(j(c.gaOcrCardState(cards[1], values)).text, 'AI đã đọc');
+  const cleared = {...frozen, thongTinTaiNan: {driver: '', _xoa: {driver: true}}}, v2 = c.gaOcrValues(cleared);
+  assert.equal(v2.data.driver, ''); assert.equal(v2.data.gplxSo, '123'); assert.equal(j(c.gaOcrCardState(cards[1], v2)).text, 'Đã chỉnh tay');
+});
+
+test('lưu thẻ: ô trùng giá trị tự động thì bỏ bản lưu, xóa trắng ô có giá trị tự động thì lưu rỗng kèm _xoa', async () => {
+  const written = [], inputs = {driver: {value: '', dataset: {}}, gplxSo: {value: '123', dataset: {}}, gplxHang: {value: 'B2', dataset: {}}, gplxFrom: {value: '', dataset: {}}, gplxTo: {value: '', dataset: {}}};
+  const box = {querySelector: s => s === '[data-ga-ocr-save]' ? {disabled: false} : inputs[/data-ga-ocr="(\w+)"/.exec(s)?.[1]], querySelectorAll: () => []};
+  const node = {idCa: 'K1', thongTinGiayTo: {truong: {driver: 'NGUYEN VAN A', gplxSo: '123'}}};
+  const c = load({localActiveCaseNode: node, dbNodeInstance: {ref: () => ({update: async value => { written.push(value); }})}});
+  c.document.querySelector = () => box;
+  await c.gaSaveOcrCard('gplx');
+  assert.deepEqual(j(written[0]), {driver: '', gplxSo: null, gplxHang: 'B2', gplxFrom: null, gplxTo: null, '_xoa/driver': true, '_xoa/gplxSo': null, '_xoa/gplxHang': null, '_xoa/gplxFrom': null, '_xoa/gplxTo': null});
 });

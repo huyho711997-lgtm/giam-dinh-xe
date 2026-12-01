@@ -329,3 +329,14 @@ test('staleKeys: trường của giấy tờ mới đọc hoặc đã bị xóa 
   // Dữ liệu cũ chưa có khóa ảnh coi như bị thay (sẽ được đọc lại đầy đủ)
   assert.ok(api.staleKeys([{loai: 'gplx', ho_ten: 'B'}], [], []).includes('driver'));
 });
+
+test('manualLayer: chỉ lưu phần khác giá trị tự động; xóa trắng ô có giá trị tự động thì ghi cờ _xoa; buildData bỏ qua ô rỗng cũ', () => {
+  const api = load(), j = v => JSON.parse(JSON.stringify(v));
+  const node = {thongTinGiayTo: {truong: {driver: 'A', gplxSo: '1', dkSo: 'DK'}}};
+  const form = {...api.buildData(node), driver: '', gplxSo: '1', dkSo: 'DK2', deXuat: 'x'};
+  const layer = j(api.manualLayer(node, form));
+  assert.equal(layer.driver, ''); assert.deepEqual(layer._xoa, {driver: true}); assert.equal(layer.dkSo, 'DK2'); assert.equal(layer.gplxSo, undefined);
+  assert.equal(api.buildData({...node, thongTinTaiNan: layer}).driver, ''); assert.equal(api.buildData({...node, thongTinTaiNan: layer}).gplxSo, '1');
+  assert.equal(api.buildData({...node, thongTinTaiNan: {driver: '', gplxSo: ''}}).driver, 'A', 'bản lưu cũ có ô rỗng không che OCR');
+  assert.deepEqual(j(api.manualKeys({thongTinTaiNan: layer})).sort(), ['deXuat', 'dkSo', 'driver']);
+});
