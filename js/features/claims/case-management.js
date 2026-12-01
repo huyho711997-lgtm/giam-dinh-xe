@@ -344,6 +344,7 @@
       triggerToast('Đang tải dữ liệu hồ sơ chỉnh sửa...', 'info');
       
       editingCaseId = caseId;
+      window.caseIntakeDraft = caseEntity.thongTinVuTonThat ? JSON.parse(JSON.stringify(caseEntity.thongTinVuTonThat)) : null;
       activeCreateFlowMode = 'excel'; 
       
       const itemsList = Array.isArray(caseEntity.hangMucYeuCauAnh) 
@@ -446,6 +447,7 @@
             ocrExtractedItems: currentOcrItems,
             trangThai: newStatus
           };
+          if (window.caseIntakeDraft) updatePayload.thongTinVuTonThat = JSON.parse(JSON.stringify(window.caseIntakeDraft));
 
           await dbNodeInstance.ref(`cases/${editingCaseId}`).update(updatePayload);
           triggerToast('Đã cập nhật thông tin hồ sơ giám định thành công!', 'success');
@@ -508,6 +510,7 @@
           hinhAnh: mappedImageNodeObjects,
           hangMucYeuCauAnh: requestedEvidenceNodes,
           ocrExtractedItems: ocrExtractedItemsList || [],
+          ...(window.caseIntakeDraft ? { thongTinVuTonThat: JSON.parse(JSON.stringify(window.caseIntakeDraft)) } : {}),
           nguoiTao: {
             uid: currentUser?.uid || '',
             email: currentProfile.email,

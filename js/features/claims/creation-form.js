@@ -34,6 +34,7 @@
       const garageInput = document.getElementById('txtGaragePartner');
       if (plateInput) plateInput.value = '';
       if (garageInput) garageInput.value = '';
+      if (typeof clearCaseIntake === 'function') clearCaseIntake();
 
       caseRequestedItemsDraft = [
         { id: generateUniqueReqId(), tenHangMuc: '' },

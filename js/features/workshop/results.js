@@ -193,6 +193,10 @@
       const statusText = node.trangThai || STATUS_PENDING;
       const statusDone = node.trangThai === STATUS_COMPLETED;
       const fact = (label, value, extra = '') => `<div><dt>${label}</dt><dd>${value}${extra}</dd></div>`;
+      const intake = node.thongTinVuTonThat || null;
+      const intakeFacts = intake && Array.isArray(window.CASE_INTAKE_FIELDS)
+        ? window.CASE_INTAKE_FIELDS.filter(([key]) => intake[key] && !['bienSo', 'gdht', 'gdct'].includes(key)).map(([key, label]) => fact(label, escapeHtmlOutput(String(intake[key])))).join('')
+        : '';
 
       return `
         <div class="portal-shell results-page" role="dialog" aria-modal="true" aria-label="Chi tiết hồ sơ giám định">
@@ -222,6 +226,7 @@
                   ${fact('Thời gian tạo', `${escapeHtmlOutput(createdAt.date)} · ${escapeHtmlOutput(createdAt.time)}`)}
                   ${fact('Ảnh hiện trạng', `${Number(node.soLuongAnh || localActiveImageStack.length)} ảnh`)}
                   ${fact('Hạng mục cần ảnh', `${Number(node.soLuongHangMucYeuCauAnh || totalItems)} hạng mục`)}
+                  ${intakeFacts}
                 </dl>
               </section>
               <section class="rs-side-card">

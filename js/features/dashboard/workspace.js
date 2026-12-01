@@ -929,6 +929,8 @@ ${hasUserPermission('users', 'admin') ? `<button type="button" class="filter-pil
                   </div>
                 </div>
 
+                ${typeof renderCaseIntakeBlock === 'function' ? renderCaseIntakeBlock() : ''}
+
                 ${ocrBlockMarkup}
 
                 <div class="form-group">
