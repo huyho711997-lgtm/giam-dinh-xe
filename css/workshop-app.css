@@ -31,6 +31,8 @@ body:has(.ga-app) { overflow: hidden; background: var(--ga-bg, #0d1220); }
 .ga-icon-btn svg { width: 22px; height: 22px; }
 
 .ga-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px 24px; display: flex; flex-direction: column; gap: 14px; -webkit-overflow-scrolling: touch; }
+.ga-app .ga-scroll { scrollbar-width:none; -ms-overflow-style:none; }
+.ga-app .ga-scroll::-webkit-scrollbar { display:none; width:0; height:0; }
 .ga-h2 { margin: 2px 2px 0; font-size: 14.6px; font-weight: 800; }
 .ga-lead { margin: 0; color: var(--ga-soft); font-size: 11.6px; line-height: 1.5; }
 .ga-card { background: var(--ga-card); border: 1px solid var(--ga-line); border-radius: 18px; box-shadow: var(--ga-shadow); padding: 14px; }

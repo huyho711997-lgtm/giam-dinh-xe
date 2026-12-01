@@ -17,6 +17,7 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **TASK-013** | Cài đặt chọn mô hình AI dùng để OCR giấy tờ (Tự động / mô hình đọc được ảnh) ở tab Thông báo tai nạn | `js/features/documents/accident-notice.js`, `css/workshop-results-premium.css`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 | **TASK-012** | Nút Kiểm tra TT: xem ảnh giấy tờ và thông tin OCR theo từng ảnh ở tab Thông báo tai nạn | `js/features/documents/accident-notice.js`, `css/workshop-results-premium.css`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
+| **TASK-029** | Ẩn thanh cuộn trong cổng Garage | `css/workshop-app.css`, `index.html`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **TASK-025** | Đồng bộ giao diện xác nhận hoàn tất hồ sơ Garage | `js/features/evidence/uploads.js`, `css/workshop-app.css`, `index.html`, `tests/codex-garage-camera.test.mjs`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **TASK-024** | Thiết kế khối nhập và đồng bộ giao diện vụ tổn thất | `js/features/claims/case-intake.js`, `css/administration.css`, `css/workshop-results-premium.css`, `js/features/workshop/results.js`, `index.html`, `tests/case-intake.test.mjs`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **TASK-023** | Thêm nhiều giám định viên trong biên bản | `js/features/documents/damage-report.js`, `css/workshop-results-premium.css`, `index.html`, `tests/damage-report.test.mjs`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
