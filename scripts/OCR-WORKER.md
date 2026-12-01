@@ -17,7 +17,7 @@ Trình duyệt vẫn tự đọc như cũ nếu worker chưa kịp xử lý (kh�
 4. Kiểm tra: `node scripts/ocr-worker.mjs --check`
 
 ## Cài đặt trên web app (Admin)
-Trên trang kết quả → tab Thông báo tai nạn → biểu tượng cài đặt OCR, Admin có thêm khối **Máy trung gian · tự đọc giấy tờ nền**:
+Trang **Quản lý hồ sơ giám định** → nút **Cài đặt OCR** (cạnh "Tạo hồ sơ giám định"), Admin có thêm tab **Máy trung gian**:
 bật/tắt worker, chọn mô hình, chu kỳ quét, nút **Quét ngay** và trạng thái hoạt động (nhịp tim cập nhật mỗi 30 giây).
 Cấu hình lưu ở Firebase `settings/ocrWorker`, trạng thái ở `settings/ocrWorkerStatus`; worker đọc lại mỗi 5 giây, **không cần khởi động lại** khi đổi.
 Email/mật khẩu worker KHÔNG đặt trên web, chỉ ở `local-settings.json`. Tài khoản worker cần đăng nhập app một lần (để có hồ sơ người dùng, đọc được `settings/…`).
@@ -26,7 +26,9 @@ Nếu worker không đọc được cấu hình từ Firebase, nó dùng cấu h
 ## Chạy
 - Thử một lượt: `node scripts/ocr-worker.mjs --once`
 - Chạy liên tục: `node scripts/ocr-worker.mjs`
-- Tự chạy khi bật máy (PowerShell quản trị, sửa đường dẫn repo):
-  `schtasks /Create /TN "OCR Worker" /SC ONSTART /RU SYSTEM /RL HIGHEST /TR "cmd /c cd /d C:\giam-dinh-xe && node scripts\ocr-worker.mjs >> %LOCALAPPDATA%\codex-antigravity-bridge\ocr-worker.log 2>&1"`
+- Tự chạy khi đăng nhập Windows (PowerShell, sửa đường dẫn repo; chạy bằng chính tài khoản Windows đang chạy CLIProxyAPI
+  để `%LOCALAPPDATA%` trỏ đúng file `local-settings.json` — KHÔNG dùng `/RU SYSTEM`, vì tài khoản SYSTEM có thư mục LOCALAPPDATA khác):
+  `schtasks /Create /TN "OCR Worker" /SC ONLOGON /RL HIGHEST /TR "cmd /c cd /d C:\giam-dinh-xe && node scripts\ocr-worker.mjs >> %LOCALAPPDATA%\codex-antigravity-bridge\ocr-worker.log 2>&1"`
+  Bật tự đăng nhập Windows (hoặc không đăng xuất) để worker chạy lại sau khi máy khởi động.
 
 Hồ sơ lỗi liên tiếp 3 lần với cùng bộ ảnh sẽ tạm bỏ qua đến khi đổi ảnh hoặc khởi động lại worker. Đọc lại thủ công vẫn dùng nút "Đọc lại" trên trang.
