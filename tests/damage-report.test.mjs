@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import zlib from 'node:zlib';
+
+function load() {
+  const ctx = { window: {}, document: { getElementById: () => null, querySelectorAll: () => [] }, localStorage: { getItem: () => null } };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync('js/features/documents/damage-report.js', 'utf8'), ctx);
+  return ctx.window.DamageReport;
+}
+// Đọc word/document.xml từ .docx (zip) bằng zlib, không cần thư viện ngoài.
+function docXml() {
+  const buf = fs.readFileSync('assets/templates/bien-ban-giam-dinh.docx');
+  let eocd = buf.length - 22; while (buf.readUInt32LE(eocd) !== 0x06054b50) eocd--;
+  let p = buf.readUInt32LE(eocd + 16);
+  for (let i = 0, n = buf.readUInt16LE(eocd + 10); i < n; i++) {
+    const method = buf.readUInt16LE(p + 10), size = buf.readUInt32LE(p + 20), nameLen = buf.readUInt16LE(p + 28), extra = buf.readUInt16LE(p + 30), comment = buf.readUInt16LE(p + 32), off = buf.readUInt32LE(p + 42);
+    if (buf.toString('utf8', p + 46, p + 46 + nameLen) === 'word/document.xml') {
+      const start = off + 30 + buf.readUInt16LE(off + 26) + buf.readUInt16LE(off + 28), raw = buf.subarray(start, start + size);
+      return (method === 8 ? zlib.inflateRawSync(raw) : raw).toString('utf8');
+    }
+    p += 46 + nameLen + extra + comment;
+  }
+  throw new Error('không thấy document.xml');
+}
+const text = xml => xml.replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const clone = value => JSON.parse(JSON.stringify(value));
+
+const NODE = {
+  bienSo: '48H02485', tenGara: 'CÔNG TY TNHH LINH LỰC',
+  thongTinVuTonThat: {chuXe: 'Trần Văn Thương', hangXe: 'VINFAST', vcx: 'Có', ngayVTT: '29/11/2026 20:00', diaDiemVTT: 'Thuận Hạnh, Lâm Đồng', nguyenNhan: 'va quẹt đá', gdht: 'Hồ Quang Huy'},
+  thongTinGiayTo: {truong: {owner: 'TRẦN VĂN THƯƠNG', plate: '48H02485', vin: 'RLL1', soMay: 'ENB1', nhanHieu: 'VINFAST', loaiXe: 'Xe chở người kinh doanh vận tải', namSx: '2025', soCho: '7'}}
+};
+const DAMAGE = [
+  {tenHangMuc: 'Tai xe phải', mucDoHuHong: 'Móp', phuongAnDeXuat: 'sua_chua'},
+  {tenHangMuc: 'Ốp bạc pavole phải', mucDoHuHong: 'Rách/thủng', phuongAnDeXuat: 'thay_the'}
+];
+
+test('mẫu biên bản có đủ ô đánh dấu và một dòng mẫu cho bảng hạng mục', () => {
+  const xml = docXml();
+  ['gdvName', 'plate', 'soKhungMay', 'noiTaiNan', 'nguyenNhan', 'yKien', 'donViSc', 'diaChiSc', 'sdtSc', 'soPhuLuc', 'box:loaiVcx', 'box:dongY', 'it.stt', 'it.ten', 'it.thay', 'it.khong'].forEach(key => assert.ok(xml.includes('{{' + key + '}}'), key));
+});
+
+test('hạng mục Garage đề xuất thành dòng biên bản: thay thế thu hồi vật tư, sửa chữa thì không', () => {
+  assert.deepEqual(clone(load().itemsFromCase(DAMAGE)), [
+    {ten: 'Tai xe phải', moTa: 'Móp', xuLy: 'sua', thuHoi: 'khong', vu: 'Vụ 1'},
+    {ten: 'Ốp bạc pavole phải', moTa: 'Rách/thủng', xuLy: 'thay', thuHoi: 'co', vu: 'Vụ 1'}
+  ]);
+});
+
+test('buildData: lấy từ vụ tổn thất + OCR cà vẹt, bản lưu tay ưu tiên hơn', () => {
+  const api = load(), data = clone(api.buildData(NODE, DAMAGE));
+  assert.equal(data.gdvName, 'Hồ Quang Huy'); assert.equal(data.place, 'CÔNG TY TNHH LINH LỰC'); assert.equal(data.donViSc, 'CÔNG TY TNHH LINH LỰC');
+  assert.equal(data.plate, '48H02485'); assert.equal(data.soKhungMay, 'RLL1/ ENB1'); assert.equal(data.trongTai, '0/ 7'); assert.equal(data.namSx, '2025');
+  assert.equal(data.ngayTaiNan, '29/11/2026'); assert.equal(data.noiTaiNan, 'Thuận Hạnh, Lâm Đồng'); assert.equal(data.nguyenNhan, 'va quẹt đá'); assert.equal(data.loaiTt, 'vcx');
+  assert.equal(data.items.length, 2);
+  const saved = clone(api.buildData({...NODE, thongTinBienBan: {plate: '48H-99999', gdvName: '', itemsSaved: true, items: [{ten: 'Cửa trước phải', moTa: 'Móp', xuLy: 'sua', thuHoi: 'khong', vu: 'Vụ 2'}], loaiTt: 'tpb', yKienKh: 'dongY'}}, DAMAGE));
+  assert.equal(saved.plate, '48H-99999'); assert.equal(saved.gdvName, ''); assert.equal(saved.items.length, 1); assert.equal(saved.items[0].vu, 'Vụ 2'); assert.equal(saved.loaiTt, 'tpb'); assert.equal(saved.yKienKh, 'dongY');
+  assert.equal(clone(api.buildData({...NODE, thongTinBienBan: {itemsSaved: true}}, DAMAGE)).items.length, 0);
+});
+
+test('điền mẫu: ngày, các bên, bảng hạng mục nhân dòng, ô tích [ x ] và thoát ký tự XML', () => {
+  const api = load(), xml = docXml(), data = clone(api.buildData(NODE, DAMAGE));
+  data.ngay = '01/12/2026'; data.gdvPhone = '0917828538'; data.ownerName = 'A & B <C>'; data.yKienKh = 'dongY'; data.yKien = 'Sửa chữa\ntheo báo giá'; data.diaChiSc = 'Thôn 8'; data.soPhuLuc = '1';
+  const out = api.fillReportXml(xml, data), t = text(out);
+  assert.doesNotMatch(t, /\{\{|\}\}/);
+  assert.match(t, /Hôm nay, ngày 01 tháng 12 năm 2026, tại: CÔNG TY TNHH LINH LỰC/);
+  assert.match(t, /Hồ Quang Huy\s*0917828538\s*Bảo hiểm Tasco/); assert.match(t, /A & B <C>\s*Chủ xe/); assert.ok(out.includes('A &amp; B &lt;C&gt;'));
+  assert.match(t, /\[ x \] Xe tham gia VCX tại BH Tasco/); assert.match(t, /\[\s+\] Xe là tài sản bên thứ ba/);
+  assert.match(t, /Biển kiểm soát:\s*48H02485/); assert.match(t, /SK\/SM:\s*RLL1\/ ENB1/); assert.match(t, /Trọng tải\/Số chỗ:\s*0\/ 7/);
+  assert.match(t, /\[ x \] Đồng ý/); assert.match(t, /\[\s+\] Không đồng ý/);
+  assert.match(t, /b\. Ý kiến giải quyết: Sửa chữa\s*theo báo giá/); assert.ok(out.includes('<w:br/>'));
+  assert.match(t, /Đ\/c : Thôn 8/); assert.match(t, /bao gồm 1 phụ lục/);
+  assert.equal((out.match(/Tai xe phải|Ốp bạc pavole phải/g) || []).length, 2);
+  assert.match(t, /1\nTai xe phải\nMóp\nx\n\n\nx\nVụ 1\n/); assert.match(t, /2\nỐp bạc pavole phải\nRách\/thủng\n\nx\nx\n\nVụ 1\n/);
+});
+
+test('điền mẫu: không có hạng mục vẫn giữ một dòng trống, hồ sơ trống không còn ô đánh dấu', () => {
+  const api = load(), xml = docXml(), out = api.fillReportXml(xml, {items: []});
+  assert.doesNotMatch(text(out), /\{\{|\}\}/);
+  assert.equal((out.match(/<w:tr[ >]/g) || []).length, (xml.match(/<w:tr[ >]/g) || []).length);
+});
+
+test('tab BB giám định: ô nhập, bảng hạng mục sửa được, nút lưu và tải; escape HTML', () => {
+  const api = load(), html = api.renderPane({...NODE, thongTinVuTonThat: {...NODE.thongTinVuTonThat, nguyenNhan: '<img src=x onerror=1>'}}, DAMAGE);
+  ['gdvName', 'plate', 'nguyenNhan', 'yKien', 'donViSc', 'soPhuLuc'].forEach(key => assert.match(html, new RegExp('data-bb="' + key + '"')));
+  assert.match(html, /data-bb-radio="loaiTt" value="vcx" checked/); assert.match(html, /data-bb-radio="yKienKh" value="dongY"/);
+  assert.equal((html.match(/data-bb-item/g) || []).length, 2); assert.match(html, /<option value="thay" selected>/);
+  assert.match(html, /damageReportSave\(\)/); assert.match(html, /damageReportDownload\(\)/); assert.match(html, /damageReportAddItem\(\)/);
+  assert.doesNotMatch(html, /<img src=x/); assert.match(html, /&lt;img/);
+});

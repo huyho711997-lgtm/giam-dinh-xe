@@ -48,7 +48,7 @@
       });
       root.querySelectorAll('.rs-pane').forEach(pane => pane.classList.toggle('is-active', pane.dataset.pane === key));
       const search = root.querySelector('.rs-search');
-      if (search) search.hidden = key === 'pool' || key === 'info' || key === 'notice';
+      if (search) search.hidden = ['pool', 'info', 'notice', 'bb'].includes(key);
     }
     window.switchResultsTab = switchResultsTab;
 
@@ -180,6 +180,7 @@
       const tabsMarkup = [
         { key: 'info', label: 'Thông tin hồ sơ', count: null },
         { key: 'notice', label: 'Thông báo tai nạn', count: null },
+        { key: 'bb', label: 'BB giám định', count: null },
         ...GROUP_ORDER.map(key => ({ key, label: GROUP_LABEL[key], count: groupBuckets[key].rows.length })),
         ...(imageResultsSection ? [{ key: 'pool', label: 'Bể ảnh gốc', count: localActiveImageStack.length }] : [])
       ].map(tab => `
@@ -262,13 +263,14 @@
             <section class="rs-main-card">
               <div class="rs-tabs" role="tablist" aria-label="Nhóm nội dung hồ sơ">${tabsMarkup}</div>
               <div class="rs-tab-content">
-                <div class="rs-search" ${['pool', 'info', 'notice'].includes(defaultTab) ? 'hidden' : ''}>
+                <div class="rs-search" ${['pool', 'info', 'notice', 'bb'].includes(defaultTab) ? 'hidden' : ''}>
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                   <input type="text" id="searchHangMucInput" placeholder="Tìm kiếm hạng mục... (VD: cản trước, kính, vè...)" oninput="filterHangMucRows(this.value)" autocomplete="off" />
                 </div>
                 <div id="hangMucEvidenceGroups">
                   <div class="rs-pane ${defaultTab === 'info' ? 'is-active' : ''}" data-pane="info">${infoPaneMarkup}</div>
                   <div class="rs-pane" data-pane="notice">${window.AccidentNotice ? window.AccidentNotice.renderPane(node) : ''}</div>
+                  <div class="rs-pane" data-pane="bb">${window.DamageReport ? window.DamageReport.renderPane(node, groupBuckets.damages.rows.map(({ item }) => item)) : ''}</div>
                   ${GROUP_ORDER.map(paneMarkup).join('')}
                   ${imageResultsSection ? `<div class="rs-pane ${defaultTab === 'pool' ? 'is-active' : ''}" data-pane="pool">${imageResultsSection}</div>` : ''}
                 </div>
@@ -314,7 +316,9 @@
         const dirty = {}, dirtyBoxes = {};
         el.querySelectorAll('[data-an]').forEach(field => { if (field.value !== field.defaultValue) dirty[field.dataset.an] = field.value; });
         el.querySelectorAll('[data-an-box]').forEach(field => { if (field.checked !== field.defaultChecked) dirtyBoxes[field.dataset.anBox] = field.checked; });
+        const bbSnap = window.DamageReport ? window.DamageReport.snapshot() : null;
         el.innerHTML = markup;
+        if (bbSnap) window.DamageReport.restore(el, bbSnap);
         el.querySelectorAll('[data-an]').forEach(field => { if (field.dataset.an in dirty) field.value = dirty[field.dataset.an]; });
         el.querySelectorAll('[data-an-box]').forEach(field => { if (field.dataset.anBox in dirtyBoxes) field.checked = dirtyBoxes[field.dataset.anBox]; });
         if (typeof window.accidentNoticeTouch === 'function') window.accidentNoticeTouch();

@@ -1,0 +1,186 @@
+// Biên bản xác định thiệt hại (biên bản giám định): tab riêng ở trang kết quả hồ sơ.
+// Tự điền từ vụ tổn thất, OCR giấy tờ (cà vẹt) và các hạng mục tổn thất Garage đề xuất; cho sửa tay rồi xuất .docx theo mẫu.
+(function () {
+  const TEMPLATE_URL = 'assets/templates/bien-ban-giam-dinh.docx';
+  const MAX_TEXT = 600;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+  const clean = value => String(value ?? '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim().slice(0, MAX_TEXT);
+  const oneLine = value => clean(value).replace(/\n+/g, ' ');
+  const toast = (message, type) => { if (typeof triggerToast === 'function') triggerToast(message, type || 'success'); };
+  const caseNode = () => (typeof localActiveCaseNode !== 'undefined' ? localActiveCaseNode : null) || {};
+  const caseRef = () => window.activeResultsCaseKey && typeof dbNodeInstance !== 'undefined' && dbNodeInstance ? dbNodeInstance.ref('cases/' + window.activeResultsCaseKey) : null;
+  const pad = n => String(n).padStart(2, '0');
+  const todayText = () => { const d = new Date(); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
+
+  // Các ô thông tin (nhóm hiển thị trên tab). [khóa, nhãn, kiểu: 'area' = nhiều dòng, 'wide' = chiếm cả hàng]
+  const SECTIONS = [
+    ['Thời gian & địa điểm', [['ngay', 'Ngày lập biên bản (dd/mm/yyyy)'], ['place', 'Địa điểm giám định', 'wide']]],
+    ['Các bên tham gia', [['gdvName', 'Giám định viên BH Tasco'], ['gdvPhone', 'SĐT giám định viên'], ['ownerName', 'Chủ xe / lái xe'], ['ownerPhone', 'SĐT chủ xe / lái xe']]],
+    ['Phương tiện bị thiệt hại', [['plate', 'Biển kiểm soát'], ['soKhungMay', 'Số khung / số máy', 'wide'], ['nhanHieu', 'Nhãn hiệu'], ['loaiXe', 'Loại xe'], ['trongTai', 'Trọng tải / Số chỗ'], ['namSx', 'Năm SX'], ['ngayTaiNan', 'Ngày tai nạn'], ['noiTaiNan', 'Nơi tai nạn', 'wide']]],
+    ['Nhận xét & ý kiến', [['nguyenNhan', 'Nguyên nhân thiệt hại', 'area'], ['yKien', 'Ý kiến giải quyết', 'area']]],
+    ['Đơn vị sửa chữa', [['donViSc', 'Đơn vị sửa chữa'], ['sdtSc', 'SĐT liên hệ'], ['diaChiSc', 'Địa chỉ', 'wide'], ['soPhuLuc', 'Số phụ lục đính kèm']]]
+  ];
+  const KEYS = [...SECTIONS.flatMap(section => section[1].map(field => field[0])), 'yKienKhac'];
+  const LOAI_TT = [['vcx', 'Xe tham gia VCX tại BH Tasco'], ['tpb', 'Xe là tài sản bên thứ ba bị thiệt hại']];
+  const Y_KIEN = [['dongY', 'Đồng ý'], ['khongDongY', 'Không đồng ý'], ['khac', 'Ý kiến khác']];
+  const XU_LY = [['sua', 'Sửa chữa'], ['thay', 'Thay thế']], THU_HOI = [['co', 'Có'], ['khong', 'Không']];
+
+  const normPlan = value => /thay/.test(String(value || '')) ? 'thay' : /sua/.test(String(value || '')) ? 'sua' : '';
+  // Hạng mục tổn thất Garage đề xuất -> dòng biên bản. Thay thế mặc định thu hồi vật tư; sửa chữa thì không.
+  function itemsFromCase(list) {
+    return (Array.isArray(list) ? list : []).map(item => {
+      const xuLy = normPlan(item?.phuongAnDeXuat) || 'sua';
+      return {ten: oneLine(item?.tenHangMuc), moTa: oneLine(item?.mucDoHuHong || item?.ghiChuGarage), xuLy, thuHoi: xuLy === 'thay' ? 'co' : 'khong', vu: 'Vụ 1'};
+    }).filter(item => item.ten);
+  }
+  const normItem = item => ({ten: oneLine(item?.ten), moTa: oneLine(item?.moTa), xuLy: normPlan(item?.xuLy) || 'sua', thuHoi: item?.thuHoi === 'co' ? 'co' : 'khong', vu: oneLine(item?.vu) || 'Vụ 1'});
+
+  function baseFromNode(node) {
+    const v = node?.thongTinVuTonThat || {}, read = node?.thongTinGiayTo?.truong || {}, notice = node?.thongTinTaiNan || {}, out = {};
+    const set = (key, value) => { const t = oneLine(value); if (t) out[key] = t; };
+    set('ngay', todayText()); set('place', node?.tenGara); set('donViSc', node?.tenGara);
+    set('gdvName', v.gdht || v.canBoXuLy || node?.nguoiTao?.tenHienThi);
+    set('ownerName', notice.owner || read.owner || v.chuXe); set('ownerPhone', notice.ownerPhone || notice.driverPhone || read.ownerPhone);
+    set('plate', notice.plate || read.plate || v.bienSo || node?.bienSo);
+    set('soKhungMay', [notice.vin || read.vin, read.soMay].filter(Boolean).join('/ ')); set('nhanHieu', read.nhanHieu || v.hangXe); set('loaiXe', read.loaiXe);
+    set('trongTai', read.soCho ? (read.trongTai || '0') + '/ ' + read.soCho : read.trongTai); set('namSx', read.namSx);
+    const when = String(v.ngayVTT || '').match(/\d{1,2}\/\d{1,2}\/\d{4}/); set('ngayTaiNan', when ? when[0] : ''); set('noiTaiNan', notice.diaDiem || v.diaDiemVTT);
+    set('nguyenNhan', notice.dienBien || v.nguyenNhan);
+    const vcx = String(v.vcx || '').toLowerCase();
+    out.loaiTt = vcx && !/^(khong|không|no|-)/.test(vcx) || notice.loaiHinh?.vcx ? 'vcx' : '';
+    return out;
+  }
+  // Gộp: dữ liệu hồ sơ < chỉnh sửa tay đã lưu (thongTinBienBan). items: lấy từ danh sách hạng mục tổn thất nếu chưa lưu.
+  function buildData(node, damageItems) {
+    const saved = node?.thongTinBienBan || {}, base = baseFromNode(node), data = {};
+    KEYS.forEach(key => { data[key] = saved[key] !== undefined ? clean(saved[key]) : base[key] || ''; });
+    data.loaiTt = saved.loaiTt !== undefined ? saved.loaiTt : base.loaiTt || '';
+    data.yKienKh = saved.yKienKh || '';
+    const savedItems = saved.itemsSaved ? (Array.isArray(saved.items) ? saved.items : Object.values(saved.items || {})) : null;
+    data.items = (savedItems || itemsFromCase(damageItems)).map(normItem);
+    return data;
+  }
+
+  // ---- Điền vào document.xml bằng ô đánh dấu {{khóa}} ----
+  const textRun = text => esc(text).replace(/\r?\n/g, '</w:t><w:br/><w:t xml:space="preserve">');
+  const mark = on => on ? '[ x ]' : '[   ]';
+  function fillReportXml(xml, data) {
+    data = data || {};
+    const date = String(data.ngay || '').match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/) || [];
+    const fields = {
+      day: date[1] ? pad(Number(date[1])) : '...', month: date[2] ? pad(Number(date[2])) : '...', year: date[3] || '...',
+      ...Object.fromEntries(KEYS.map(key => [key, data[key]])),
+      'box:loaiVcx': mark(data.loaiTt === 'vcx'), 'box:loaiTpb': mark(data.loaiTt === 'tpb'),
+      'box:dongY': mark(data.yKienKh === 'dongY'), 'box:khongDongY': mark(data.yKienKh === 'khongDongY'), 'box:khac': mark(data.yKienKh === 'khac')
+    };
+    const fill = (text, extra) => text.replace(/\{\{([A-Za-z:.]+)\}\}/g, (all, key) => {
+      const value = key in (extra || {}) ? extra[key] : fields[key];
+      return value === undefined ? '' : textRun(String(value ?? ''));
+    });
+    const items = (data.items || []).map(normItem);
+    // Dòng mẫu của bảng hạng mục được nhân bản cho từng hạng mục; không có hạng mục thì để lại một dòng trống.
+    const rowPattern = /<w:tr[ >](?:(?!<\/w:tr>)[\s\S])*?\{\{it\.stt\}\}[\s\S]*?<\/w:tr>/;
+    const rowXml = (String(xml).match(rowPattern) || [''])[0];
+    const rows = (items.length ? items : [null]).map((item, index) => fill(rowXml, item ? {
+      'it.stt': String(index + 1), 'it.ten': item.ten, 'it.moTa': item.moTa, 'it.sua': item.xuLy === 'sua' ? 'x' : '', 'it.thay': item.xuLy === 'thay' ? 'x' : '',
+      'it.co': item.thuHoi === 'co' ? 'x' : '', 'it.khong': item.thuHoi === 'khong' ? 'x' : '', 'it.vu': item.vu
+    } : {'it.stt': '', 'it.ten': '', 'it.moTa': '', 'it.sua': '', 'it.thay': '', 'it.co': '', 'it.khong': '', 'it.vu': ''})).join('');
+    return fill(String(xml).replace(rowPattern, () => rows));
+  }
+  async function buildReportBlob(data) {
+    if (typeof JSZip === 'undefined') throw new Error('Thiếu thư viện JSZip.');
+    const response = await fetch(TEMPLATE_URL + '?v=1');
+    if (!response.ok) throw new Error('Không tải được mẫu biên bản giám định.');
+    const zip = await JSZip.loadAsync(await response.arrayBuffer()), file = zip.file('word/document.xml');
+    if (!file) throw new Error('Mẫu biên bản giám định không hợp lệ.');
+    zip.file('word/document.xml', fillReportXml(await file.async('string'), data));
+    return zip.generateAsync({type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  }
+
+  // ---- Giao diện tab ----
+  let lastItems = [];
+  const options = (list, current) => list.map(([value, label]) => '<option value="' + value + '"' + (value === current ? ' selected' : '') + '>' + label + '</option>').join('');
+  function itemRow(item, index) {
+    return '<tr data-bb-item><td class="bb-no">' + (index + 1) + '</td>'
+      + '<td><input type="text" data-k="ten" value="' + esc(item.ten) + '" placeholder="Chi tiết thiệt hại" autocomplete="off"></td>'
+      + '<td><input type="text" data-k="moTa" value="' + esc(item.moTa) + '" placeholder="Móp, rách, nứt…" autocomplete="off"></td>'
+      + '<td><select data-k="xuLy">' + options(XU_LY, item.xuLy) + '</select></td>'
+      + '<td><select data-k="thuHoi">' + options(THU_HOI, item.thuHoi) + '</select></td>'
+      + '<td><input type="text" data-k="vu" value="' + esc(item.vu) + '" autocomplete="off"></td>'
+      + '<td><button type="button" class="bb-del" onclick="damageReportRemoveItem(this)" aria-label="Xóa hạng mục" title="Xóa hạng mục">×</button></td></tr>';
+  }
+  const radios = (name, list, current) => '<div class="an-chips">' + list.map(([value, label]) => '<label class="an-chip"><input type="radio" name="' + name + '" data-bb-radio="' + name + '" value="' + value + '"' + (value === current ? ' checked' : '') + '><b>' + label + '</b></label>').join('') + '</div>';
+  function renderPane(node, damageItems) {
+    lastItems = Array.isArray(damageItems) ? damageItems : lastItems;
+    const data = buildData(node, lastItems), saved = node?.thongTinBienBan;
+    const hint = saved ? 'Đã lưu chỉnh sửa biên bản' + (saved.at ? ' lúc ' + new Date(saved.at).toLocaleString('vi-VN') : '') + '. Có thể sửa tiếp trước khi tải.'
+      : 'Biên bản được điền sẵn từ vụ tổn thất, giấy tờ xe và các hạng mục Garage đề xuất. Hãy kiểm tra, bổ sung ô còn trống rồi tải.';
+    const field = ([key, label, kind]) => '<label class="an-field' + (kind === 'wide' || kind === 'area' ? ' is-wide' : '') + (data[key] ? ' is-filled' : '') + '"><span>' + label + '</span>'
+      + (kind === 'area' ? '<textarea data-bb="' + key + '" rows="3" placeholder="Chưa có">' + esc(data[key]) + '</textarea>' : '<input type="text" data-bb="' + key + '" value="' + esc(data[key]) + '" placeholder="Chưa có" autocomplete="off">') + '</label>';
+    const sections = SECTIONS.map(([title, fields], index) => {
+      const extra = title === 'Phương tiện bị thiệt hại' ? '<div class="an-field is-wide"><span>Đối tượng giám định</span>' + radios('loaiTt', LOAI_TT, data.loaiTt) + '</div>' : '';
+      return '<section class="an-card"><header><span class="an-ico bb-ico">' + String(index + 1) + '</span><h4>' + title + '</h4><em>0' + (index + 1) + '</em></header><div class="an-grid">' + extra + fields.map(field).join('') + '</div></section>';
+    });
+    const itemsCard = '<section class="an-card"><header><span class="an-ico bb-ico">3</span><h4>Hạng mục giám định</h4><em>' + pad(data.items.length) + '</em></header><div class="bb-items">'
+      + '<table class="bb-table"><thead><tr><th>STT</th><th>Chi tiết thiệt hại</th><th>Mô tả thiệt hại</th><th>Giải quyết</th><th>Thu hồi vật tư</th><th>Vụ tổn thất</th><th></th></tr></thead><tbody id="bbItems">'
+      + data.items.map(itemRow).join('') + '</tbody></table><div class="bb-add"><button type="button" class="rs-btn" onclick="damageReportAddItem()">+ Thêm hạng mục</button></div></div></section>';
+    const opinion = '<section class="an-card"><header><span class="an-ico bb-ico">4</span><h4>Ý kiến khách hàng</h4><em>05</em></header><div class="an-grid"><div class="an-field is-wide"><span>Khách hàng</span>' + radios('yKienKh', Y_KIEN, data.yKienKh) + '</div>'
+      + field(['yKienKhac', 'Nội dung ý kiến khác', 'wide']) + '</div></section>';
+    // Thứ tự theo biên bản: thời gian, các bên, phương tiện, hạng mục, nhận xét, ý kiến KH, đơn vị sửa chữa
+    const ordered = [sections[0], sections[1], sections[2], itemsCard, sections[3], opinion, sections[4]].join('');
+    return '<div class="bb-bar"><p id="bbStatus" class="an-status" role="status" aria-live="polite">' + esc(hint) + '</p>'
+      + '<div class="bb-actions"><button type="button" class="rs-btn an-action-btn" onclick="damageReportSave()"><span>Lưu</span></button>'
+      + '<button type="button" class="rs-btn rs-btn-primary an-download-btn" onclick="damageReportDownload()" aria-label="Tải biên bản giám định (.docx)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg><span>Tải biên bản</span><small>DOCX</small></button></div></div>'
+      + '<div class="an-form bb-form" oninput="damageReportTouch()">' + ordered + '</div>';
+  }
+  function readFormRaw() { return readForm(true); }
+  function readForm(keepEmpty) {
+    const data = {};
+    document.querySelectorAll('[data-bb]').forEach(el => { data[el.dataset.bb] = clean(el.value); });
+    ['loaiTt', 'yKienKh'].forEach(name => { const on = document.querySelector('[data-bb-radio="' + name + '"]:checked'); data[name] = on ? on.value : ''; });
+    data.items = [...document.querySelectorAll('#bbItems [data-bb-item]')].map(tr => {
+      const get = key => tr.querySelector('[data-k="' + key + '"]')?.value;
+      return normItem({ten: get('ten'), moTa: get('moTa'), xuLy: get('xuLy'), thuHoi: get('thuHoi'), vu: get('vu')});
+    }).filter(item => keepEmpty || item.ten);
+    return data;
+  }
+  function renumber() {
+    document.querySelectorAll('#bbItems .bb-no').forEach((cell, index) => { cell.textContent = String(index + 1); });
+  }
+  function addItem() {
+    const body = document.getElementById('bbItems'); if (!body) return;
+    body.insertAdjacentHTML('beforeend', itemRow({ten: '', moTa: '', xuLy: 'sua', thuHoi: 'khong', vu: 'Vụ 1'}, body.children.length));
+    body.lastElementChild.querySelector('input')?.focus();
+  }
+  function removeItem(button) { button.closest('[data-bb-item]')?.remove(); renumber(); }
+  let dirty = false;
+  function touch() { dirty = true; document.querySelectorAll('[data-bb]').forEach(el => el.closest('.an-field')?.classList.toggle('is-filled', !!el.value.trim())); }
+  // Giữ chỉnh sửa dở (chưa lưu) khi trang kết quả vẽ lại theo dữ liệu realtime.
+  const snapshot = () => dirty && document.getElementById('bbItems') ? readFormRaw() : null;
+  function restore(root, snap) {
+    if (!snap || !root) return;
+    root.querySelectorAll('[data-bb]').forEach(el => { if (el.dataset.bb in snap) el.value = snap[el.dataset.bb]; });
+    ['loaiTt', 'yKienKh'].forEach(name => root.querySelectorAll('[data-bb-radio="' + name + '"]').forEach(el => { el.checked = el.value === snap[name]; }));
+    const body = root.querySelector('#bbItems'); if (body) body.innerHTML = snap.items.map(itemRow).join('');
+    dirty = true; touch();
+  }
+  const setStatus = message => { const el = document.getElementById('bbStatus'); if (el) el.textContent = message; };
+  async function save(silent) {
+    const ref = caseRef(); if (!ref) return;
+    const data = readForm(); data.itemsSaved = true; data.at = Date.now();
+    await ref.child('thongTinBienBan').set(data); dirty = false;
+    if (!silent) toast('Đã lưu biên bản giám định.');
+  }
+  async function download() {
+    try {
+      setStatus('Đang tạo file…');
+      const data = readForm(), blob = await buildReportBlob(data);
+      save(true).catch(() => {});
+      const name = 'Bien-ban-giam-dinh-' + (String(data.plate || 'xe').replace(/[^\w\-]+/g, '') || 'xe') + '.docx', url = URL.createObjectURL(blob), link = document.createElement('a');
+      link.href = url; link.download = name; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setStatus('Đã tải ' + name);
+    } catch (error) { setStatus(error.message); toast(error.message, 'warning'); }
+  }
+  Object.assign(window, {damageReportSave: () => save(false).catch(error => toast('Không lưu được biên bản: ' + (error.message || error), 'warning')), damageReportDownload: download, damageReportAddItem: addItem, damageReportRemoveItem: removeItem, damageReportTouch: touch});
+  window.DamageReport = {buildData, baseFromNode, itemsFromCase, fillReportXml, buildReportBlob, renderPane, snapshot, restore, KEYS};
+})();

@@ -362,3 +362,21 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 .an-set-switch input:checked + .an-set-track i { transform:translateX(18px); }
 .an-set-switch:has(input:focus-visible) { box-shadow:0 0 0 3px color-mix(in srgb,var(--rs-gold) 38%,transparent); }
 @media (max-width:640px) { .an-set-box { max-height:100%; border-radius:0; height:100%; } .an-set-body { padding:16px; } }
+
+/* ---- Tab BB giám định ---- */
+.results-page .bb-bar { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
+.results-page .bb-bar .an-status { flex:1 1 320px; margin:0; }
+.results-page .bb-actions { display:flex; gap:8px; align-items:center; }
+.results-page .bb-ico { font-size:13px; font-weight:800; font-style:normal; }
+.results-page .bb-items { min-width:0; overflow-x:auto; }
+.results-page .bb-table { width:100%; border-collapse:separate; border-spacing:0 8px; min-width:640px; }
+.results-page .bb-table th { padding:0 8px 2px; color:var(--rs-muted); font-size:10.5px; font-weight:800; text-align:left; letter-spacing:.04em; text-transform:uppercase; }
+.results-page .bb-table td { padding:0 4px; vertical-align:middle; }
+.results-page .bb-table td:first-child { width:34px; padding-left:8px; }
+.results-page .bb-no { color:color-mix(in srgb,var(--rs-gold) 60%,var(--rs-muted)); font-size:12px; font-weight:800; text-align:center; }
+.results-page .bb-table input, .results-page .bb-table select { width:100%; min-height:38px; padding:0 10px; border:1px solid var(--rs-line); border-radius:10px; background:var(--rs-soft); color:var(--rs-ink); font:inherit; font-size:13px; font-weight:600; }
+.results-page .bb-table input:focus, .results-page .bb-table select:focus { outline:0; border-color:var(--rs-gold); background:var(--rs-paper); box-shadow:0 0 0 3px color-mix(in srgb,var(--rs-gold) 20%,transparent); }
+.results-page .bb-del { width:30px; height:30px; border:1px solid var(--rs-line); border-radius:50%; background:transparent; color:var(--rs-muted); font-size:16px; line-height:1; cursor:pointer; }
+.results-page .bb-del:hover { border-color:#d94a48; color:#d94a48; }
+.results-page .bb-add { margin-top:6px; }
+.results-page .bb-form .an-field:not(.is-filled) input[data-bb], .results-page .bb-form .an-field:not(.is-filled) textarea[data-bb] { border-style:dashed; border-color:color-mix(in srgb,var(--rs-gold) 38%,var(--rs-line)); }
