@@ -17,6 +17,8 @@ body.light-mode .results-page {
 }
 /* Toàn màn hình: phủ kín cửa sổ như form chỉnh sửa hồ sơ bồi thường. */
 body:has(.results-page) { overflow:hidden; }
+/* Trang Kết quả đối chiếu: ẩn nút và khung trợ lý AI nổi (che góc dưới phải của form) */
+body:has(.results-page) #tasco-ai-btn, body:has(.results-page) #tasco-ai-panel { display:none !important; }
 .results-page.portal-shell { position:fixed; inset:0; z-index:7000; display:flex; flex-direction:column; left:0; width:100vw; max-width:none !important; height:100dvh; min-height:0; margin:0; padding:0 !important; overflow:hidden !important; background:var(--rs-bg); box-sizing:border-box; }
 .results-page * { box-sizing:border-box; }
 
