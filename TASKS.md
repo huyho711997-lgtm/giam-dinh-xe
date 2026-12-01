@@ -15,6 +15,7 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 
 | Mã Task | Tiêu đề / Nhiệm vụ | Phân hệ / File ảnh hưởng | Agent phụ trách | Trạng thái | Cập nhật lần cuối |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **TASK-011** | Tab Thông tin hồ sơ ở trang Kết quả đối chiếu chuyển sang bố cục hàng ngang như Thông báo tai nạn | `js/features/workshop/results.js`, `css/workshop-results-premium.css`, `index.html`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 | **TASK-010** | Chuyển giao diện thông báo tai nạn sang bố cục hàng | `css/workshop-results-premium.css`, `index.html`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **TASK-009** | Phủ kín khung camera và đưa nút hạng mục kế lên trên | `index.html`, `css/administration.css`, `js/features/evidence/camera.js`, `tests/codex-garage-camera.test.mjs`, `docs/CODEX-HANDOFF.md`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **TASK-008** | Giữ hướng camera khi nghiêng máy xuống đất | `js/features/evidence/camera.js`, `index.html`, `tests/codex-garage-camera.test.mjs`, `docs/CODEX-HANDOFF.md`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
