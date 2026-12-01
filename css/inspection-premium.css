@@ -153,12 +153,6 @@ body.light-mode .inspection-page {
 
 /* Phương tiện & Garage */
 .inspection-page .inspection-vehicle { display:flex; align-items:center; gap:12px; min-width:0; }
-.inspection-page .inspection-avatar {
-  display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px;
-  border:1px solid color-mix(in srgb,var(--ip-gold) 18%,var(--ip-line)); border-radius:12px;
-  color:var(--ip-gold); background:var(--ip-gold-soft);
-}
-.inspection-page .inspection-avatar svg { width:19px; height:19px; }
 .inspection-page .inspection-vehicle-copy { min-width:0; }
 .inspection-page .inspection-plate-line { display:flex; align-items:center; gap:7px; min-width:0; }
 .inspection-page .inspection-plate {
@@ -315,7 +309,6 @@ body.light-mode .inspection-page {
 @media (max-width:720px) {
   .inspection-page .inspection-hero-actions { width:100%; }
   .inspection-page .inspection-create { width:100%; justify-content:center; }
-  .inspection-page .inspection-avatar { width:36px; height:36px; flex-basis:36px; border-radius:11px; }
   .inspection-page .inspection-plate { font-size:13px; }
   .inspection-page .inspection-evidence-ring { width:36px; height:36px; flex-basis:36px; }
   .inspection-page .inspection-toolbar .transfer-register-controls { flex-wrap:wrap; gap:8px; }
