@@ -92,3 +92,13 @@ test('Nút hạng mục kế nằm phía trên điều khiển và video phủ k
  const html=source('index.html'),css=source('css/administration.css');const footer=html.slice(html.indexOf('<div class="camera-footer">'),html.indexOf('<!-- Custom In-App Camera Modal -->')+5000);
  assert.ok(footer.indexOf('id="btnCameraNextItem"')>=0);assert.ok(footer.indexOf('id="btnCameraNextItem"')<footer.indexOf('class="camera-controls"'));assert.match(css,/#customCameraVideo\s*\{[^}]*object-fit:cover/);
 });
+
+
+test('xóa ảnh chỉ ghi danh sách ảnh của hạng mục, không ghi đè mô tả và phương án',async()=>{
+ const writes=[];const item={hinhAnhGarage:['a','b'],mucDoHuHong:'Trầy xước',phuongAnDeXuat:'sua_chua'};
+ const c=context({localActiveRequestedItems:[item],localActiveCaseNode:{idCa:'case1'},normalizeEvidenceImageUrls:i=>[...i.hinhAnhGarage],showConfirmModal:async()=>true,dbNodeInstance:{ref:path=>({set:async value=>writes.push({path,value})})},refreshGarageProgressUI:()=>{},triggerToast:()=>{}});
+ load(c,'js/features/evidence/uploads.js');c.refreshSingleEvidenceCard=()=>{};
+ await c.removeGarageEvidenceImage(0,0);
+ assert.equal(writes.length,1);assert.equal(writes[0].path,'cases/case1/hangMucYeuCauAnh/0/hinhAnhGarage');assert.equal(writes[0].value.join(','),'b');
+ assert.equal(item.mucDoHuHong,'Trầy xước');assert.equal(item.phuongAnDeXuat,'sua_chua');
+});

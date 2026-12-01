@@ -123,11 +123,14 @@
             <td data-label="Hạng mục" class="rs-col-item">
               ${getCategoryBadgeMarkup(item.tenHangMuc, item.taoBoiGara)}
               <strong class="rs-item-name">${escapeHtmlOutput(item.tenHangMuc || `Hạng mục ${index+1}`)}</strong>
-              ${item.mucDoHuHong ? `<div class="rs-meta is-level">${ICON_WARN}<span>Mức độ: ${escapeHtmlOutput(item.mucDoHuHong)}</span></div>` : ''}
-              ${proposal}
             </td>
             <td data-label="Hình ảnh minh chứng">${urls.length ? renderThumbs(urls, index) : '<span class="rs-empty">Garage chưa cung cấp ảnh</span>'}</td>
-            <td data-label="Ghi chú" class="rs-col-note"><div class="rs-note">${item.ghiChuGarage ? escapeHtmlOutput(item.ghiChuGarage) : '<span class="rs-empty">Không có ghi chú</span>'}</div></td>
+            <td data-label="Thông tin Garage" class="rs-col-note">
+              ${item.mucDoHuHong ? `<div class="rs-meta is-level">${ICON_WARN}<span>Mô tả tổn thất: ${escapeHtmlOutput(item.mucDoHuHong)}</span></div>` : ''}
+              ${proposal}
+              ${item.ghiChuGarage && item.ghiChuGarage !== item.mucDoHuHong ? `<div class="rs-note">${escapeHtmlOutput(item.ghiChuGarage)}</div>` : ''}
+              ${!item.mucDoHuHong && !item.phuongAnDeXuat && !item.ghiChuGarage ? '<span class="rs-empty">Chưa có thông tin</span>' : ''}
+            </td>
             <td data-label="Thao tác" class="rs-col-act">${urls.length ? `<button type="button" class="rs-btn" onclick="downloadCategoryImages(${index})">${ICON_DOWNLOAD}<span>Tải về (${urls.length})</span></button>` : '<span class="rs-empty">—</span>'}</td>
           </tr>`;
       };
@@ -163,7 +166,7 @@
                     <th class="rs-col-num">#</th>
                     <th class="rs-col-item">Hạng mục yêu cầu</th>
                     <th>Hình ảnh minh chứng từ Garage</th>
-                    <th class="rs-col-note">Ghi chú của Gara</th>
+                    <th class="rs-col-note">Thông tin Garage</th>
                     <th class="rs-col-act">Thao tác</th>
                   </tr>
                 </thead>
@@ -222,7 +225,7 @@
             </button>
             <div class="rs-topbar-copy">
               <span class="rs-eyebrow">Hồ sơ giám định · Xe cơ giới</span>
-              <h1>Kết quả đối chiếu Garage</h1>
+              <h1>Hồ sơ giám định từ xa</h1>
             </div>
             ${window.AccidentNotice ? window.AccidentNotice.renderActions() : ''}
             ${completedEvidenceItems > 0 ? `<button type="button" class="rs-btn rs-btn-primary" onclick="downloadAllCategoriesZip()">${ICON_DOWNLOAD}<span>Tải toàn bộ ảnh (.ZIP)</span></button>` : ''}

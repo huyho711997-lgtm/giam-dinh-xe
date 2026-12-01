@@ -143,7 +143,7 @@
         const newUrls = await Promise.all(uploadPromises);
         
         localActiveRequestedItems[requestIndex].hinhAnhGarage = [...currentUrls, ...newUrls];
-        await dbNodeInstance.ref(`cases/${localActiveCaseNode.idCa}/hangMucYeuCauAnh`).set(localActiveRequestedItems);
+        await dbNodeInstance.ref(`cases/${localActiveCaseNode.idCa}/hangMucYeuCauAnh/${requestIndex}/hinhAnhGarage`).set(localActiveRequestedItems[requestIndex].hinhAnhGarage);
         setEvidenceUploadUI(requestIndex, true, `\u0110\u00e3 l\u01b0u`, 100);
         refreshSingleEvidenceCard(requestIndex);
         refreshGarageProgressUI();
@@ -170,7 +170,7 @@
       urls.splice(imageIndex,1);
       item.hinhAnhGarage = urls;
       try {
-        await dbNodeInstance.ref(`cases/${localActiveCaseNode.idCa}/hangMucYeuCauAnh`).set(localActiveRequestedItems);
+        await dbNodeInstance.ref(`cases/${localActiveCaseNode.idCa}/hangMucYeuCauAnh/${requestIndex}/hinhAnhGarage`).set(item.hinhAnhGarage);
         refreshSingleEvidenceCard(requestIndex);
         refreshGarageProgressUI();
         triggerToast('Đã xóa ảnh khỏi hồ sơ.', 'warning');

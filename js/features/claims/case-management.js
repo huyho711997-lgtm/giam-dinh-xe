@@ -387,6 +387,21 @@
     /****************************************************
      * PARALLEL ASYNC STREAM CORE PROCESSING UPLOADER
      ****************************************************/
+    function rebuildRequestedEvidence(draft, existingItems) {
+      return draft.filter(item => String(item.tenHangMuc || '').trim()).map((item, index) => {
+        const itemName = item.tenHangMuc.trim();
+        const catKey = item.phanLoai || getCategoryGroupInfo(itemName).key || 'damages';
+        const existingItem = existingItems.find(ex => ex.tenHangMuc === itemName);
+        return {
+          ...(existingItem || {}),
+          tenHangMuc: itemName,
+          phanLoai: catKey,
+          thuTu: index + 1,
+          hinhAnhGarage: existingItem ? (existingItem.hinhAnhGarage || []) : []
+        };
+      });
+    }
+
     function caseStatusAfterEdit(caseEntity) {
       return caseEntity?.trangThai === STATUS_COMPLETED ? STATUS_COMPLETED : STATUS_PENDING;
     }
@@ -418,19 +433,7 @@
             ? (Array.isArray(caseEntity.hangMucYeuCauAnh) ? caseEntity.hangMucYeuCauAnh : Object.values(caseEntity.hangMucYeuCauAnh))
             : [];
             
-          const requestedEvidenceNodes = caseRequestedItemsDraft
-            .filter(item => String(item.tenHangMuc || '').trim())
-            .map((item, index) => {
-              const itemName = item.tenHangMuc.trim();
-              const catKey = item.phanLoai || getCategoryGroupInfo(itemName).key || 'damages';
-              const existingItem = existingRequestedList.find(ex => ex.tenHangMuc === itemName);
-              return {
-                tenHangMuc: itemName,
-                phanLoai: catKey,
-                thuTu: index + 1,
-                hinhAnhGarage: existingItem ? (existingItem.hinhAnhGarage || []) : []
-              };
-            });
+          const requestedEvidenceNodes = rebuildRequestedEvidence(caseRequestedItemsDraft, existingRequestedList);
 
           // Việc chỉnh sửa không tự hoàn thành hoặc mở lại liên kết sau khi Garage đã gửi.
           const newStatus = caseStatusAfterEdit(caseEntity);

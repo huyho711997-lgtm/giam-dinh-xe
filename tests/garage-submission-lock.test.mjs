@@ -52,3 +52,23 @@ test('thông tin hồ sơ là tab mặc định kể cả khi có ảnh và hạ
     assert.doesNotMatch(html, /class="rs-pane rs-group is-active"/);
   }
 });
+
+
+test('chỉnh sửa hồ sơ giữ phương án, mô tả, ảnh và ghi chú của Garage', () => {
+  const c=context({getCategoryGroupInfo:()=>({key:'damages'})});
+  vm.runInContext(source('js/features/claims/case-management.js'),c);
+  const prior={tenHangMuc:'Cửa xe',hinhAnhGarage:['anh.jpg'],mucDoHuHong:'Trầy xước',phuongAnDeXuat:'sua_chua',ghiChuGarage:'Ghi chú',taoBoiGara:true};
+  const updated=c.rebuildRequestedEvidence([{tenHangMuc:'Cửa xe',phanLoai:'damages'}],[prior]);
+  assert.equal(updated[0].mucDoHuHong,'Trầy xước'); assert.equal(updated[0].phuongAnDeXuat,'sua_chua');
+  assert.equal(updated[0].ghiChuGarage,'Ghi chú'); assert.equal(updated[0].taoBoiGara,true); assert.equal(updated[0].hinhAnhGarage[0],'anh.jpg');
+});
+
+test('kết quả hiển thị mô tả và phương án Garage theo từng hạng mục', () => {
+  const c=context({localActiveImageStack:[],localActiveRequestedItems:[{tenHangMuc:'Cửa xe',mucDoHuHong:'Trầy xước',phuongAnDeXuat:'sua_chua',ghiChuGarage:'Ghi chú'}],localActiveCaseNode:{},
+    normalizeEvidenceImageUrls:()=>[], escapeHtmlOutput:x=>String(x),escapeAttributeData:x=>String(x),formatCaseTimestamp:()=>({date:'-',time:'-'}),
+    getCategoryGroupInfo:()=>({key:'damages'}),getCategoryBadgeMarkup:()=>'',document:{addEventListener(){}}});
+  vm.runInContext(source('js/features/workshop/results.js'),c);
+  const html=c.buildResultDetailMarkup('close()');
+  assert.match(html,/Hồ sơ giám định từ xa/);assert.match(html,/Mô tả tổn thất: Trầy xước/);assert.match(html,/Đề xuất: Sửa chữa/);assert.match(html,/Ghi chú/);
+  assert.doesNotMatch(html,/Chưa có thông tin/);
+});
