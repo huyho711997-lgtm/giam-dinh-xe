@@ -2027,7 +2027,7 @@ body.light-mode .collection-guide-preview iframe { background: #eae8e1; color-sc
       50% { top: 100%; opacity: 1; }
       100% { top: 0%; opacity: 0.3; }
     }
-    .premium-lightbox { position: fixed; inset: 0; z-index: 6000; display: none; place-items: center; padding: 20px; opacity: 0; background: rgba(2,4,7,.96); backdrop-filter: blur(18px); transition: opacity .2s ease; }
+    .premium-lightbox { position: fixed; inset: 0; z-index: 100000; display: none; place-items: center; padding: 20px; opacity: 0; background: rgba(2,4,7,.96); backdrop-filter: blur(18px); transition: opacity .2s ease; }
     .premium-lightbox.show { display: grid; opacity: 1; touch-action:pan-x pan-y; }
     .premium-lightbox > #lightboxImg { touch-action:none; }
     .premium-lightbox.is-gesturing > #lightboxImg { transition:none; }
