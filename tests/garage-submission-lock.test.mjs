@@ -36,3 +36,19 @@ test('trạng thái chi tiết dùng nhãn như danh sách giám định', () =>
   const s=source('js/features/workshop/results.js');
   assert.match(s,/node\.trangThai === STATUS_COMPLETED \? 'Đã giám định' : 'Chờ giám định'/);
 });
+
+
+test('thông tin hồ sơ là tab mặc định kể cả khi có ảnh và hạng mục', () => {
+  const c = context({localActiveImageStack:[], localActiveRequestedItems:[], localActiveCaseNode:{},
+    normalizeEvidenceImageUrls:item=>item.urls || [], escapeHtmlOutput:x=>String(x), escapeAttributeData:x=>String(x),
+    formatCaseTimestamp:()=>({date:'-',time:'-'}), getCategoryGroupInfo:()=>({key:'overall'}), getCategoryBadgeMarkup:()=>'', document:{addEventListener(){}}});
+  vm.runInContext(source('js/features/workshop/results.js'), c);
+  for (const items of [[], [{tenHangMuc:'Xe',urls:['photo.jpg']}]]) {
+    c.localActiveRequestedItems=items;
+    const html=c.buildResultDetailMarkup('close()');
+    assert.match(html, /class="rs-tab is-active"[^>]*data-tab="info"[^>]*aria-selected="true"/);
+    assert.match(html, /class="rs-pane is-active" data-pane="info"/);
+    assert.match(html, /class="rs-search" hidden/);
+    assert.doesNotMatch(html, /class="rs-pane rs-group is-active"/);
+  }
+});

@@ -141,8 +141,7 @@
         bucket.info = bucket.info || info;
         bucket.rows.push({ item, index });
       });
-      const firstFilled = GROUP_ORDER.find(key => groupBuckets[key].rows.length);
-      const defaultTab = firstFilled || (imageResultsSection ? 'pool' : 'overall');
+      const defaultTab = 'info';
 
       const paneMarkup = key => {
         const { info, rows } = groupBuckets[key];
@@ -216,7 +215,7 @@
       })();
 
       return `
-        <div class="portal-shell results-page" role="dialog" aria-modal="true" aria-label="Chi tiết hồ sơ giám định">
+        <div class="portal-shell results-page" data-results-case="${escapeAttributeData(node.idCa || node.id || '')}" role="dialog" aria-modal="true" aria-label="Chi tiết hồ sơ giám định">
           <header class="rs-topbar">
             <button type="button" class="rs-back" aria-label="Quay lại danh sách hồ sơ" onclick="${backAction}">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
@@ -260,12 +259,12 @@
             <section class="rs-main-card">
               <div class="rs-tabs" role="tablist" aria-label="Nhóm nội dung hồ sơ">${tabsMarkup}</div>
               <div class="rs-tab-content">
-                <div class="rs-search" ${defaultTab === 'pool' ? 'hidden' : ''}>
+                <div class="rs-search" ${['pool', 'info', 'notice'].includes(defaultTab) ? 'hidden' : ''}>
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                   <input type="text" id="searchHangMucInput" placeholder="Tìm kiếm hạng mục... (VD: cản trước, kính, vè...)" oninput="filterHangMucRows(this.value)" autocomplete="off" />
                 </div>
                 <div id="hangMucEvidenceGroups">
-                  <div class="rs-pane" data-pane="info">${infoPaneMarkup}</div>
+                  <div class="rs-pane ${defaultTab === 'info' ? 'is-active' : ''}" data-pane="info">${infoPaneMarkup}</div>
                   <div class="rs-pane" data-pane="notice">${window.AccidentNotice ? window.AccidentNotice.renderPane(node) : ''}</div>
                   ${GROUP_ORDER.map(paneMarkup).join('')}
                   ${imageResultsSection ? `<div class="rs-pane ${defaultTab === 'pool' ? 'is-active' : ''}" data-pane="pool">${imageResultsSection}</div>` : ''}
@@ -278,7 +277,11 @@
 
     function renderPortalResultReadOnlyView(renderMode) {
       if (!localActiveImageStack.length && !localActiveRequestedItems.length) return renderErrorLayoutState('Không thể cấu trúc dữ liệu kết quả của hồ sơ.');
+      const previousPage = rootContainer.querySelector('.results-page');
+      const currentCase = String(localActiveCaseNode?.idCa || localActiveCaseNode?.id || '');
+      const previousTab = previousPage?.dataset.resultsCase === currentCase ? previousPage.querySelector('.rs-tab.is-active')?.dataset.tab : null;
       rootContainer.innerHTML = buildResultDetailMarkup("navigateHeaderTab('list')");
+      if (previousTab) rootContainer.querySelector(`.rs-tab[data-tab="${previousTab}"]`)?.click();
       if (renderMode === 'result') updateAdjusterSummaryStats();
       initializeSidebarCollapse();
     }
