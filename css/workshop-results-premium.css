@@ -131,7 +131,7 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 .results-page .rs-table .rs-col-note { width:220px; }
 .results-page .rs-table .rs-col-act { width:130px; text-align:right; }
 .results-page .rs-num { display:inline-grid; place-items:center; width:32px; height:32px; border:1px solid var(--rs-line); border-radius:10px; background:var(--rs-gold-bg); color:var(--rs-gold); font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; }
-.results-page .rs-item-name { display:block; margin-top:3px; color:var(--rs-ink); font-size:13.5px; font-weight:750; line-height:1.4; }
+.results-page .rs-item-name { display:block; margin-top:3px; color:var(--rs-ink); font-size:12px; font-weight:750; line-height:1.4; }
 .results-page .rs-meta { display:flex; align-items:center; gap:5px; margin-top:5px; font-size:11px; font-weight:750; }
 .results-page .rs-meta.is-level { color:var(--rs-gold); }
 .results-page .rs-meta.is-repair { color:#5b9bd5; }
