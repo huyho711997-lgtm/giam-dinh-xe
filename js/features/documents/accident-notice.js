@@ -259,24 +259,49 @@
       setStatus('Đã tải ' + name, false);
     } catch (error) { setStatus(error.message, false); toast(error.message, 'warning'); }
   }
+  const ICONS = {
+    car: '<path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 16v2M17 16v2"/><circle cx="8" cy="13" r="1"/><circle cx="16" cy="13" r="1"/>',
+    user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'
+  };
+  const icon = name => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+  const SECTION_ICON = ['car', 'user', 'shield', 'alert'];
   function renderPane(node) {
-    const data = buildData(node), urls = documentUrls(), read = node?.thongTinGiayTo;
-    const hint = !urls.length ? 'Garage chưa tải giấy tờ xe. Thông báo được điền từ thông tin vụ tổn thất; bổ sung tay các ô còn trống.'
-      : read ? 'Đã đọc ' + urls.length + ' ảnh giấy tờ' + (read.at ? ' lúc ' + new Date(read.at).toLocaleString('vi-VN') : '') + '. Kiểm tra lại trước khi tải.' : 'Giấy tờ đang được AI tự động đọc…';
-    const sections = SECTIONS.map(([title, fields]) => '<section class="rs-info-card"><h4>' + title + '</h4><div class="an-grid">'
-      + fields.map(([key, label, kind]) => '<label class="an-field' + (kind === 'area' ? ' is-wide' : '') + '"><span>' + label + '</span>'
-        + (kind === 'area' ? '<textarea data-an="' + key + '" rows="3">' + esc(data[key]) + '</textarea>' : '<input type="text" data-an="' + key + '" value="' + esc(data[key]) + '" autocomplete="off">') + '</label>').join('')
-      + (title === 'Bảo hiểm & đăng kiểm' ? '<div class="an-boxes is-wide">' + BOXES.map(([key, label]) => '<label><input type="checkbox" data-an-box="' + key + '"' + (data.loaiHinh[key] ? ' checked' : '') + '> ' + label + '</label>').join('') + '</div>' : '')
-      + '</div></section>').join('');
-    return '<div class="an-bar"><p id="anStatus" class="an-status">' + esc(hint) + '</p><div class="an-actions">'
-      + (urls.length ? '<button type="button" class="rs-btn" id="anRun" onclick="accidentNoticeRun(true)"><span>Đọc lại giấy tờ</span></button>' : '')
+    const data = buildData(node), urls = documentUrls(), read = node?.thongTinGiayTo, ai = read?.truong || {}, saved = node?.thongTinTaiNan || {};
+    const hint = !urls.length ? 'Garage chưa tải giấy tờ xe — thông tin được điền từ vụ tổn thất, bạn bổ sung các ô còn trống.'
+      : read ? 'AI đã đọc ' + urls.length + ' ảnh giấy tờ' + (read.at ? ' lúc ' + new Date(read.at).toLocaleString('vi-VN') : '') + '. Hãy kiểm tra lại trước khi tải.' : 'AI đang đọc giấy tờ của hồ sơ…';
+    const filled = KEYS.filter(key => data[key]).length;
+    const sections = SECTIONS.map(([title, fields], index) => {
+      const area = title === 'Tai nạn';
+      return '<section class="an-card"><header><span class="an-ico">' + icon(SECTION_ICON[index]) + '</span><h4>' + title + '</h4><em>0' + (index + 1) + '</em></header><div class="an-grid">'
+        + fields.map(([key, label, kind]) => {
+          const fromAi = !!ai[key] && saved[key] === undefined, wide = kind === 'area' ? ' is-wide' : '';
+          return '<label class="an-field' + wide + (data[key] ? ' is-filled' : '') + '"><span>' + label + (fromAi ? '<i class="an-ai" title="AI đọc từ giấy tờ">AI</i>' : '') + '</span>'
+            + (kind === 'area' ? '<textarea data-an="' + key + '" rows="4" placeholder="Mô tả diễn biến, nguyên nhân">' + esc(data[key]) + '</textarea>' : '<input type="text" data-an="' + key + '" value="' + esc(data[key]) + '" placeholder="Chưa có" autocomplete="off">') + '</label>';
+        }).join('')
+        + (index === 2 ? '<div class="an-field is-wide"><span>Loại hình bảo hiểm tham gia</span><div class="an-chips">' + BOXES.map(([key, label]) => '<label class="an-chip"><input type="checkbox" data-an-box="' + key + '"' + (data.loaiHinh[key] ? ' checked' : '') + '><b>' + label + '</b></label>').join('') + '</div></div>' : '')
+        + (area ? '' : '') + '</div></section>';
+    }).join('');
+    return '<div class="an-hero"><div class="an-hero-copy"><span class="an-hero-ico">' + icon('doc') + '</span><div><span class="an-eyebrow">BM.Tasco.XCG.01.03</span><h3>Thông báo tai nạn &amp; yêu cầu bồi thường</h3>'
+      + '<p id="anStatus" class="an-status">' + esc(hint) + '</p></div></div>'
+      + '<div class="an-hero-side"><div class="an-meter"><div class="an-meter-top"><span>Mức hoàn thiện</span><b id="anCount">' + filled + '/' + KEYS.length + '</b></div><div class="an-bar-track"><i id="anBar" style="width:' + Math.round(filled / KEYS.length * 100) + '%"></i></div></div>'
+      + '<div class="an-actions">' + (urls.length ? '<button type="button" class="rs-btn" id="anRun" onclick="accidentNoticeRun(true)"><span>Đọc lại giấy tờ</span></button>' : '')
       + '<button type="button" class="rs-btn" onclick="accidentNoticeSave()"><span>Lưu</span></button>'
-      + '<button type="button" class="rs-btn rs-btn-primary" onclick="accidentNoticeDownload()"><span>Tải thông báo (.docx)</span></button></div></div>'
-      + '<div class="rs-info-grid an-form">' + sections + '</div>';
+      + '<button type="button" class="rs-btn rs-btn-primary" onclick="accidentNoticeDownload()"><span>Tải thông báo (.docx)</span></button></div></div></div>'
+      + '<div class="an-form" oninput="accidentNoticeTouch()" onchange="accidentNoticeTouch()">' + sections + '</div>';
+  }
+  function touch() {
+    const fields = [...document.querySelectorAll('[data-an]')];
+    fields.forEach(el => el.closest('.an-field')?.classList.toggle('is-filled', !!el.value.trim()));
+    const filled = fields.filter(el => el.value.trim()).length, total = fields.length || 1;
+    const count = document.getElementById('anCount'), bar = document.getElementById('anBar');
+    if (count) count.textContent = filled + '/' + fields.length; if (bar) bar.style.width = Math.round(filled / total * 100) + '%';
   }
   // Gọi sau mỗi lần vẽ lại trang kết quả: tự đọc giấy tờ nếu có ảnh mới chưa đọc.
   function autoRun() { if (documentUrls().length) setTimeout(() => run(false), 300); }
 
-  Object.assign(window, {accidentNoticeRun: run, accidentNoticeSave: () => save(false), accidentNoticeDownload: download});
+  Object.assign(window, {accidentNoticeRun: run, accidentNoticeSave: () => save(false), accidentNoticeDownload: download, accidentNoticeTouch: touch});
   window.AccidentNotice = {parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, autoRun, KEYS};
 })();
