@@ -32,8 +32,8 @@ Tài liệu bàn giao phần **cổng Garage nhập liệu (mobile)** và **came
 - Hạng mục tổn thất: nhãn phương án phía trên tên (không chọn → **đỏ cảnh báo** "Chưa chọn phương án"); nút "Phương án" mở khối gồm thanh segmented Sửa chữa/Thay thế + nhãn loại tổn thất (chọn 1). Đã bỏ "Tải từ máy" ở hạng mục tổn thất.
 - Ảnh của hạng mục ẩn mặc định; chạm đầu thẻ (đã có ảnh) để mở/thu gọn.
 - Nút xóa (thùng rác) chỉ hiện khi hạng mục **chưa có ảnh**; hiệu ứng chỉ chạy trên phần tử được chạm, hiệu ứng vào màn hình chỉ chạy khi đổi màn hình (`.ga-enter`).
-- Camera: giao diện sáng khi `body.light-mode`; không có nút "Tự động"; thanh ống kính 0,5/1x/2 nằm **sát nút chụp**; nút "Hạng mục kế ›" lưu ảnh hiện tại rồi chuyển hạng mục kế trong cùng nhóm; xem trước watermark ở góc dưới phải khung hình.
-- Camera khi máy khóa xoay màn hình nhưng cầm ngang: **xoay cả giao diện 90°** (`data-ui-rotate`), đổi hướng chỉ sau khi tư thế ổn định ≥0,8 giây, ngưỡng nghiêng ≥~45°; máy nằm phẳng/chúi đầu xuống thì về dọc.
+- Camera: giao diện sáng khi `body.light-mode`; không có nút "Tự động"; thanh ống kính 0,5/1x/2 nằm **sát nút chụp**; nút "Hạng mục kế ›" ở phía trên khu vực điều khiển, lưu ảnh hiện tại rồi chuyển hạng mục kế trong cùng nhóm; xem trước watermark ở góc dưới phải khung hình.
+- Camera khi máy khóa xoay màn hình nhưng cầm ngang: **xoay cả giao diện 90°** (`data-ui-rotate`), đổi hướng chỉ sau khi tư thế ổn định ≥0,8 giây, ngưỡng nghiêng ≥~45°; máy nằm phẳng/chúi đầu xuống thì giữ hướng ổn định gần nhất; khi chưa có hướng thì dùng hướng mặc định của màn hình.
 
 ## 4. Việc còn mở / chưa xác nhận
 1. **Xóa hạng mục trên máy thật:** đã bổ sung kiểm thử, lọc `undefined`, báo lỗi ghi/quyền hoặc hồ sơ đã hoàn thành; nếu còn lỗi cần nội dung toast và trạng thái hồ sơ để xác định nguyên nhân. Rules Firebase kế thừa quyền `.write` từ cấp hồ sơ cho người đã đăng nhập, nên điều kiện khóa tại nút con không phủ quyết quyền cấp trên; cần quyết định riêng về thay đổi chính sách trước khi sửa rules.
@@ -41,7 +41,7 @@ Tài liệu bàn giao phần **cổng Garage nhập liệu (mobile)** và **came
 3. Có bỏ "Tải từ máy" ở nhóm Giấy tờ/Tổng quan không — chưa trả lời.
 4. Camera iPhone thật chưa kiểm: zoom phần cứng, camera siêu rộng theo `label`, quyền `DeviceOrientationEvent.requestPermission` và ảnh zoom số 2x. Đã có kiểm thử giả lập; Safari có thể không cung cấp nhãn hoặc điều khiển phần cứng.
 5. Watermark ảnh lưu đã được giới hạn theo kích thước ảnh và kiểm thử bố cục dọc/ngang với nội dung dài. Cần ảnh gốc/mẫu thực tế nếu chữ vẫn bị cắt hoặc khó đọc trên máy thật.
-6. Khung xem trước còn dải đen khi tỉ lệ hình không khớp (đang dùng `contain` để ảnh lưu khớp khung ngắm).
+6. Khung xem trước dùng `cover` để phủ kín; ảnh lưu cắt giữa theo tỉ lệ khung ngắm. Cần xác nhận khớp hình trên iPhone thật ở cả hai hướng và zoom số.
 7. Đã thêm kiểm thử `tests/codex-garage-camera.test.mjs` cho cập nhật Garage, xóa, hướng, chuyển hạng mục, quyền cảm biến, zoom và watermark; không thay thế kiểm thử thiết bị thật.
 
 ## 5. Cách kiểm tra giao diện nhanh

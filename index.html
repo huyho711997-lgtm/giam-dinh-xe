@@ -53,7 +53,7 @@
 
   <link rel="stylesheet" href="css/base.css?v=20261201-cam-1">
 <link rel="stylesheet" href="css/scene-toolbar.css">
-<link rel="stylesheet" href="css/administration.css?v=20261201-cam-10" id="systemAdminPremiumStyles">
+<link rel="stylesheet" href="css/administration.css?v=20261201-cam-11" id="systemAdminPremiumStyles">
 <link rel="stylesheet" href="css/workshop-mobile.css?v=20261130-premium-11">
 <link rel="stylesheet" href="css/workshop-app.css?v=20261201-16">
 <link rel="stylesheet" href="css/workshop-location-consent.css?v=20261201-2">
@@ -1895,8 +1895,9 @@
     </div>
     <div class="camera-footer">
       <div class="camera-preview-container" hidden><div class="camera-preview-strip" id="cameraPreviewStrip" aria-label="Ảnh vừa chụp"></div></div>
+      <div class="camera-next-top"><button type="button" class="camera-next-btn" id="btnCameraNextItem" onclick="goToNextCameraItem()" aria-label="Chuyển sang hạng mục kế tiếp">Hạng mục kế<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></button></div>
       <div class="camera-controls">
-        <div class="camera-control-left"><span id="cameraPhotoCount" aria-live="polite">Chạm để chụp</span><button type="button" class="camera-next-btn" id="btnCameraNextItem" onclick="goToNextCameraItem()" aria-label="Chuyển sang hạng mục kế tiếp">Hạng mục kế<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></button></div>
+        <div class="camera-control-left"><span id="cameraPhotoCount" aria-live="polite">Chạm để chụp</span></div>
         <div class="camera-shutter-group">
         <div class="camera-lens-bar" id="cameraLensBar" role="group" aria-label="Chọn ống kính" hidden>
           <button type="button" class="camera-lens-btn" data-lens="0.5" onclick="setCameraLens(0.5)" aria-label="Góc siêu rộng 0,5x" hidden>0,5</button>
@@ -1954,7 +1955,7 @@
   <script src="js/features/workshop/app-flow.js?v=20261201-17"></script>
   <script src="js/features/workshop/portal.js?v=20261201-del-2"></script>
   <script src="js/features/workshop/location-consent.js?v=20261130-3"></script>
-  <script src="js/features/evidence/camera.js?v=20261201-cam-8"></script>
+  <script src="js/features/evidence/camera.js?v=20261201-cam-10"></script>
   <script src="js/features/evidence/uploads.js?v=20261201-1"></script>
   <script src="js/features/workshop/results.js"></script>
   <script src="js/core/ui.js?v=20261130-loading-1"></script>

@@ -249,10 +249,11 @@ function cameraHandleDeviceOrientation(event) {
   const x=Math.sin(gamma)*Math.cos(beta),y=Math.sin(beta);
   let physical=null;
   const z=Math.cos(beta)*Math.cos(gamma);
-  // Máy gần như nằm phẳng (úp/ngửa, chúi đầu xuống đất hay hướng lên trời): trọng lực gần như vuông góc màn hình nên không xác định được ngang/dọc → về mặc định dọc.
-  if(Math.abs(z)>.75)physical={orientation:'flat',angle:0};
+  // Khi máy gần nằm phẳng, cảm biến không phân biệt đáng tin cậy ngang/dọc.
+  // Giữ hướng ổn định gần nhất thay vì lật về dọc khi chĩa máy xuống đất.
+  if(Math.abs(z)>.75){cameraOrientationCandidate=null;return;}
   // Ngưỡng cao (máy nghiêng rõ ~45°+) để tránh lật khi cầm hơi nghiêng.
-  else if(Math.abs(x)>.7&&Math.abs(x)>Math.abs(y)*1.6)physical={orientation:'landscape',angle:x>0?270:90,at:Date.now()};
+  if(Math.abs(x)>.7&&Math.abs(x)>Math.abs(y)*1.6)physical={orientation:'landscape',angle:x>0?270:90,at:Date.now()};
   else if(Math.abs(y)>.7&&Math.abs(y)>Math.abs(x)*1.6)physical={orientation:'portrait',angle:y>0?0:180,at:Date.now()};
   if(!physical){cameraOrientationCandidate=null;return;}
   const current=cameraUiState.physicalOrientation,currentKey=current?current.orientation+current.angle:'flat0',nextKey=physical.orientation+physical.angle;
@@ -261,7 +262,7 @@ function cameraHandleDeviceOrientation(event) {
   if(!cameraOrientationCandidate||cameraOrientationCandidate.key!==nextKey){cameraOrientationCandidate={key:nextKey,since:nowAt};return;}
   if(nowAt-cameraOrientationCandidate.since<800)return;
   cameraOrientationCandidate=null;
-  cameraUiState.physicalOrientation=physical.orientation==='flat'?null:physical;
+  cameraUiState.physicalOrientation=physical;
   syncCameraViewport();
 }
 
@@ -376,6 +377,19 @@ function renderCustomCameraPreviewStrip() {
   strip.scrollLeft=strip.scrollWidth;
 }
 
+// Cắt giữa ảnh theo vùng khung ngắm object-fit: cover, rồi áp dụng zoom số.
+function cameraVisibleCrop(width,height,viewWidth,viewHeight,zoom=1) {
+  let cropWidth=width,cropHeight=height;
+  if(viewWidth>0&&viewHeight>0){
+    const ratio=viewWidth/viewHeight;
+    if(width/height>ratio)cropWidth=height*ratio;
+    else cropHeight=width/ratio;
+  }
+  const scale=Number.isFinite(zoom)&&zoom>1?zoom:1;
+  cropWidth/=scale;cropHeight/=scale;
+  return {x:(width-cropWidth)/2,y:(height-cropHeight)/2,width:cropWidth,height:cropHeight};
+}
+
 function triggerCustomCameraCapture() {
   const video=document.getElementById('customCameraVideo');if(!video||!customCameraStream||cameraUiState.captureBusy)return;
   if(!video.videoWidth||!video.videoHeight){triggerToast('Camera đang khởi động, vui lòng thử lại sau giây lát!','warning');video.play().catch(()=>{});return;}
@@ -389,7 +403,12 @@ function triggerCustomCameraCapture() {
     context.translate(canvas.width/2,canvas.height/2);context.rotate(frame.rotation*Math.PI/180);
     context.drawImage(video,-video.videoWidth/2,-video.videoHeight/2,video.videoWidth,video.videoHeight);
     let output=canvas;
-    if(cameraDigitalZoom>1){const z=cameraDigitalZoom,crop=document.createElement('canvas');crop.width=canvas.width;crop.height=canvas.height;crop.getContext('2d').drawImage(canvas,(canvas.width-canvas.width/z)/2,(canvas.height-canvas.height/z)/2,canvas.width/z,canvas.height/z,0,0,canvas.width,canvas.height);output=crop;}
+    const view=video.parentElement,visible=cameraVisibleCrop(canvas.width,canvas.height,view?.clientWidth,view?.clientHeight,cameraDigitalZoom);
+    if(visible.width<canvas.width-.01||visible.height<canvas.height-.01){
+      const crop=document.createElement('canvas');
+      crop.width=Math.max(1,Math.round(visible.width*cameraDigitalZoom));crop.height=Math.max(1,Math.round(visible.height*cameraDigitalZoom));
+      crop.getContext('2d').drawImage(canvas,visible.x,visible.y,visible.width,visible.height,0,0,crop.width,crop.height);output=crop;
+    }
     output.toBlob(blob=>{
       if(session!==cameraUiState.session)return;
       cameraUiState.captureBusy=false;syncCameraViewport();

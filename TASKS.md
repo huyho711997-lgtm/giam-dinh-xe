@@ -15,6 +15,8 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 
 | Mã Task | Tiêu đề / Nhiệm vụ | Phân hệ / File ảnh hưởng | Agent phụ trách | Trạng thái | Cập nhật lần cuối |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **TASK-009** | Phủ kín khung camera và đưa nút hạng mục kế lên trên | `index.html`, `css/administration.css`, `js/features/evidence/camera.js`, `tests/codex-garage-camera.test.mjs`, `docs/CODEX-HANDOFF.md`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
+| **TASK-008** | Giữ hướng camera khi nghiêng máy xuống đất | `js/features/evidence/camera.js`, `index.html`, `tests/codex-garage-camera.test.mjs`, `docs/CODEX-HANDOFF.md`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **TASK-007** | Bỏ khối địa điểm trên giao diện camera | `index.html`, `js/features/evidence/camera.js`, `tests/`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **TASK-006** | Kiểm thử Garage, rà lỗi xóa và camera | `js/features/workshop/app-flow.js`, `js/features/workshop/portal.js`, `js/features/evidence/camera.js`, `tests/`, `index.html`, `so-do-hien-truong.html`, `docs/CODEX-HANDOFF.md`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **INIT-001** | Thiết lập hệ thống cộng tác 4 Agent & Worktree scripts | `scripts/agents/`, `*.md`, `package.json` | `[Antigravity]` | `DONE` | 2026-11-30 |

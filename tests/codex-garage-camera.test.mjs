@@ -33,10 +33,16 @@ test('Xóa chỉ thay local sau khi ghi; lỗi ghi và hồ sơ khóa được b
  await c.triggerRemoveGarageCustomItem(0);assert.equal(c.localActiveRequestedItems.length,2);assert.match(messages.at(-1),/quyền/);fail=false;await c.triggerRemoveGarageCustomItem(0);assert.equal(c.localActiveRequestedItems.length,1);assert.equal(c.localActiveRequestedItems[0].thuTu,1);assert.match(messages.at(-1),/thành công/);c.localActiveCaseNode.trangThai='Đã điền';await c.triggerRemoveGarageCustomItem(0);assert.equal(c.localActiveRequestedItems.length,1);assert.match(messages.at(-1),/khóa/);
 });
 
-test('Hướng cầm ổn định 0,8 giây và nằm phẳng trở về dọc',()=>{
- let time=0;const c=context({performance:{now:()=>time},cameraUiState:{physicalOrientation:null},syncCameraViewport:()=>{}});load(c,'js/features/evidence/camera.js');c.syncCameraViewport=()=>{};
- const send=(t,beta,gamma)=>{time=t;c.cameraHandleDeviceOrientation({beta,gamma});};
- send(200,0,90);send(800,0,90);assert.equal(c.cameraUiState.physicalOrientation,null);send(1000,0,90);assert.equal(c.cameraUiState.physicalOrientation.orientation,'landscape');send(1200,0,0);send(2000,0,0);assert.equal(c.cameraUiState.physicalOrientation,null);
+test('Giữ hướng ngang khi chĩa máy xuống đất, chỉ đổi hướng khi tư thế mới ổn định',()=>{
+ for(const [gamma,angle] of [[90,270],[-90,90]]){
+  let time=0;const c=context({performance:{now:()=>time},cameraUiState:{physicalOrientation:null},syncCameraViewport:()=>{}});load(c,'js/features/evidence/camera.js');c.syncCameraViewport=()=>{};
+  const send=(t,beta,gamma)=>{time=t;c.cameraHandleDeviceOrientation({beta,gamma});};
+  send(200,0,0);send(1200,0,0);assert.equal(c.cameraUiState.physicalOrientation,null);
+  send(1400,0,gamma);send(2000,0,gamma);assert.equal(c.cameraUiState.physicalOrientation,null);send(2200,0,gamma);assert.equal(c.cameraUiState.physicalOrientation.angle,angle);
+  send(2400,0,0);send(4000,0,0);assert.equal(c.cameraUiState.physicalOrientation.orientation,'landscape');assert.equal(c.cameraUiState.physicalOrientation.angle,angle);
+  send(4200,90,0);send(4800,90,0);assert.equal(c.cameraUiState.physicalOrientation.orientation,'landscape');send(5000,90,0);assert.equal(c.cameraUiState.physicalOrientation.orientation,'portrait');
+  send(5200,0,0);send(6200,0,0);assert.equal(c.cameraUiState.physicalOrientation.orientation,'portrait');
+ }
 });
 
 test('Hạng mục kế tiếp ưu tiên chưa có ảnh trong cùng nhóm',()=>{
@@ -73,4 +79,16 @@ test('Ảnh zoom số 2x cắt chính giữa',()=>{
 test('Ẩn thẻ địa điểm nhưng vẫn cập nhật watermark khi vị trí thay đổi',()=>{
  const html=source('index.html');assert.doesNotMatch(html,/id="cameraLocationStatus"/);assert.match(html,/id="cameraWatermarkPreview"/);
  let updates=0;const c=context();load(c,'js/features/evidence/camera.js');c.updateCameraWatermarkPreview=()=>updates++;c.updateCameraLocationUI({address:'Đắk Lắk'});assert.equal(updates,1);
+});
+
+test('Ảnh lưu cắt chính giữa theo khung phủ kín và zoom số',()=>{
+ const c=context();load(c,'js/features/evidence/camera.js');
+ const a=c.cameraVisibleCrop(1920,1080,900,600,1);assert.deepEqual([a.x,a.y,a.width,a.height],[150,0,1620,1080]);
+ const b=c.cameraVisibleCrop(1080,1920,400,800,2);assert.deepEqual([b.x,b.y,b.width,b.height],[300,480,480,960]);
+ const d=c.cameraVisibleCrop(800,600,0,0,1);assert.deepEqual([d.x,d.y,d.width,d.height],[0,0,800,600]);
+});
+
+test('Nút hạng mục kế nằm phía trên điều khiển và video phủ khung',()=>{
+ const html=source('index.html'),css=source('css/administration.css');const footer=html.slice(html.indexOf('<div class="camera-footer">'),html.indexOf('<!-- Custom In-App Camera Modal -->')+5000);
+ assert.ok(footer.indexOf('id="btnCameraNextItem"')>=0);assert.ok(footer.indexOf('id="btnCameraNextItem"')<footer.indexOf('class="camera-controls"'));assert.match(css,/#customCameraVideo\s*\{[^}]*object-fit:cover/);
 });
