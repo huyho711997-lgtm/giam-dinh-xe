@@ -53,7 +53,7 @@
 
   <link rel="stylesheet" href="css/base.css?v=20261201-revert">
 <link rel="stylesheet" href="css/scene-toolbar.css?v=20261201-revert">
-<link rel="stylesheet" href="css/administration.css?v=20261201-rev4" id="systemAdminPremiumStyles">
+<link rel="stylesheet" href="css/administration.css?v=20261201-rev5" id="systemAdminPremiumStyles">
 <link rel="stylesheet" href="css/workshop-mobile.css?v=20261201-brand">
 <link rel="stylesheet" href="css/workshop-app.css?v=20261201-19">
 <link rel="stylesheet" href="css/workshop-location-consent.css?v=20261201-2">
@@ -1885,10 +1885,12 @@
         <button type="button" class="camera-action-btn btn-close-cam" onclick="closeCustomCameraModal(false)" aria-label="Đóng camera" title="Đóng camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         <div class="camera-heading"><span>TASCO DLK · ẢNH HỒ SƠ</span><div class="camera-current-category" id="cameraActiveCategoryText">Chụp ảnh hồ sơ</div></div>
         <div class="camera-header-actions">
+          <button type="button" class="camera-action-btn btn-aspect-cam" id="btnCameraAspect" onclick="toggleCameraAspect()" aria-label="Tỷ lệ khung ảnh" title="Đổi tỷ lệ 4:3 / 16:9">4:3</button>
           <button type="button" class="camera-action-btn btn-flash-cam" id="btnToggleCameraFlash" onclick="toggleCustomCameraTorch()" aria-label="Bật hoặc tắt đèn flash" title="Bật/Tắt Flash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></svg></button>
           <button type="button" class="camera-action-btn btn-switch-cam" onclick="switchCustomCamera()" aria-label="Đổi camera trước hoặc sau" title="Đổi camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M19.5 12a7.5 7.5 0 0 0-12.8-5.3L4 9M4.5 12a7.5 7.5 0 0 0 12.8 5.3L20 15"/></svg></button>
         </div>
       </div>
+      <div class="camera-frame-mask" id="cameraFrameMask" aria-hidden="true"></div>
       <div class="camera-watermark-preview" id="cameraWatermarkPreview" aria-hidden="true"></div>
       <div class="camera-flash-effect" id="cameraFlashEffect"></div>
       <div class="camera-target-crosshair" aria-hidden="true"></div><div id="cameraFocusRing" class="camera-focus-ring" aria-hidden="true"></div>
@@ -1956,7 +1958,7 @@
   <script src="js/features/workshop/app-flow.js?v=20261201-20"></script>
   <script src="js/features/workshop/portal.js?v=20261201-brand"></script>
   <script src="js/features/workshop/location-consent.js?v=20261201-4"></script>
-  <script src="js/features/evidence/camera.js?v=20261201-cam-10"></script>
+  <script src="js/features/evidence/camera.js?v=20261201-aspect"></script>
   <script src="js/features/evidence/uploads.js?v=20261201-brand2"></script>
   <script src="js/features/workshop/results.js?v=20261201-2"></script>
   <script src="js/core/ui.js?v=20261130-loading-1"></script>

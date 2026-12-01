@@ -303,6 +303,30 @@ function syncCameraOrientationButton() {
   button.textContent=label;button.setAttribute('aria-label','Hướng ảnh: '+label+'. Chạm để đổi');button.title='Hướng ảnh: '+label;
 }
 
+let cameraAspectKey=(()=>{try{return localStorage.getItem('cameraAspect')==='16:9'?'16:9':'4:3';}catch(_){return '4:3';}})();
+// Khung ảnh cố định 4:3 hoặc 16:9 (dọc thì đảo ngược 3:4, 9:16); phần ngoài khung bị cắt khi chụp.
+function cameraFrameBox(viewWidth,viewHeight) {
+  const base=cameraAspectKey==='16:9'?16/9:4/3,ratio=viewWidth>viewHeight?base:1/base;
+  if(!(viewWidth>0&&viewHeight>0))return {width:viewWidth||0,height:viewHeight||0};
+  let width=viewWidth,height=viewWidth/ratio;
+  if(height>viewHeight){height=viewHeight;width=viewHeight*ratio;}
+  return {width,height};
+}
+function syncCameraFrameMask() {
+  const container=document.querySelector('#customCameraModal .camera-stream-container'),mask=document.getElementById('cameraFrameMask'),modal=document.getElementById('customCameraModal');
+  if(!container||!mask||!modal)return;
+  const W=container.clientWidth,H=container.clientHeight,box=cameraFrameBox(W,H);
+  mask.style.width=box.width+'px';mask.style.height=box.height+'px';
+  modal.style.setProperty('--cam-frame-dx',Math.max(0,(W-box.width)/2)+'px');modal.style.setProperty('--cam-frame-dy',Math.max(0,(H-box.height)/2)+'px');
+  const button=document.getElementById('btnCameraAspect');
+  if(button){button.textContent=cameraAspectKey;button.setAttribute('aria-label','Tỷ lệ khung ảnh '+cameraAspectKey+'. Chạm để đổi');}
+}
+function toggleCameraAspect() {
+  cameraAspectKey=cameraAspectKey==='4:3'?'16:9':'4:3';
+  try{localStorage.setItem('cameraAspect',cameraAspectKey);}catch(_){}
+  syncCameraFrameMask();
+}
+
 function syncCameraFramePreview(video) {
   if(!video)return;
   // A screen locked in portrait keeps its visual coordinates; the saved photo can still be landscape.
@@ -314,6 +338,7 @@ function syncCameraFramePreview(video) {
     video.style.width=container.clientHeight+'px';video.style.height=container.clientWidth+'px';
     video.style.transform='translate(-50%,-50%) rotate('+frame.rotation+'deg)';
   }else{for(const property of ['position','left','top','width','height','transform'])video.style.removeProperty(property);}
+  syncCameraFrameMask();
 }
 
 let cameraUiRotation=0;
@@ -404,10 +429,16 @@ function triggerCustomCameraCapture() {
     context.drawImage(video,-video.videoWidth/2,-video.videoHeight/2,video.videoWidth,video.videoHeight);
     let output=canvas;
     const view=video.parentElement,visible=cameraVisibleCrop(canvas.width,canvas.height,view?.clientWidth,view?.clientHeight,cameraDigitalZoom);
-    if(visible.width<canvas.width-.01||visible.height<canvas.height-.01){
+    let region=visible;
+    if(view&&view.clientWidth>0&&view.clientHeight>0){
+      // Cắt thêm theo khung 4:3 / 16:9 đang hiện trên màn hình (cùng tâm với vùng nhìn thấy).
+      const box=cameraFrameBox(view.clientWidth,view.clientHeight),fw=visible.width*box.width/view.clientWidth,fh=visible.height*box.height/view.clientHeight;
+      region={x:visible.x+(visible.width-fw)/2,y:visible.y+(visible.height-fh)/2,width:fw,height:fh};
+    }
+    if(region.width<canvas.width-.01||region.height<canvas.height-.01){
       const crop=document.createElement('canvas');
-      crop.width=Math.max(1,Math.round(visible.width*cameraDigitalZoom));crop.height=Math.max(1,Math.round(visible.height*cameraDigitalZoom));
-      crop.getContext('2d').drawImage(canvas,visible.x,visible.y,visible.width,visible.height,0,0,crop.width,crop.height);output=crop;
+      crop.width=Math.max(1,Math.round(region.width*cameraDigitalZoom));crop.height=Math.max(1,Math.round(region.height*cameraDigitalZoom));
+      crop.getContext('2d').drawImage(canvas,region.x,region.y,region.width,region.height,0,0,crop.width,crop.height);output=crop;
     }
     output.toBlob(blob=>{
       if(session!==cameraUiState.session)return;

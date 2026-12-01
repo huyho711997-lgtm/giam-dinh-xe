@@ -1312,3 +1312,8 @@ body.light-mode .custom-camera-modal .camera-shutter-group .camera-lens-bar .cam
 .intake-row dt { flex:none; color:var(--text-muted); font-weight:600; }
 .intake-row dd { margin:0; font-weight:700; text-align:right; overflow-wrap:anywhere; }
 .intake-empty { margin:8px 0; font-size:12px; color:var(--text-muted); }
+
+/* Khung ảnh 4:3 / 16:9 của camera: tối phần ngoài khung, ảnh lưu đúng phần trong khung */
+.custom-camera-modal .camera-frame-mask { position:absolute; left:50%; top:50%; z-index:1; transform:translate(-50%,-50%); box-sizing:border-box; border:1px solid rgba(255,255,255,.6); box-shadow:0 0 0 200vmax rgba(0,0,0,.62); pointer-events:none; }
+.custom-camera-modal .camera-watermark-preview { right:calc(var(--cam-frame-dx,0px) + 12px); bottom:calc(var(--cam-frame-dy,0px) + 10px); }
+.custom-camera-modal .btn-aspect-cam { font-size:11px; font-weight:800; letter-spacing:0; }
