@@ -99,13 +99,21 @@
 
   // ---- Giao diện tab ----
   let lastItems = [];
-  const options = (list, current) => list.map(([value, label]) => '<option value="' + value + '"' + (value === current ? ' selected' : '') + '>' + label + '</option>').join('');
+  const CHEVRON = '<svg class="bb-dd-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  const CHECK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  // Mô tả thiệt hại có sẵn: dùng cùng danh sách với Garage khi khai báo tổn thất.
+  const damagePresets = () => (typeof GA_DAMAGE_TYPES !== 'undefined' && Array.isArray(GA_DAMAGE_TYPES) ? GA_DAMAGE_TYPES : ['Trầy xước', 'Móp méo', 'Bể / Vỡ', 'Cong vênh', 'Rách', 'Bong tróc']);
+  const DD_LISTS = {xuLy: XU_LY, thuHoi: THU_HOI};
+  // Ô chọn tùy biến (đồng bộ kiểu menu của các bộ lọc khác): giá trị nằm ở input ẩn, danh sách mở bằng menu nổi.
+  function dropdown(key, current) {
+    const list = DD_LISTS[key], label = (list.find(([value]) => value === current) || list[0])[1];
+    return '<div class="bb-dd"><input type="hidden" data-k="' + key + '" value="' + esc(current) + '"><button type="button" class="bb-dd-trigger" data-dd-open="' + key + '" data-v="' + esc(current) + '" aria-haspopup="listbox" aria-expanded="false"><span class="bb-dd-label">' + label + '</span>' + CHEVRON + '</button></div>';
+  }
   function itemRow(item, index) {
-    return '<tr data-bb-item><td class="bb-no">' + (index + 1) + '</td>'
+    return '<tr data-bb-item><td class="bb-no"><span>' + (index + 1) + '</span></td>'
       + '<td><input type="text" data-k="ten" value="' + esc(item.ten) + '" placeholder="Chi tiết thiệt hại" autocomplete="off"></td>'
-      + '<td><input type="text" data-k="moTa" value="' + esc(item.moTa) + '" placeholder="Móp, rách, nứt…" autocomplete="off"></td>'
-      + '<td><select data-k="xuLy">' + options(XU_LY, item.xuLy) + '</select></td>'
-      + '<td><select data-k="thuHoi">' + options(THU_HOI, item.thuHoi) + '</select></td>'
+      + '<td><div class="bb-combo"><input type="text" data-k="moTa" data-combo="moTa" value="' + esc(item.moTa) + '" placeholder="Chọn hoặc nhập mô tả" autocomplete="off" aria-haspopup="listbox">' + CHEVRON + '</div></td>'
+      + '<td>' + dropdown('xuLy', item.xuLy) + '</td><td>' + dropdown('thuHoi', item.thuHoi) + '</td>'
       + '<td><input type="text" data-k="vu" value="' + esc(item.vu) + '" autocomplete="off"></td>'
       + '<td><button type="button" class="bb-del" onclick="damageReportRemoveItem(this)" aria-label="Xóa hạng mục" title="Xóa hạng mục">×</button></td></tr>';
   }
@@ -150,7 +158,7 @@
     return data;
   }
   function renumber() {
-    document.querySelectorAll('#bbItems .bb-no').forEach((cell, index) => { cell.textContent = String(index + 1); });
+    document.querySelectorAll('#bbItems .bb-no').forEach((cell, index) => { cell.firstElementChild.textContent = String(index + 1); });
   }
   function addItem() {
     const body = document.getElementById('bbItems'); if (!body) return;
@@ -170,6 +178,62 @@
     dirty = true; touch();
   }
   const setStatus = message => { const el = document.getElementById('bbStatus'); if (el) el.textContent = message; };
+
+  // ---- Menu nổi dùng chung cho ô chọn và gợi ý mô tả ----
+  let menuHost = null, menuAnchor = null;
+  const plain = value => String(value ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  function closeMenu() {
+    if (!menuHost) return;
+    menuHost.remove(); menuHost = menuAnchor = null;
+    document.querySelectorAll('.bb-dd-trigger[aria-expanded="true"]').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
+  }
+  function openMenu(anchor, title, entries, current, onPick, hint) {
+    closeMenu();
+    const root = anchor.closest('.results-page') || document.body, rect = anchor.getBoundingClientRect();
+    const menu = document.createElement('div');
+    menu.className = 'bb-menu'; menu.setAttribute('role', 'listbox');
+    menu.innerHTML = '<div class="bb-menu-head"><span>' + esc(title) + '</span>' + (hint ? '<small>' + esc(hint) + '</small>' : '') + '</div>'
+      + (entries.length ? entries.map(([value, label]) => '<button type="button" role="option" class="bb-menu-item' + (value === current ? ' is-selected' : '') + '" data-value="' + esc(value) + '"><span>' + esc(label) + '</span>' + (value === current ? CHECK : '') + '</button>').join('') : '<div class="bb-menu-empty">Không có gợi ý — cứ nhập mô tả của bạn.</div>');
+    menu.addEventListener('mousedown', event => event.preventDefault());   // giữ focus ở ô nhập khi bấm gợi ý
+    menu.addEventListener('click', event => { const item = event.target.closest('.bb-menu-item'); if (item) { onPick(item.dataset.value); closeMenu(); } });
+    root.appendChild(menu); menuHost = menu;
+    menuAnchor = anchor; place();
+  }
+  // Đặt (và đặt lại khi cuộn/đổi cỡ cửa sổ) vị trí menu theo ô neo; ô neo biến mất thì đóng menu.
+  function place() {
+    if (!menuHost || !menuAnchor) return;
+    if (!menuAnchor.isConnected) { closeMenu(); return; }
+    const rect = menuAnchor.getBoundingClientRect(), menu = menuHost;
+    menu.style.minWidth = Math.max(rect.width, 190) + 'px'; menu.style.maxHeight = '';
+    menu.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+    const below = window.innerHeight - rect.bottom - 12, above = rect.top - 12, height = Math.min(menu.scrollHeight, 320);
+    const up = below < Math.min(height, 200) && above > below;
+    menu.style.maxHeight = Math.max(140, Math.min(320, up ? above : below)) + 'px';
+    menu.style.top = (up ? Math.max(8, rect.top - Math.min(height, above) - 6) : rect.bottom + 6) + 'px';
+  }
+  function openChoice(button) {
+    const key = button.dataset.ddOpen, holder = button.closest('.bb-dd'), input = holder.querySelector('input[type="hidden"]');
+    if (button.getAttribute('aria-expanded') === 'true') { closeMenu(); return; }
+    openMenu(button, key === 'xuLy' ? 'Hướng giải quyết' : 'Thu hồi vật tư', DD_LISTS[key], input.value, value => {
+      input.value = value; button.dataset.v = value; button.querySelector('.bb-dd-label').textContent = DD_LISTS[key].find(([v]) => v === value)[1]; touch();
+    });
+    button.setAttribute('aria-expanded', 'true');
+  }
+  function openCombo(input) {
+    const query = plain(input.value), all = damagePresets(), shown = all.filter(label => !query || plain(label).includes(query));
+    openMenu(input, 'Mô tả có sẵn', (shown.length || !query ? (shown.length ? shown : all) : []).map(label => [label, label]), input.value.trim(), value => { input.value = value; touch(); }, 'Bấm để chọn');
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('click', event => {
+      const trigger = event.target.closest?.('[data-dd-open]');
+      if (trigger) { openChoice(trigger); return; }
+      if (!event.target.closest?.('.bb-menu') && !event.target.closest?.('[data-combo]') && !event.target.closest?.('.bb-combo')) closeMenu();
+    });
+    document.addEventListener('focusin', event => { const input = event.target.closest?.('[data-combo]'); if (input) openCombo(input); else if (!event.target.closest?.('.bb-menu')) closeMenu(); });
+    document.addEventListener('input', event => { const input = event.target.closest?.('[data-combo]'); if (input) openCombo(input); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && menuHost) { closeMenu(); } });
+    window.addEventListener('resize', place); document.addEventListener('scroll', place, true);
+  }
   async function save(silent) {
     const ref = caseRef(); if (!ref) return;
     const data = readForm(); data.itemsSaved = true; data.at = Date.now();
