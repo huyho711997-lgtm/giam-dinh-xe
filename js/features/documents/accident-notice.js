@@ -102,7 +102,10 @@
   const decode = text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
   const paraText = xml => (xml.match(/<w:t(?:\s[^>]*)?>[^<]*<\/w:t>/g) || []).map(t => decode(t.replace(/<[^>]+>/g, ''))).join('');
   const valueRun = text => '<w:r><w:rPr><w:b/><w:color w:val="000000"/><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr><w:t xml:space="preserve">' + esc(text) + '</w:t></w:r>';
-  const appendRun = (xml, text) => xml.endsWith('</w:p>') ? xml.slice(0, -6) + valueRun(' ' + text) + '</w:p>' : xml;
+  const appendRun = (xml, text) => xml.endsWith('</w:p>') ? xml.slice(0, -6) + valueRun(' ' + text) + '</w:p>'
+    : /^<w:p(?:\s[^>]*?)?\/>$/.test(xml) ? xml.replace(/\/>$/, '>' + valueRun(' ' + text) + '</w:p>') : xml;   // đoạn rỗng dạng <w:p/> cũng điền được
+  // Đoạn đã điền giá trị: căn trái để chữ không bị dãn cách khi dòng quá ngắn (mẫu căn đều hai bên).
+  const alignLeft = xml => xml.replace(/<w:jc w:val="both"\/>/, '<w:jc w:val="left"/>');
   // "Hiệu lực từ ........ đến": điền ngày vào khoảng trống giữa "từ" và "đến", ngày kết thúc nối cuối đoạn.
   function fillRange(xml, from, to) {
     const gap = /<w:r(?:\s[^>]*)?>(?:(?!<\/w:r>)[\s\S])*?<w:t(?:\s[^>]*)?>[  ]{5,}<\/w:t><\/w:r>/;
@@ -113,29 +116,47 @@
     ['ten chu xe:', 0, 'owner'], ['sdt:', 0, 'ownerPhone'], ['sdt:', 1, 'driverPhone'], ['dia chi:', 0, 'ownerAddress'], ['email:', 0, 'email'],
     ['bien so xe/ so khung:', 0, d => [d.plate, d.vin].filter(Boolean).join(' / ')], ['hieu/loai xe:', 0, 'hieuLoai'], ['ten xe:', 0, 'tenXe'],
     ['ho ten lai xe:', 0, 'driver'], ['gplx so:', 0, 'gplxSo'], ['hang:', 0, 'gplxHang'],
-    ['hieu luc tu', 0, ['gplxFrom', 'gplxTo']], ['hieu luc tu', 1, ['bhBbFrom']], ['hieu luc tu', 2, ['bhTnFrom']], ['hieu luc tu', 3, ['dkFrom', 'dkTo']],
-    ['den:', 0, 'bhBbTo'], ['den:', 1, 'bhTnTo'],
+    ['hieu luc tu', 0, ['gplxFrom', 'gplxTo']], ['hieu luc tu', 1, ['bhBbFrom'], true], ['hieu luc tu', 2, ['bhTnFrom'], true], ['hieu luc tu', 3, ['dkFrom', 'dkTo']],
+    ['den:', 0, 'bhBbTo', true], ['den:', 1, 'bhTnTo', true],
     ['gcn bh bat buoc so:', 0, 'bhBbSo'], ['gcn bh tu nguyen so', 0, 'bhTnSo'],
-    ['ngay, gio xay ra tai nan:', 0, 'ngayGio'], ['dia diem:', 0, 'diaDiem'], ['dang kiem so:', 0, 'dkSo'], ['dien bien va nguyen nhan:', 0, 'dienBien']
+    ['ngay, gio xay ra tai nan:', 0, 'ngayGio'], ['dia diem:', 0, 'diaDiem'], ['dang kiem so:', 0, 'dkSo']
   ];
   function fillNoticeXml(xml, data) {
-    const seen = {}; let afterProposal = false, boxIndex = 0;
-    return String(xml).replace(PARA, para => {
+    const source = String(xml), seen = {}; let afterProposal = false, boxIndex = 0, defer = '';
+    // Đoạn kế tiếp có phải ô trống cùng hàng bảng không (ô giá trị nằm cạnh ô nhãn "Hiệu lực từ", "đến:").
+    const blankNext = end => {
+      const re = new RegExp(PARA.source, 'g'); re.lastIndex = end;
+      const next = re.exec(source);
+      return !!next && !/<\/w:tr>/.test(source.slice(end, next.index)) && !paraText(next[0]).trim();
+    };
+    return source.replace(PARA, (para, offset) => {
       const text = paraText(para), key = norm(text);
+      if (defer && !key) { const value = defer; defer = ''; return alignLeft(appendRun(para, value)); }
+      defer = '';
       if (afterProposal) { afterProposal = false; if (!key && data.deXuat) return appendRun(para, data.deXuat); }
       if (key.startsWith('de xuat khac')) { afterProposal = true; return para; }
+      // Diễn biến & nguyên nhân: ô nhãn bên trái quá hẹp, nên ghi vào ô rộng "Nguyên nhân khác" (mỗi dòng một đoạn).
+      if (key.startsWith('nguyen nhan khac')) {
+        const lines = String(data.dienBien || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        return para + lines.map(line => '<w:p>' + valueRun(line) + '</w:p>').join('');
+      }
       if (text.includes('□') && /tndsbb/i.test(text)) {
         return para.replace(/<w:t((?:\s[^>]*)?)>([^<]*)<\/w:t>/g, (all, attrs, inner) => '<w:t' + attrs + '>' + inner.replace(/□/g, () => { const box = BOXES[boxIndex++]; return box && data.loaiHinh?.[box[0]] ? '☑' : '□'; }) + '</w:t>');
       }
       const rule = RULES.find(([label, n]) => key.startsWith(label) && (seen[label] || 0) === n);
       if (!rule) return para;
-      const [label, , source] = rule; seen[label] = (seen[label] || 0) + 1;
-      if (Array.isArray(source)) {
-        const [from, to] = source.map(field => data[field] || '');
-        return key.includes(' den') ? fillRange(para, from, to) : from ? appendRun(para, from) : para;
+      const [label, , src, toNextCell] = rule; seen[label] = (seen[label] || 0) + 1;
+      if (Array.isArray(src)) {
+        const [from, to] = src.map(field => data[field] || '');
+        if (key.includes(' den')) return alignLeft(fillRange(para, from, to));
+        if (!from) return para;
+        if (toNextCell && blankNext(offset + para.length)) { defer = from; return para; }
+        return alignLeft(appendRun(para, from));
       }
-      const value = typeof source === 'function' ? source(data) : data[source];
-      return value ? appendRun(para, value) : para;
+      const value = typeof src === 'function' ? src(data) : data[src];
+      if (!value) return para;
+      if (toNextCell && blankNext(offset + para.length)) { defer = value; return para; }
+      return alignLeft(appendRun(para, value));
     });
   }
   async function buildNoticeBlob(data) {
@@ -279,17 +300,47 @@
   // Các nhóm trường của kết quả đã gộp theo loại giấy tờ (dùng cho hồ sơ cũ chưa lưu chi tiết từng ảnh).
   const MERGED_GROUPS = [['Đăng ký xe (cà vẹt)', ['owner', 'ownerAddress', 'plate', 'vin', 'hieuLoai', 'tenXe']], ['Giấy phép lái xe', ['driver', 'gplxSo', 'gplxHang', 'gplxFrom', 'gplxTo']],
     ['Đăng kiểm', ['dkSo', 'dkFrom', 'dkTo']], ['GCN bảo hiểm bắt buộc', ['bhBbSo', 'bhBbFrom', 'bhBbTo']], ['GCN bảo hiểm tự nguyện', ['bhTnSo', 'bhTnFrom', 'bhTnTo']]];
-  // Danh sách "giấy tờ" để bấm xem: mỗi mục có nhãn, ảnh chứa nó (0-based, null nếu chưa biết) và các dòng thông tin. Thuần, dễ kiểm thử.
+  // Trường hiển thị (và sửa được) theo từng loại giấy tờ; trường khác đã có giá trị cũng được hiện.
+  const TYPE_FIELDS = {cavet: ['ho_ten', 'dia_chi', 'bien_so', 'so_khung', 'nhan_hieu', 'so_loai'], gplx: ['ho_ten', 'so_giay', 'hang', 'tu_ngay', 'den_ngay'], cccd: ['ho_ten', 'dia_chi'],
+    dangkiem: ['so_giay', 'tu_ngay', 'den_ngay', 'bien_so', 'so_khung'], gcnbaohiem: ['so_giay', 'loai_gcn', 'tu_ngay', 'den_ngay', 'bien_so', 'pham_vi'], khac: ['ho_ten', 'dia_chi', 'bien_so', 'so_khung', 'so_giay']};
+  const docTypeKey = doc => { const key = norm(doc.loai).replace(/[^a-z]/g, ''); return DOC_TYPES[key] ? key : 'khac'; };
+  const fieldText = value => Array.isArray(value) ? value.join(', ') : String(value ?? '');
+  // Danh sách tab để bấm xem: mỗi LOẠI giấy tờ một tab (các ảnh cùng loại như mặt trước/sau GPLX, 2 ảnh CCCD được ghép chung).
+  // entry = {label, merged, images:[số ảnh 0-based], items:[{docIndex, image, rows:[{id, key, label, value}]}]}. Thuần, dễ kiểm thử.
   function checkEntries(node) {
     const read = node?.thongTinGiayTo || {}, docs = Array.isArray(read.docs) ? read.docs : Object.values(read.docs || {});
     if (docs.length) {
-      return docs.map(doc => ({label: docTypeLabel(doc), image: Number(doc.anh) > 0 ? Number(doc.anh) - 1 : null, merged: false,
-        rows: DOC_FIELDS.map(([key, label]) => [label, Array.isArray(doc[key]) ? doc[key].join(', ') : doc[key]]).filter(row => row[1])}));
+      const entries = [];
+      docs.forEach((doc, docIndex) => {
+        const type = docTypeKey(doc), image = Number(doc.anh) > 0 ? Number(doc.anh) - 1 : null;
+        let entry = entries.find(item => item.type === type);
+        if (!entry) entries.push(entry = {type, label: DOC_TYPES[type], merged: false, images: [], items: []});
+        if (image !== null && !entry.images.includes(image)) entry.images.push(image);
+        const want = DOC_FIELDS.filter(([key]) => TYPE_FIELDS[type].includes(key) || fieldText(doc[key]));
+        entry.items.push({docIndex, image, rows: want.map(([key, label]) => ({id: 'd' + docIndex + '.' + key, key, label, value: fieldText(doc[key])}))});
+      });
+      return entries;
     }
     const merged = read.truong || {};
-    return MERGED_GROUPS.map(([label, keys]) => ({label, image: null, merged: true, rows: keys.map(key => [FIELD_LABEL[key], merged[key]]).filter(row => row[1])})).filter(entry => entry.rows.length);
+    return MERGED_GROUPS.map(([label, keys]) => ({type: label, label, merged: true, images: [], items: [{docIndex: -1, image: null, rows: keys.map(key => ({id: 'm.' + key, key, label: FIELD_LABEL[key], value: fieldText(merged[key])}))}]}))
+      .filter(entry => entry.items[0].rows.some(row => row.value));
   }
-  const entryForImage = (entries, image) => entries.findIndex(entry => entry.image === image);
+  const entryForImage = (entries, image) => entries.findIndex(entry => entry.images.includes(image));
+  // Áp các ô đã sửa tay (pending: {"d<số>.<trường>" | "m.<trường>": giá trị}) vào kết quả OCR đã lưu. Trả về dữ liệu mới + các trường thông báo bị đổi.
+  function applyOcrEdits(read, pending) {
+    read = read || {};
+    const docs = (Array.isArray(read.docs) ? read.docs : Object.values(read.docs || {})).map(doc => ({...doc})), hasDocs = docs.length > 0;
+    const oldTruong = read.truong || {}, truong = {...oldTruong};
+    Object.entries(pending || {}).forEach(([id, value]) => {
+      const m = /^(?:d(\d+)|m)\.([A-Za-z_]+)$/.exec(id); if (!m) return;
+      if (m[1] !== undefined) { const doc = docs[Number(m[1])]; if (doc && DOC_FIELDS.some(([key]) => key === m[2])) doc[m[2]] = m[2] === 'pham_vi' ? String(value).split(/[,;]+/) : value; }
+      else if (!hasDocs && FIELD_LABEL[m[2]]) truong[m[2]] = clean(value);
+    });
+    const nextDocs = hasDocs ? slimDocs(docs) : [], nextTruong = hasDocs ? mapDocs(nextDocs) : truong;
+    const changedKeys = KEYS.filter(key => clean(nextTruong[key]) !== clean(oldTruong[key]));
+    const loaiChanged = JSON.stringify(nextTruong.loaiHinh || {}) !== JSON.stringify(oldTruong.loaiHinh || {});
+    return {docs: nextDocs, truong: nextTruong, changedKeys, loaiChanged};
+  }
   const VIEW_START = {zoom: 1, rot: 0, flip: false, x: 0, y: 0};
   const clampZoom = value => Math.max(0.5, Math.min(6, Math.round(value * 100) / 100));
   const viewTransform = view => 'translate(' + Math.round(view.x) + 'px,' + Math.round(view.y) + 'px) rotate(' + view.rot + 'deg) scale(' + (view.flip ? -view.zoom : view.zoom) + ',' + view.zoom + ')';
@@ -300,18 +351,25 @@
   };
   const ico = name => '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[name] + '</svg>';
   const TOOLS = [['zout', 'Thu nhỏ'], ['zin', 'Phóng to'], ['fit', 'Vừa khung'], ['rl', 'Xoay trái'], ['rr', 'Xoay phải'], ['flip', 'Lật ngang']];
-  // Màn kiểm tra: `at` = ảnh đang xem (0-based), `entry` = giấy tờ đang chọn (-1: chưa có giấy tờ nào cho ảnh này).
-  function renderCheck(node, urls, at, entry, view, modelLabel) {
-    at = Math.max(0, Math.min(urls.length - 1, at | 0)); view = view || VIEW_START;
-    const read = node?.thongTinGiayTo, entries = checkEntries(node), current = entries[entry];
+  const rangeText = images => 'Ảnh ' + images.map(i => i + 1).join(', ');
+  // Màn kiểm tra: `at` = ảnh đang xem (0-based), `entry` = loại giấy tờ đang chọn (-1: chưa có), `pending` = các ô đã sửa nhưng chưa lưu.
+  function renderCheck(node, urls, at, entry, view, modelLabel, pending) {
+    at = Math.max(0, Math.min(urls.length - 1, at | 0)); view = view || VIEW_START; pending = pending || {};
+    const read = node?.thongTinGiayTo, entries = checkEntries(node), current = entries[entry], dirty = Object.keys(pending).length;
     const tabs = entries.map((item, i) => '<button type="button" role="tab" class="an-check-tab' + (i === entry ? ' is-active' : '') + '" aria-selected="' + (i === entry) + '" data-an-check-entry="' + i + '">' + esc(item.label)
-      + (item.image !== null ? '<em>Ảnh ' + (item.image + 1) + '</em>' : '') + '</button>').join('');
+      + (item.images.length ? '<em>' + rangeText(item.images) + '</em>' : '') + '</button>').join('');
+    const row = r => {
+      const has = Object.prototype.hasOwnProperty.call(pending, r.id), value = has ? pending[r.id] : r.value;
+      return '<label class="an-check-row' + (has ? ' is-edited' : '') + '"><span>' + esc(r.label) + '</span><input type="text" data-an-edit="' + esc(r.id) + '" data-orig="' + esc(r.value) + '" value="' + esc(value) + '" placeholder="Chưa có" autocomplete="off"' + (value ? ' class="is-filled"' : '') + '></label>';
+    };
     let panel;
     if (!entries.length) panel = '<p class="an-check-empty">Chưa có kết quả OCR. Bấm “Đọc lại giấy tờ” để AI đọc các ảnh này.</p>';
     else if (!current) panel = '<p class="an-check-empty">AI không nhận ra giấy tờ nào trong ảnh này. Hãy xem ảnh có rõ nét, đủ sáng không, hoặc chọn một loại giấy tờ ở trên.</p>';
     else panel = (current.merged ? '<p class="an-check-note">Hồ sơ này được đọc trước khi lưu chi tiết theo từng ảnh nên hiển thị kết quả đã gộp theo loại giấy tờ. Bấm “Đọc lại giấy tờ” để gắn từng giấy tờ với ảnh gốc.</p>' : '')
-      + '<article class="an-check-doc"><span class="an-check-type">' + esc(current.label) + '</span><dl>'
-      + (current.rows.map(([label, value]) => '<div class="an-check-row"><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>').join('') || '<p class="an-check-empty">Không đọc được trường nào.</p>') + '</dl></article>';
+      + '<p class="an-check-tip">Có thể sửa trực tiếp các ô bên dưới nếu AI đọc sai, rồi bấm “Lưu chỉnh sửa”.</p>'
+      + current.items.map(item => '<article class="an-check-doc' + (item.image === at ? ' is-current' : '') + '"><header>' + (current.merged ? '<span class="an-check-type">' + esc(current.label) + '</span>'
+        : '<span class="an-check-type">' + esc(current.label) + '</span>' + (item.image !== null ? '<button type="button" class="an-check-imgtag" data-an-check-go="' + item.image + '" title="Xem ảnh này">' + ico('fit') + 'Ảnh ' + (item.image + 1) + '</button>' : '')) + '</header>'
+        + '<div class="an-check-fields">' + item.rows.map(row).join('') + '</div></article>').join('');
     return '<div class="an-check-box" role="dialog" aria-modal="true" aria-label="Kiểm tra thông tin OCR">'
       + '<header class="an-check-head"><div><span class="an-eyebrow">KIỂM TRA THÔNG TIN OCR</span><h3>Đối chiếu ảnh giấy tờ với thông tin AI đọc</h3></div>'
       + '<button type="button" class="an-check-x" data-an-check-close aria-label="Đóng">' + ico('close') + '</button></header>'
@@ -322,9 +380,10 @@
       + '<section class="an-check-right" aria-label="Thông tin OCR"><div class="an-check-count">Ảnh ' + (at + 1) + '/' + urls.length + (read?.at ? ' · AI đọc lúc ' + esc(new Date(read.at).toLocaleString('vi-VN')) + (read.model ? ' bằng ' + esc(read.model) : '') : '') + '</div>'
       + (tabs ? '<div class="an-check-tabs" role="tablist" aria-label="Loại giấy tờ">' + tabs + '</div>' : '') + panel + '</section></div>'
       + '<footer class="an-check-foot"><button type="button" class="an-check-model" data-an-ocr-settings title="Chọn mô hình AI dùng để OCR">' + ico('gear') + '<span>Mô hình OCR: <b>' + esc(modelLabel || 'Tự động') + '</b></span></button>'
-      + '<button type="button" class="an-check-btn" data-an-check-rerun>' + ico('redo') + '<span>Đọc lại giấy tờ</span></button></footer></div>';
+      + '<div class="an-check-actions"><div class="an-check-dirty"' + (dirty ? '' : ' hidden') + '><span><b id="anEditCount">' + dirty + '</b> ô đã sửa, chưa lưu</span><button type="button" class="an-check-model" data-an-edit-undo>Hoàn tác</button><button type="button" class="an-check-btn" data-an-edit-save>' + ico('bolt') + '<span>Lưu chỉnh sửa</span></button></div>'
+      + '<button type="button" class="an-check-btn is-quiet" data-an-check-rerun>' + ico('redo') + '<span>Đọc lại giấy tờ</span></button></div></footer></div>';
   }
-  let checkAt = 0, checkEntry = -1, checkView = {...VIEW_START};
+  let checkAt = 0, checkEntry = -1, checkView = {...VIEW_START}, checkPending = {}, closeWarned = false;
   const checkHost = () => document.getElementById('anCheck');
   function applyView() {
     const host = checkHost(), img = host?.querySelector('.an-check-view img'); if (!img) return;
@@ -335,18 +394,18 @@
     const host = checkHost(), urls = documentUrls(); if (!host) return;
     if (!urls.length) { closeCheck(); return; }
     checkAt = Math.max(0, Math.min(urls.length - 1, checkAt));
-    host.innerHTML = renderCheck(caseNode(), urls, checkAt, checkEntry, checkView, prefLabel(loadOcrPref(), ocrEntries()));
+    host.innerHTML = renderCheck(caseNode(), urls, checkAt, checkEntry, checkView, prefLabel(loadOcrPref(), ocrEntries()), checkPending);
   }
   function goImage(index) {
     const urls = documentUrls(), entries = checkEntries(caseNode()); if (!urls.length) return;
     checkAt = Math.max(0, Math.min(urls.length - 1, index)); checkView = {...VIEW_START};
-    if (!entries.length || !entries[0].merged) checkEntry = entryForImage(entries, checkAt);
+    if (!entries.length || !entries[0].merged) { const found = entryForImage(entries, checkAt); if (found >= 0 || !entries[checkEntry]?.images.includes(checkAt)) checkEntry = found; }
     paintCheck();
   }
   function pickEntry(index) {
-    const entries = checkEntries(caseNode()), entry = entries[index]; if (!entry) return;
+    const entry = checkEntries(caseNode())[index]; if (!entry) return;
     checkEntry = index;
-    if (entry.image !== null && entry.image !== checkAt && entry.image < documentUrls().length) { checkAt = entry.image; checkView = {...VIEW_START}; }
+    if (entry.images.length && !entry.images.includes(checkAt) && entry.images[0] < documentUrls().length) { checkAt = entry.images[0]; checkView = {...VIEW_START}; }
     paintCheck();
   }
   function changeView(action) {
@@ -356,9 +415,31 @@
     if (checkView.zoom <= 1) { checkView.x = 0; checkView.y = 0; }
     applyView();
   }
-  function closeCheck() { const host = checkHost(); if (host) host.remove(); document.removeEventListener('keydown', onCheckKey, true); }
+  function closeCheck() { const host = checkHost(); if (host) host.remove(); checkPending = {}; closeWarned = false; document.removeEventListener('keydown', onCheckKey, true); }
+  // Còn ô sửa chưa lưu thì nhắc một lần; bấm đóng lần nữa mới bỏ.
+  function requestClose() {
+    const count = Object.keys(checkPending).length;
+    if (count && !closeWarned) { closeWarned = true; toast('Còn ' + count + ' ô sửa chưa lưu. Bấm “Lưu chỉnh sửa”, hoặc bấm Đóng lần nữa để bỏ.', 'warning'); return; }
+    closeCheck();
+  }
+  async function saveEdits() {
+    const ref = caseRef(); if (!ref || !Object.keys(checkPending).length) return;
+    const read = caseNode().thongTinGiayTo || {}, next = applyOcrEdits(read, checkPending), update = {};
+    if (next.docs.length) update['thongTinGiayTo/docs'] = next.docs;
+    update['thongTinGiayTo/truong'] = next.truong; update['thongTinGiayTo/edited'] = Date.now();
+    // Ô thông báo nào đổi theo OCR thì bỏ bản chỉnh tay cũ để form dùng giá trị vừa sửa.
+    next.changedKeys.forEach(key => { update['thongTinTaiNan/' + key] = null; });
+    if (next.loaiChanged) update['thongTinTaiNan/loaiHinh'] = null;
+    try {
+      await ref.update(update); checkPending = {}; closeWarned = false;
+      toast('Đã lưu chỉnh sửa OCR' + (next.changedKeys.length ? ' và cập nhật ' + next.changedKeys.length + ' ô trong thông báo.' : '.'));
+      setTimeout(paintCheck, 150);
+    } catch (error) { toast('Không lưu được chỉnh sửa: ' + (error.message || error), 'warning'); }
+  }
   function onCheckKey(event) {
-    if (event.key === 'Escape') { event.stopPropagation(); closeCheck(); }
+    const typing = event.target && event.target.matches && event.target.matches('input, textarea');
+    if (event.key === 'Escape') { event.stopPropagation(); requestClose(); }
+    else if (typing) return;
     else if (event.key === 'ArrowLeft' && checkAt > 0) goImage(checkAt - 1);
     else if (event.key === 'ArrowRight' && checkAt < documentUrls().length - 1) goImage(checkAt + 1);
     else if (event.key === '+' || event.key === '=') changeView('zin'); else if (event.key === '-') changeView('zout'); else if (event.key === '0') changeView('fit');
@@ -372,12 +453,23 @@
     let drag = null;
     host.addEventListener('click', event => {
       const target = event.target;
-      if (target === host || target.closest('[data-an-check-close]')) return closeCheck();
+      if (target === host || target.closest('[data-an-check-close]')) return requestClose();
       const go = target.closest('[data-an-check-go]'); if (go) return goImage(Number(go.dataset.anCheckGo) || 0);
       const tab = target.closest('[data-an-check-entry]'); if (tab) return pickEntry(Number(tab.dataset.anCheckEntry) || 0);
       const tool = target.closest('[data-an-view]'); if (tool) return changeView(tool.dataset.anView);
       if (target.closest('[data-an-ocr-settings]')) return openOcrSettings();
-      const rerun = target.closest('[data-an-check-rerun]'); if (rerun) { rerun.disabled = true; rerun.classList.add('is-busy'); rerun.querySelector('span').textContent = 'Đang đọc…'; run(true); }
+      if (target.closest('[data-an-edit-save]')) return saveEdits();
+      if (target.closest('[data-an-edit-undo]')) { checkPending = {}; closeWarned = false; return paintCheck(); }
+      const rerun = target.closest('[data-an-check-rerun]'); if (rerun) { checkPending = {}; rerun.disabled = true; rerun.classList.add('is-busy'); rerun.querySelector('span').textContent = 'Đang đọc…'; run(true); }
+    });
+    // Sửa tay một ô: nhớ giá trị (không vẽ lại để giữ con trỏ), chỉ cập nhật bộ đếm và thanh Lưu.
+    host.addEventListener('input', event => {
+      const input = event.target.closest && event.target.closest('[data-an-edit]'); if (!input) return;
+      const id = input.dataset.anEdit; input.classList.toggle('is-filled', !!input.value.trim()); closeWarned = false;
+      if (input.value === (input.dataset.orig || '')) delete checkPending[id]; else checkPending[id] = input.value;
+      input.closest('.an-check-row')?.classList.toggle('is-edited', Object.prototype.hasOwnProperty.call(checkPending, id));
+      const count = Object.keys(checkPending).length, bar = host.querySelector('.an-check-dirty'), label = host.querySelector('#anEditCount');
+      if (label) label.textContent = String(count); if (bar) bar.hidden = !count;
     });
     host.addEventListener('wheel', event => {
       if (!event.target.closest('.an-check-view')) return;
@@ -396,7 +488,6 @@
     document.addEventListener('keydown', onCheckKey, true);
     host.querySelector('[data-an-check-close]')?.focus({preventScroll: true});
   }
-
 
   // ---- Hộp Cài đặt OCR: chọn mô hình AI đọc giấy tờ ----
   function chipFor(status, provider) {
@@ -548,5 +639,5 @@
   function autoRun() { if (documentUrls().length) setTimeout(() => run(false), 300); }
 
   Object.assign(window, {accidentNoticeRun: run, accidentNoticeCheck: openCheck, accidentNoticeOcrSettings: openOcrSettings, accidentNoticeSave: () => save(false), accidentNoticeDownload: download, accidentNoticeTouch: touch});
-  window.AccidentNotice = {parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, checkEntries, viewTransform, slimDocs, renderOcrSettings, normalizeOcrPref, prefLabel, autoRun, KEYS};
+  window.AccidentNotice = {parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, checkEntries, applyOcrEdits, viewTransform, slimDocs, renderOcrSettings, normalizeOcrPref, prefLabel, autoRun, KEYS};
 })();

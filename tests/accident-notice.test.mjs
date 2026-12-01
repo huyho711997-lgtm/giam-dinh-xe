@@ -80,11 +80,12 @@ test('điền mẫu docx: nhãn, ngày hiệu lực, ô tích và thoát ký t�
   assert.match(t, /Hiệu lực từ\s+01\/02\/2020\s+đến\s*01\/02\/2030/);
   assert.match(t, /Hiệu lực từ\s+01\/03\/2026\s+đến\s*01\/03\/2027/);
   assert.match(t, /GCN BH bắt buộc số:\s*BB1/); assert.match(t, /GCN BH tự nguyện số\s*TN9/);
-  assert.match(t, /Đăng kiểm số:\s*DK-99/); assert.match(t, /Địa điểm:\s*Krông Năng/); assert.match(t, /Diễn biến và Nguyên nhân:\s*Va quẹt/);
+  assert.match(t, /Đăng kiểm số:\s*DK-99/); assert.match(t, /Địa điểm:\s*Krông Năng/); assert.match(t, /Nguyên nhân khác:[\s\S]*Va quẹt/); assert.match(t, /Hiệu lực từ[\s\S]*\d{2}\/\d{2}\/\d{4}/);
   assert.match(t, /☑\s+TNDSBB\s+☑ VCX\s+□\s+TNDS TN\s+□ TNDS với HH/);
   assert.match(t, /Sửa chữa tại: Gara X/);
   assert.ok(out.includes('A &amp; B &lt;C&gt;'));
-  assert.equal((out.match(/<w:p[ >]/g) || []).length, (xml.match(/<w:p[ >]/g) || []).length);
+  // Chỉ thêm đúng 1 đoạn: dòng diễn biến ghi vào ô "Nguyên nhân khác"; các ô khác điền vào đoạn có sẵn.
+  assert.equal((out.match(/<w:p[ >]/g) || []).length, (xml.match(/<w:p[ >]/g) || []).length + 1);
 });
 
 
@@ -145,24 +146,51 @@ test('slimDocs chỉ giữ trường đã biết và ghi nhận số thứ tự 
   assert.deepEqual(JSON.parse(JSON.stringify(out)), [{anh: 2, loai: 'gplx', ho_ten: 'A B', so_giay: '123', tu_ngay: '01/02/2020', pham_vi: ['VCX']}]);
 });
 
-test('màn kiểm tra: ảnh bên trái, tab loại giấy tờ + thông tin OCR bên phải', () => {
-  const api = load(true), urls = ['https://e.test/1.jpg', 'https://e.test/2.jpg'];
-  const node = {thongTinGiayTo: {at: 1, docs: [{anh: 1, loai: 'ca_vet', ho_ten: 'TRẦN VĂN A', bien_so: '48H-024.85'}, {anh: 2, loai: 'gplx', ho_ten: 'LÊ B', so_giay: '0702', hang: 'C'}]}};
+test('màn kiểm tra: gộp theo loại giấy tờ, mỗi loại một tab dù nhiều ảnh', () => {
+  const api = load(true), urls = ['https://e.test/1.jpg', 'https://e.test/2.jpg', 'https://e.test/3.jpg', 'https://e.test/4.jpg'];
+  const node = {thongTinGiayTo: {at: 1, docs: [
+    {anh: 1, loai: 'ca_vet', ho_ten: 'TRẦN VĂN A', bien_so: '48H-024.85'},
+    {anh: 2, loai: 'gplx', ho_ten: 'LÊ B', so_giay: '0702', hang: 'C'},
+    {anh: 3, loai: 'gplx', ho_ten: 'LÊ B', so_giay: '0702', hang: 'C'},
+    {anh: 4, loai: 'gplx', ho_ten: 'LÊ B'}]}};
   const entries = api.checkEntries(node);
-  assert.equal(entries.length, 2); assert.equal(entries[1].label, 'Giấy phép lái xe'); assert.equal(entries[1].image, 1);
-  const second = api.renderCheck(node, urls, 1, 1);
-  assert.ok(second.indexOf('an-check-left') < second.indexOf('an-check-right'));
-  assert.match(second, /src="https:\/\/e\.test\/2\.jpg"/); assert.match(second, /data-an-check-entry="0"/); assert.match(second, /data-an-check-entry="1"/);
-  assert.match(second, /an-check-tab is-active"[^>]*data-an-check-entry="1"/); assert.match(second, /LÊ B/); assert.doesNotMatch(second, /TRẦN VĂN A/);
-  assert.match(api.renderCheck(node, urls, 0, 0), /Đăng ký xe \(cà vẹt\)[^]*TRẦN VĂN A/);
+  assert.equal(entries.length, 2); assert.equal(entries[1].label, 'Giấy phép lái xe');
+  assert.deepEqual(JSON.parse(JSON.stringify(entries[1].images)), [1, 2, 3]); assert.equal(entries[1].items.length, 3);
+  const html = api.renderCheck(node, urls, 1, 1);
+  assert.ok(html.indexOf('an-check-left') < html.indexOf('an-check-right'));
+  assert.match(html, /src="https:\/\/e\.test\/2\.jpg"/);
+  assert.equal((html.match(/class="an-check-tab[ "]/g) || []).length, 2);
+  assert.match(html, /an-check-tab is-active"[^>]*data-an-check-entry="1"/); assert.doesNotMatch(html, /value="TRẦN VĂN A"/);
+  assert.match(api.renderCheck(node, urls, 0, 0), /value="TRẦN VĂN A"/);
   assert.match(api.renderCheck(node, urls, 1, -1), /không nhận ra giấy tờ nào/);
   assert.match(api.renderCheck({}, urls, 0, -1), /Chưa có kết quả OCR/);
+});
+
+test('màn kiểm tra: ô OCR là ô nhập sửa được, ô đã sửa được đánh dấu và hiện thanh lưu', () => {
+  const api = load(true), node = {thongTinGiayTo: {docs: [{anh: 1, loai: 'gplx', ho_ten: 'LÊ B', so_giay: '0702'}]}};
+  const clean = api.renderCheck(node, ['u'], 0, 0);
+  assert.match(clean, /<input[^>]*data-an-edit="d0\.so_giay"[^>]*value="0702"/); assert.match(clean, /an-check-dirty" hidden/);
+  const dirty = api.renderCheck(node, ['u'], 0, 0, null, '', {'d0.so_giay': '9999'});
+  assert.match(dirty, /is-edited[^]*data-an-edit="d0\.so_giay"[^>]*value="9999"/); assert.doesNotMatch(dirty, /an-check-dirty" hidden/); assert.match(dirty, /data-an-edit-save/);
+});
+
+test('applyOcrEdits: áp ô sửa tay, báo trường thông báo bị đổi', () => {
+  const api = load(), read = {docs: [{anh: 1, loai: 'gplx', ho_ten: 'LÊ B', so_giay: '0702', hang: 'C'}], truong: {}};
+  read.truong = api.mapDocs(read.docs);
+  const out = api.applyOcrEdits(read, {'d0.so_giay': '1234', 'x.bad': 'bỏ', 'd9.so_giay': 'bỏ'});
+  assert.equal(out.docs[0].so_giay, '1234'); assert.equal(out.truong.gplxSo, '1234'); assert.ok(out.changedKeys.includes('gplxSo'));
+  const same = api.applyOcrEdits(read, {}); assert.equal(same.changedKeys.length, 0); assert.equal(same.loaiChanged, false);
+});
+
+test('applyOcrEdits: hồ sơ cũ chỉ có truong gộp vẫn sửa được', () => {
+  const api = load(), out = api.applyOcrEdits({truong: {owner: 'A', plate: '48H'}}, {'m.owner': ' B  C '});
+  assert.equal(out.truong.owner, 'B C'); assert.ok(out.changedKeys.includes('owner')); assert.equal(out.docs.length, 0);
 });
 
 test('màn kiểm tra: có thanh zoom/xoay/lật, nút Đóng và Đọc lại có kiểu riêng', () => {
   const api = load(true), html = api.renderCheck({}, ['https://e.test/1.jpg'], 0, -1);
   ['zin', 'zout', 'fit', 'rl', 'rr', 'flip'].forEach(key => assert.match(html, new RegExp('data-an-view="' + key + '"')));
-  assert.match(html, /class="an-check-x" data-an-check-close/); assert.match(html, /class="an-check-btn" data-an-check-rerun/);
+  assert.match(html, /class="an-check-x" data-an-check-close/); assert.match(html, /class="an-check-btn is-quiet" data-an-check-rerun/);
   assert.equal(api.viewTransform({zoom: 2, rot: 90, flip: true, x: 10, y: -5}), 'translate(10px,-5px) rotate(90deg) scale(-2,2)');
   assert.match(api.renderCheck({}, ['u'], 0, -1, {zoom: 1.5, rot: 0, flip: false, x: 0, y: 0}), /scale\(1\.5,1\.5\)[^]*150%/);
 });
@@ -171,12 +199,11 @@ test('màn kiểm tra: hồ sơ cũ gộp theo loại giấy tờ, escape HTML',
   const api = load(true);
   const entries = api.checkEntries({thongTinGiayTo: {truong: {owner: '<img src=x onerror=alert(1)>', plate: '48H', dkSo: 'XA1', gplxSo: '07'}}});
   assert.deepEqual(JSON.parse(JSON.stringify(entries.map(e => e.label))), ['Đăng ký xe (cà vẹt)', 'Giấy phép lái xe', 'Đăng kiểm']);
-  assert.ok(entries.every(e => e.merged && e.image === null));
+  assert.ok(entries.every(e => e.merged && e.images.length === 0));
   const html = api.renderCheck({thongTinGiayTo: {truong: {owner: '<img src=x onerror=alert(1)>'}}}, ['u'], 0, 0);
   assert.match(html, /đọc trước khi lưu chi tiết/); assert.match(html, /Tên chủ xe/); assert.doesNotMatch(html, /<img src=x/); assert.match(html, /&lt;img/);
   assert.equal(api.checkEntries({}).length, 0);
 });
-
 
 test('cài đặt OCR: lựa chọn lưu được chuẩn hóa, mặc định là Tự động và bật dự phòng', () => {
   const api = load();
