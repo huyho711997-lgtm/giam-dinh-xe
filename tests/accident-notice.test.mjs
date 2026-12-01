@@ -315,3 +315,17 @@ test('OCR gia tăng: ảnh lỗi không được đánh dấu đã đọc (chỉ
   assert.match(src, /filter\(key => !failed\.has\(key\)\)/);
   assert.match(src, /sig: failed\.size \? '' : sig/);
 });
+
+test('staleKeys: trường của giấy tờ mới đọc hoặc đã bị xóa phải bỏ giá trị đã lưu; giấy tờ giữ nguyên thì không', () => {
+  const api = load(), j = v => JSON.parse(JSON.stringify(v));
+  const prev = [{loai: 'ca_vet', ho_ten: 'A', bien_so: '77A', src: 'k1'}, {loai: 'gplx', ho_ten: 'B', so_giay: '1', src: 'k2'}, {loai: 'dang_kiem', so_giay: 'DK1', src: 'k3'}];
+  // Thay GPLX (k2 → k4), giữ cà vẹt và đăng kiểm
+  const keys = j(api.staleKeys(prev, [prev[0], prev[2]], [{loai: 'gplx', ho_ten: 'C', so_giay: '2'}]));
+  assert.deepEqual(keys.sort(), ['driver', 'gplxSo']);
+  // Xóa đăng kiểm, không có ảnh mới
+  assert.deepEqual(j(api.staleKeys(prev, [prev[0], prev[1]], [])).sort(), ['dkSo']);
+  // Không đổi gì
+  assert.deepEqual(j(api.staleKeys(prev, prev, [])), []);
+  // Dữ liệu cũ chưa có khóa ảnh coi như bị thay (sẽ được đọc lại đầy đủ)
+  assert.ok(api.staleKeys([{loai: 'gplx', ho_ten: 'B'}], [], []).includes('driver'));
+});

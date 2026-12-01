@@ -114,7 +114,8 @@ export function createFirebase({email, password, fetchImpl = fetch, now = Date.n
     recentCases: limit => request('cases', {}, '&orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=' + Number(limit || 80)),
     readSettings: () => request('settings/ocrWorker'),   // cấu hình chỉnh trên web app (Admin → Cài đặt OCR)
     writeStatus: value => request('settings/ocrWorkerStatus', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(value)}),
-    writeReading: (key, value) => request('cases/' + key, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({thongTinGiayTo: value})})
+    // clearKeys: các trường đã lưu của thông báo (thongTinTaiNan) cần bỏ để kết quả OCR mới hiện ra (đường dẫn nhiều cấp trong một PATCH, ghi nguyên tử).
+    writeReading: (key, value, clearKeys = []) => request('cases/' + encodeURIComponent(key), {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({thongTinGiayTo: value, ...Object.fromEntries(clearKeys.map(name => ['thongTinTaiNan/' + name, null]))})})
   };
 }
 
@@ -131,9 +132,15 @@ export function dueForScan({now, lastScanAt, intervalSeconds, scanRequestedAt, h
 // ---- Xử lý một hồ sơ ----
 export async function processCase(key, node, deps) {
   const {AN, model, upstreamKey, fetchImpl = fetch, firebase, log = () => {}} = deps;
-  const urls = documentUrlsFromCase(node);
-  if (!urls.length) return {status: 'skip'};
-  const read = node.thongTinGiayTo, sig = AN.signature(urls);
+  const urls = documentUrlsFromCase(node), read = node.thongTinGiayTo;
+  const savedKeys = keys => keys.filter(name => node.thongTinTaiNan && node.thongTinTaiNan[name] !== undefined);
+  if (!urls.length) {   // đã xóa hết ảnh giấy tờ: bỏ kết quả đọc cũ và các giá trị lấy từ giấy tờ đó
+    if (!read) return {status: 'skip'};
+    await firebase.writeReading(key, null, savedKeys([...AN.staleKeys(Array.isArray(read.docs) ? read.docs : Object.values(read.docs || {}), [], []), ...Object.keys(read.truong || {}).filter(name => name !== 'loaiHinh')]));
+    log('OK   ' + key + ': đã xóa hết ảnh giấy tờ, bỏ kết quả đọc cũ');
+    return {status: 'updated', failed: 0};
+  }
+  const sig = AN.signature(urls);
   if (read?.sig === sig) return {status: 'skip'};
   const plan = AN.planOcr(read, urls);
   let fresh = [], usedModel = String(read?.model || ''), failed = new Set();
@@ -156,7 +163,8 @@ export async function processCase(key, node, deps) {
   }
   const merged = AN.mergeOcrDocs(plan.kept, fresh, plan.fresh, urls), fields = AN.mapDocs(merged);
   const srcs = [...new Set([...plan.srcs, ...plan.fresh.map(AN.urlKey).filter(item => !failed.has(item))])];
-  await firebase.writeReading(key, {sig: failed.size ? '' : sig, srcs, at: Date.now(), truong: fields, docs: AN.slimDocs(merged), model: usedModel.slice(0, 300), by: 'worker'});
+  const stale = savedKeys([...AN.staleKeys(Array.isArray(read?.docs) ? read.docs : Object.values(read?.docs || {}), plan.kept, fresh)]);
+  await firebase.writeReading(key, {sig: failed.size ? '' : sig, srcs, at: Date.now(), truong: fields, docs: AN.slimDocs(merged), model: usedModel.slice(0, 300), by: 'worker'}, stale);
   log('OK   ' + key + ': ' + (plan.mode === 'none' ? 'cập nhật danh sách' : 'đọc ' + plan.fresh.length + ' ảnh') + (failed.size ? ' (' + failed.size + ' ảnh lỗi, sẽ thử lại)' : ''));
   return {status: 'updated', failed: failed.size};
 }

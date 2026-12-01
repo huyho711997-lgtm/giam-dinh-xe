@@ -294,6 +294,15 @@
     const fresh = urls.filter((url, index) => !srcs.includes(keys[index]));
     return {mode: fresh.length ? 'partial' : 'none', fresh, kept, srcs: srcs.filter(key => keys.includes(key))};
   }
+  // Trường thông báo cần BỎ giá trị đã lưu tay/đã lưu cũ để kết quả OCR mới hiện ra: trường do giấy tờ mới đọc cung cấp,
+  // và trường của giấy tờ đã bị xóa (không còn nguồn). Không đụng vào các trường của giấy tờ giữ nguyên.
+  function staleKeys(prevDocs, keptDocs, freshDocs) {
+    const keptSrc = new Set((keptDocs || []).map(doc => doc.src).filter(Boolean));
+    const removed = (prevDocs || []).filter(doc => !(doc.src && keptSrc.has(doc.src)));
+    const keys = new Set();
+    [mapDocs(freshDocs), mapDocs(removed)].forEach(out => Object.keys(out).forEach(key => { if (key !== 'loaiHinh' && clean(out[key])) keys.add(key); }));
+    return [...keys];
+  }
   // Gộp doc mới đọc (anh = số thứ tự trong danh sách ảnh vừa gửi) với doc giữ lại; đánh lại số ảnh theo danh sách hiện tại.
   function mergeOcrDocs(kept, fresh, freshUrls, urls) {
     const keys = urls.map(urlKey);
@@ -653,8 +662,14 @@
   }
   async function run(force) {
     const ref = caseRef(), urls = documentUrls(), sig = signature(urls);
-    if (running || !ref || !urls.length) return;
+    if (running || !ref) return;
     const node = caseNode();
+    if (!urls.length) { // đã xóa hết ảnh giấy tờ: bỏ kết quả đọc cũ và các giá trị lấy từ giấy tờ đó
+      if (!node.thongTinGiayTo) return;
+      const update = {thongTinGiayTo: null}; staleKeys(savedDocs(node.thongTinGiayTo), [], []).concat(Object.keys(node.thongTinGiayTo.truong || {}).filter(key => key !== 'loaiHinh')).forEach(key => { if (node.thongTinTaiNan?.[key] !== undefined) update['thongTinTaiNan/' + key] = null; });
+      running = true; try { await ref.update(update); } catch (error) { toast(error.message, 'warning'); } finally { running = false; }
+      return;
+    }
     if (!force && (node.thongTinGiayTo?.sig === sig || attempted.has(sig))) return;
     const read = node.thongTinGiayTo, plan = force ? {mode: 'full', fresh: urls, kept: [], srcs: []} : planOcr(read, urls);
     attempted.add(sig); running = true;
@@ -666,11 +681,11 @@
       const merged = mergeOcrDocs(plan.kept, fresh, plan.fresh, urls), fields = mapDocs(merged);
       const srcs = [...new Set([...plan.srcs, ...plan.fresh.map(urlKey).filter(key => !failed.has(key))])];
       // Ảnh lỗi chưa đọc được → không ghi sig khớp để lần sau thử lại đúng các ảnh đó.
-      await ref.update({thongTinGiayTo: {sig: failed.size ? '' : sig, srcs, at: Date.now(), truong: fields, docs: slimDocs(merged), model}});
-      if (force && node.thongTinTaiNan) { // đọc lại: giá trị mới của OCR thay cho chỉnh sửa tay cũ
-        const saved = {...node.thongTinTaiNan}; KEYS.forEach(key => { if (fields[key]) delete saved[key]; });
-        await ref.child('thongTinTaiNan').set(Object.keys(saved).length ? saved : null);
-      }
+      // Giá trị đã lưu của thông báo đè lên OCR → khi giấy tờ đổi (đọc ảnh mới / xóa ảnh cũ / đọc lại) phải bỏ các trường tương ứng, nếu không kết quả mới không hiện.
+      const clear = new Set(force ? KEYS.filter(key => fields[key]) : staleKeys(savedDocs(read), plan.kept, fresh));
+      const update = {thongTinGiayTo: {sig: failed.size ? '' : sig, srcs, at: Date.now(), truong: fields, docs: slimDocs(merged), model}};
+      clear.forEach(key => { if (node.thongTinTaiNan?.[key] !== undefined) update['thongTinTaiNan/' + key] = null; });
+      await ref.update(update);
       if (failed.size) attempted.delete(sig);
       toast('Đã đọc giấy tờ và điền vào thông báo tai nạn.');
     } catch (error) {
@@ -745,8 +760,8 @@
     if (count) count.textContent = filled + '/' + fields.length; if (bar) bar.style.width = Math.round(filled / total * 100) + '%';
   }
   // Gọi sau mỗi lần vẽ lại trang kết quả: tự đọc giấy tờ nếu có ảnh mới chưa đọc.
-  function autoRun() { if (documentUrls().length) setTimeout(() => run(false), 300); }
+  function autoRun() { if (documentUrls().length || caseNode()?.thongTinGiayTo) setTimeout(() => run(false), 300); }
 
   Object.assign(window, {accidentNoticeRun: run, accidentNoticeCheck: openCheck, accidentNoticeOcrSettings: openOcrSettings, accidentNoticeSave: () => save(false), accidentNoticeDownload: download, accidentNoticeTouch: touch});
-  window.AccidentNotice = {normalizeWorkerSettings, workerState, renderWorkerBox, PROMPT, signature, planOcr, mergeOcrDocs, urlKey, parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, checkEntries, applyOcrEdits, viewTransform, slimDocs, renderOcrSettings, normalizeOcrPref, prefLabel, autoRun, KEYS};
+  window.AccidentNotice = {normalizeWorkerSettings, workerState, renderWorkerBox, PROMPT, signature, planOcr, mergeOcrDocs, staleKeys, urlKey, parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, checkEntries, applyOcrEdits, viewTransform, slimDocs, renderOcrSettings, normalizeOcrPref, prefLabel, autoRun, KEYS};
 })();

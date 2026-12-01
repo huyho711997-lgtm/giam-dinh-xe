@@ -53,7 +53,10 @@ function fakeEnv() {
     return {ok: true, status: 200, headers: {get: () => 'image/jpeg'}, arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer};
   };
   const store = {};
-  const firebase = {recentCases: async () => store, writeReading: async (key, value) => { calls.writes.push([key, value]); store[key].thongTinGiayTo = JSON.parse(JSON.stringify(value)); }};
+  const firebase = {recentCases: async () => store, writeReading: async (key, value, clear = []) => {
+    calls.writes.push([key, value, clear]); store[key].thongTinGiayTo = value === null ? undefined : JSON.parse(JSON.stringify(value));
+    clear.forEach(name => { if (store[key].thongTinTaiNan) delete store[key].thongTinTaiNan[name]; });
+  }};
   return {calls, fetchImpl, firebase, store};
 }
 
@@ -193,4 +196,32 @@ test('scanOnce bỏ qua hồ sơ realtime vừa đọc sau khi tải danh sách;
   const s = await W.scanOnce(deps, state);
   assert.equal(s.updated, 0); assert.equal(queued, 1); assert.equal(env.calls.writes.length, 0);
   state.touchedAt.clear(); assert.equal((await W.scanOnce(deps, state)).updated, 1);
+});
+
+test('thay giấy tờ: bỏ giá trị đã lưu của đúng giấy tờ bị thay/xóa để OCR mới hiện ra; giấy tờ giữ nguyên không bị đụng', async () => {
+  const AN = await W.loadAccidentNotice(), env = fakeEnv();
+  const node = {hangMucYeuCauAnh: [{tenHangMuc: 'Cà vẹt', hinhAnhGarage: ['https://a/cavet.jpg']}, {tenHangMuc: 'GPLX', hinhAnhGarage: ['https://a/gplx.jpg']}]};
+  env.store.K1 = node; const deps = {AN, model: 'm', upstreamKey: 'k', fetchImpl: env.fetchImpl, firebase: env.firebase};
+  await W.processCase('K1', node, deps);
+  // Thông báo đã được lưu (đóng băng toàn bộ trường) trước khi garage thay ảnh
+  env.store.K1.thongTinTaiNan = {owner: 'N0', driver: 'N1 sửa tay', gplxSo: 'S1', plate: '77A-1'};
+  // Garage xóa GPLX cũ, tải GPLX mới (ảnh khác)
+  env.store.K1.hangMucYeuCauAnh[1].hinhAnhGarage = ['https://a/gplx-moi.jpg'];
+  assert.equal((await W.processCase('K1', env.store.K1, deps)).status, 'updated');
+  const [, , clear] = env.calls.writes.at(-1);
+  assert.ok(clear.includes('driver') && clear.includes('gplxSo'), 'trường GPLX bị bỏ giá trị cũ');
+  assert.ok(!clear.includes('owner'), 'cà vẹt giữ nguyên nên không bị bỏ');
+  assert.deepEqual(JSON.parse(JSON.stringify(env.store.K1.thongTinTaiNan)), {owner: 'N0', plate: '77A-1'});
+  // Xóa hết ảnh giấy tờ: bỏ kết quả đọc cũ
+  env.store.K1.hangMucYeuCauAnh = [];
+  assert.equal((await W.processCase('K1', env.store.K1, deps)).status, 'updated');
+  assert.equal(env.store.K1.thongTinGiayTo, undefined); assert.equal((await W.processCase('K1', env.store.K1, deps)).status, 'skip');
+});
+
+test('createFirebase.writeReading gửi PATCH nhiều đường dẫn: kết quả OCR + xóa trường đã lưu', async () => {
+  const sent = [];
+  const fb = W.createFirebase({email: 'a', password: 'p', fetchImpl: async (url, init) => { if (String(url).includes('identitytoolkit')) return {ok: true, json: async () => ({idToken: 'T', refreshToken: 'R', expiresIn: '3600'})}; sent.push([String(url), init]); return {ok: true, json: async () => ({})}; }});
+  await fb.writeReading('K9', {sig: 's'}, ['dkSo', 'driver']);
+  assert.match(sent[0][0], /\/cases\/K9\.json/); assert.equal(sent[0][1].method, 'PATCH');
+  assert.deepEqual(JSON.parse(sent[0][1].body), {thongTinGiayTo: {sig: 's'}, 'thongTinTaiNan/dkSo': null, 'thongTinTaiNan/driver': null});
 });
