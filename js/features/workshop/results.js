@@ -225,6 +225,7 @@
               <span class="rs-eyebrow">Hồ sơ giám định · Xe cơ giới</span>
               <h1>Kết quả đối chiếu Garage</h1>
             </div>
+            ${window.AccidentNotice ? window.AccidentNotice.renderActions() : ''}
             ${completedEvidenceItems > 0 ? `<button type="button" class="rs-btn rs-btn-primary" onclick="downloadAllCategoriesZip()">${ICON_DOWNLOAD}<span>Tải toàn bộ ảnh (.ZIP)</span></button>` : ''}
           </header>
           <div class="rs-layout">

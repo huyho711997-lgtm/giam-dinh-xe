@@ -4,8 +4,13 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
 
-function load() {
+function load(withDocuments = false) {
   const ctx = { window: {}, document: { getElementById: () => null }, localStorage: { getItem: () => null } };
+  if (withDocuments) {
+    ctx.localActiveRequestedItems = [{tenHangMuc: "Giấy tờ"}];
+    ctx.getCategoryGroupInfo = () => ({key: "documents"});
+    ctx.normalizeEvidenceImageUrls = () => ["https://example.test/document.jpg"];
+  }
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync('js/features/documents/accident-notice.js', 'utf8'), ctx);
   return ctx.window.AccidentNotice;
@@ -80,4 +85,18 @@ test('điền mẫu docx: nhãn, ngày hiệu lực, ô tích và thoát ký t�
   assert.match(t, /Sửa chữa tại: Gara X/);
   assert.ok(out.includes('A &amp; B &lt;C&gt;'));
   assert.equal((out.match(/<w:p[ >]/g) || []).length, (xml.match(/<w:p[ >]/g) || []).length);
+});
+
+
+test('thao tác thông báo nằm riêng trên thanh trên và đọc lại chỉ hiện khi có giấy tờ', () => {
+  const empty = load();
+  const pane = empty.renderPane(NODE);
+  const actions = empty.renderActions();
+  assert.match(pane, /id="anStatus"/);
+  assert.match(pane, /data-an="owner"/);
+  assert.doesNotMatch(pane, /an-hero|accidentNoticeDownload/);
+  assert.match(actions, /accidentNoticeSave/);
+  assert.match(actions, /accidentNoticeDownload/);
+  assert.doesNotMatch(actions, /id="anRun"/);
+  assert.match(load(true).renderActions(), /id="anRun"/);
 });

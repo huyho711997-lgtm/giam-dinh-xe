@@ -272,7 +272,6 @@
     const data = buildData(node), urls = documentUrls(), read = node?.thongTinGiayTo, ai = read?.truong || {}, saved = node?.thongTinTaiNan || {};
     const hint = !urls.length ? 'Garage chưa tải giấy tờ xe — thông tin được điền từ vụ tổn thất, bạn bổ sung các ô còn trống.'
       : read ? 'AI đã đọc ' + urls.length + ' ảnh giấy tờ' + (read.at ? ' lúc ' + new Date(read.at).toLocaleString('vi-VN') : '') + '. Hãy kiểm tra lại trước khi tải.' : 'AI đang đọc giấy tờ của hồ sơ…';
-    const filled = KEYS.filter(key => data[key]).length;
     const sections = SECTIONS.map(([title, fields], index) => {
       const area = title === 'Tai nạn';
       return '<section class="an-card"><header><span class="an-ico">' + icon(SECTION_ICON[index]) + '</span><h4>' + title + '</h4><em>0' + (index + 1) + '</em></header><div class="an-grid">'
@@ -284,13 +283,14 @@
         + (index === 2 ? '<div class="an-field is-wide"><span>Loại hình bảo hiểm tham gia</span><div class="an-chips">' + BOXES.map(([key, label]) => '<label class="an-chip"><input type="checkbox" data-an-box="' + key + '"' + (data.loaiHinh[key] ? ' checked' : '') + '><b>' + label + '</b></label>').join('') + '</div></div>' : '')
         + (area ? '' : '') + '</div></section>';
     }).join('');
-    return '<div class="an-hero"><div class="an-hero-copy"><span class="an-hero-ico">' + icon('doc') + '</span><div><span class="an-eyebrow">BM.Tasco.XCG.01.03</span><h3>Thông báo tai nạn &amp; yêu cầu bồi thường</h3>'
-      + '<p id="anStatus" class="an-status">' + esc(hint) + '</p></div></div>'
-      + '<div class="an-hero-side"><div class="an-meter"><div class="an-meter-top"><span>Mức hoàn thiện</span><b id="anCount">' + filled + '/' + KEYS.length + '</b></div><div class="an-bar-track"><i id="anBar" style="width:' + Math.round(filled / KEYS.length * 100) + '%"></i></div></div>'
-      + '<div class="an-actions">' + (urls.length ? '<button type="button" class="rs-btn" id="anRun" onclick="accidentNoticeRun(true)"><span>Đọc lại giấy tờ</span></button>' : '')
-      + '<button type="button" class="rs-btn" onclick="accidentNoticeSave()"><span>Lưu</span></button>'
-      + '<button type="button" class="rs-btn rs-btn-primary" onclick="accidentNoticeDownload()"><span>Tải thông báo (.docx)</span></button></div></div></div>'
+    return '<p id="anStatus" class="an-status" role="status" aria-live="polite">' + esc(hint) + '</p>'
       + '<div class="an-form" oninput="accidentNoticeTouch()" onchange="accidentNoticeTouch()">' + sections + '</div>';
+  }
+  function renderActions() {
+    return '<div class="an-top-actions" aria-label="Thao tác thông báo tai nạn">'
+      + (documentUrls().length ? '<button type="button" class="rs-btn" id="anRun" onclick="accidentNoticeRun(true)">Đọc lại giấy tờ</button>' : '')
+      + '<button type="button" class="rs-btn" onclick="accidentNoticeSave()">Lưu</button>'
+      + '<button type="button" class="rs-btn rs-btn-primary" onclick="accidentNoticeDownload()">Tải thông báo (.docx)</button></div>';
   }
   function touch() {
     const fields = [...document.querySelectorAll('[data-an]')];
@@ -303,5 +303,5 @@
   function autoRun() { if (documentUrls().length) setTimeout(() => run(false), 300); }
 
   Object.assign(window, {accidentNoticeRun: run, accidentNoticeSave: () => save(false), accidentNoticeDownload: download, accidentNoticeTouch: touch});
-  window.AccidentNotice = {parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, autoRun, KEYS};
+  window.AccidentNotice = {parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, autoRun, KEYS};
 })();
