@@ -174,3 +174,15 @@ body:has(.results-page) { overflow:hidden; }
   .results-page .rs-thumbs { flex-wrap:wrap; }
   .results-page .rs-thumb { width:calc((100% - 16px) / 3); height:auto; aspect-ratio:4/3; }
 }
+
+/* Tab "Thông tin hồ sơ" */
+.results-page .rs-info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; align-items:start; }
+.results-page .rs-info-card { padding:18px 20px; border:1px solid var(--rs-line); border-radius:14px; background:var(--rs-paper); }
+.results-page .rs-info-card h4 { margin:0 0 12px; color:var(--rs-ink); font-size:13px; font-weight:800; letter-spacing:-.01em; }
+.results-page .rs-info-card .rs-facts > div { grid-template-columns:132px minmax(0,1fr); }
+.results-page .rs-info-card .rs-facts dt { font-size:11.5px; }
+.results-page .rs-info-card .rs-facts dd { font-size:12.5px; }
+.results-page .rs-info-empty { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+.results-page .rs-tel { color:var(--rs-action, var(--rs-gold)); text-decoration:none; font-weight:800; }
+.results-page .rs-tel:hover { text-decoration:underline; }
+@media (max-width:560px) { .results-page .rs-info-grid { grid-template-columns:1fr; } .results-page .rs-info-card .rs-facts > div { grid-template-columns:104px minmax(0,1fr); } }

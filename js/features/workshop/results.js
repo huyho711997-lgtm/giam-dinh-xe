@@ -48,7 +48,7 @@
       });
       root.querySelectorAll('.rs-pane').forEach(pane => pane.classList.toggle('is-active', pane.dataset.pane === key));
       const search = root.querySelector('.rs-search');
-      if (search) search.hidden = key === 'pool';
+      if (search) search.hidden = key === 'pool' || key === 'info';
     }
     window.switchResultsTab = switchResultsTab;
 
@@ -176,11 +176,12 @@
       };
 
       const tabsMarkup = [
+        { key: 'info', label: 'Thông tin hồ sơ', count: null },
         ...GROUP_ORDER.map(key => ({ key, label: GROUP_LABEL[key], count: groupBuckets[key].rows.length })),
         ...(imageResultsSection ? [{ key: 'pool', label: 'Bể ảnh gốc', count: localActiveImageStack.length }] : [])
       ].map(tab => `
         <button type="button" class="rs-tab ${tab.key === defaultTab ? 'is-active' : ''}" role="tab" id="rsTab_${tab.key}" data-tab="${tab.key}" aria-selected="${tab.key === defaultTab}" tabindex="${tab.key === defaultTab ? 0 : -1}" onclick="switchResultsTab(this)">
-          <span>${tab.label}</span><b>${pad2(tab.count)}</b>
+          <span>${tab.label}</span>${tab.count == null ? '' : `<b>${pad2(tab.count)}</b>`}
         </button>`).join('');
 
       const totalItems = localActiveRequestedItems.length;
@@ -194,9 +195,18 @@
       const statusDone = node.trangThai === STATUS_COMPLETED;
       const fact = (label, value, extra = '') => `<div><dt>${label}</dt><dd>${value}${extra}</dd></div>`;
       const intake = node.thongTinVuTonThat || null;
-      const intakeFacts = intake && Array.isArray(window.CASE_INTAKE_FIELDS)
-        ? window.CASE_INTAKE_FIELDS.filter(([key]) => intake[key] && !['bienSo', 'gdht', 'gdct'].includes(key)).map(([key, label]) => fact(label, escapeHtmlOutput(String(intake[key])))).join('')
-        : '';
+      const linkPhones = text => escapeHtmlOutput(String(text)).replace(/(?<![\d])(0\d{9,10})(?![\d])/g, '<a class="rs-tel" href="tel:$1" onclick="event.stopPropagation()">$1</a>');
+      const infoRow = (label, value) => value ? `<div><dt>${label}</dt><dd>${linkPhones(value)}</dd></div>` : '';
+      const infoCard = (title, rowsHtml) => rowsHtml.trim() ? `<section class="rs-info-card"><h4>${title}</h4><dl class="rs-facts">${rowsHtml}</dl></section>` : '';
+      const infoPaneMarkup = (() => {
+        const v = intake || {};
+        const claim = ['maVuTonThat', 'hienTruong', 'diaDiemVTT', 'nguyenNhan', 'moTaTonThat', 'ngayThongBao', 'ngayVTT']
+          .map(key => infoRow(({ maVuTonThat: 'Mã số vụ tổn thất', hienTruong: 'Hiện trường', diaDiemVTT: 'Địa điểm VTT', nguyenNhan: 'Nguyên nhân', moTaTonThat: 'Mô tả tổn thất', ngayThongBao: 'Ngày thông báo', ngayVTT: 'Ngày tổn thất' })[key], v[key])).join('');
+        const vehicle = [['Biển số xe', v.bienSo || node.bienSo], ['Chủ xe', v.chuXe], ['Hãng / hiệu xe', v.hangXe], ['VCX', v.vcx], ['Hiệu lực', v.hieuLuc], ['Đơn vị cấp đơn', v.donViCapDon]].map(([l, x]) => infoRow(l, x)).join('');
+        const people = [['Lái xe', v.laiXe], ['Người liên hệ', v.nguoiLienHe], ['GĐHT', v.gdht], ['GĐCT', v.gdct], ['Cán bộ xử lý', v.canBoXuLy]].map(([l, x]) => infoRow(l, x)).join('');
+        const empty = intake ? '' : `<div class="rs-empty-state rs-info-empty">Hồ sơ chưa có thông tin vụ tổn thất ban đầu.${typeof hasUserPermission === 'function' && hasUserPermission('list', 'edit') && node.idCa ? ` <button type="button" class="rs-btn" onclick="triggerEditCaseFlow(${escapeAttributeData(JSON.stringify(node.idCa))})">Bổ sung thông tin</button>` : ''}</div>`;
+        return `<div class="rs-info-grid">${empty}${infoCard('Vụ tổn thất', claim)}${infoCard('Phương tiện & bảo hiểm', vehicle)}${infoCard('Liên hệ & xử lý', people)}</div>`;
+      })();
 
       return `
         <div class="portal-shell results-page" role="dialog" aria-modal="true" aria-label="Chi tiết hồ sơ giám định">
@@ -226,7 +236,6 @@
                   ${fact('Thời gian tạo', `${escapeHtmlOutput(createdAt.date)} · ${escapeHtmlOutput(createdAt.time)}`)}
                   ${fact('Ảnh hiện trạng', `${Number(node.soLuongAnh || localActiveImageStack.length)} ảnh`)}
                   ${fact('Hạng mục cần ảnh', `${Number(node.soLuongHangMucYeuCauAnh || totalItems)} hạng mục`)}
-                  ${intakeFacts}
                 </dl>
               </section>
               <section class="rs-side-card">
@@ -248,6 +257,7 @@
                   <input type="text" id="searchHangMucInput" placeholder="Tìm kiếm hạng mục... (VD: cản trước, kính, vè...)" oninput="filterHangMucRows(this.value)" autocomplete="off" />
                 </div>
                 <div id="hangMucEvidenceGroups">
+                  <div class="rs-pane" data-pane="info">${infoPaneMarkup}</div>
                   ${GROUP_ORDER.map(paneMarkup).join('')}
                   ${imageResultsSection ? `<div class="rs-pane ${defaultTab === 'pool' ? 'is-active' : ''}" data-pane="pool">${imageResultsSection}</div>` : ''}
                 </div>
