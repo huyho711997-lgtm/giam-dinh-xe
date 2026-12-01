@@ -358,7 +358,7 @@
     // ---- Form chi tiết (overlay) mở trực tiếp trên danh sách hồ sơ giám định, giống form hồ sơ bồi thường ----
     const InspectionDetailForm = (() => {
       const HOST_ID = 'inspectionDetailOverlay';
-      let ref = null, handler = null, returnFocus = null, openKey = null;
+      let ref = null, handler = null, returnFocus = null, openKey = null, startTab = null;
 
       function host() { return document.getElementById(HOST_ID); }
       function detach() {
@@ -373,7 +373,7 @@
           document.body.appendChild(el);
         }
         // Giữ nguyên tab đang xem và vị trí cuộn khi dữ liệu realtime cập nhật.
-        const activeTab = el.querySelector('.rs-tab.is-active')?.dataset.tab;
+        const activeTab = el.querySelector('.rs-tab.is-active')?.dataset.tab || startTab;
         const search = el.querySelector('#searchHangMucInput')?.value || '';
         const content = el.querySelector('.rs-tab-content')?.scrollTop || 0;
         // Giữ các ô Thông báo tai nạn người dùng đang sửa dở (chưa lưu) khi dữ liệu realtime vẽ lại trang.
@@ -396,8 +396,9 @@
       function showMessage(text) {
         paint(`<div class="portal-shell results-page" role="dialog" aria-modal="true"><header class="rs-topbar"><button type="button" class="rs-back" aria-label="Đóng" onclick="closeInspectionDetail()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button><div class="rs-topbar-copy"><span class="rs-eyebrow">Hồ sơ giám định · Xe cơ giới</span><h1>${escapeHtmlOutput(text)}</h1></div></header></div>`);
       }
-      function open(caseKey) {
+      function open(caseKey, tab) {
         if (!caseKey || typeof dbNodeInstance === 'undefined' || !dbNodeInstance) return;
+        startTab = typeof tab === 'string' && /^[a-z0-9_-]+$/i.test(tab) ? tab : null; // tab lấy từ đường dẫn (?tab=…)
         if (!host()) returnFocus = document.activeElement;
         detach();
         openKey = caseKey;
@@ -416,6 +417,7 @@
           if (!localActiveImageStack.length && !localActiveRequestedItems.length) return showMessage('Không thể cấu trúc dữ liệu kết quả của hồ sơ.');
           window.activeResultsCaseKey = caseKey;
           paint(buildResultDetailMarkup('closeInspectionDetail()'));
+          startTab = null;
           if (window.AccidentNotice) window.AccidentNotice.autoRun();
           if (!host().dataset.focused) { host().dataset.focused = '1'; host().querySelector('.rs-back')?.focus({ preventScroll: true }); }
         };
@@ -437,7 +439,7 @@
       });
       return { open, close, isOpen: () => !!host() };
     })();
-    function openInspectionDetail(caseKey) { InspectionDetailForm.open(caseKey); }
+    function openInspectionDetail(caseKey, tab) { InspectionDetailForm.open(caseKey, tab); }
     function closeInspectionDetail() { InspectionDetailForm.close(); }
     window.openInspectionDetail = openInspectionDetail;
     window.closeInspectionDetail = closeInspectionDetail;

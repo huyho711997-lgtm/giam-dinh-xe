@@ -3,6 +3,7 @@
 // Ví dụ: …/giam-dinh-xe/#/ho-so-boi-thuong, #/quan-tri/nhat-ky,
 //        #/ho-so-boi-thuong/<mã hồ sơ>  (đang mở form chỉnh sửa một hồ sơ bồi thường)
 //        #/bao-cao-gdv?bao-cao=monthly_opened_claims (loại báo cáo đang xem)
+//        #/ho-so-giam-dinh/<mã ca xe>?tab=notice  (đang mở trang chi tiết hồ sơ giám định + tab đang xem)
 // - Tải lại trang / mở link chia sẻ → mở đúng trang (kiểm tra quyền, không có quyền → Trang chủ).
 // - Mỗi lần chuyển trang → ghi vào lịch sử trình duyệt, nút Back/Forward hoạt động.
 // - Mở một hồ sơ bồi thường → đường dẫn mang theo mã hồ sơ; F5 / Back / Forward / chia sẻ link mở lại đúng hồ sơ.
@@ -62,6 +63,8 @@
   let pendingResumeId = null;
   let pendingDataReady = false;
   let openingClaim = false;   // openEditPendingClaimModal đang chạy
+  let syncingCase = false;    // đang mở/đóng chi tiết hồ sơ giám định theo đường dẫn → không ghi ngược lại URL
+  let detailKey = null;       // mã ca xe của trang chi tiết hồ sơ giám định đang mở
   let syncingClaim = false;   // đang mở/đóng hồ sơ theo đường dẫn (Back/Forward/F5) → không ghi ngược lại URL
 
   const isCaseUrl = () => new URLSearchParams(location.search).has('idCa');
@@ -73,11 +76,17 @@
     if (!match) return null;
     const tab = SLUG_TABS[match[1].toLowerCase()];
     if (!tab) return { tab: 'home', sub: null, claimId: null, unknown: true };
-    if (match[3] && tab !== 'gdv_report') return null;
+    if (match[3] && tab !== 'gdv_report' && !(tab === 'list' && match[2])) return null;
     const sub = tab === 'users' && match[2] ? (SLUG_SUBS[match[2].toLowerCase()] || null) : null;
     let claimId = null;
     if (tab === 'pending' && match[2]) {
       try { claimId = decodeURIComponent(match[2]); } catch (_) { claimId = null; }
+    }
+    if (tab === 'list' && match[2]) {
+      let caseKey = null;
+      try { caseKey = decodeURIComponent(match[2]); } catch (_) { caseKey = null; }
+      const resultsTab = new URLSearchParams(match[3] || '').get('tab');
+      return { tab, sub, claimId, caseKey, resultsTab: resultsTab && /^[a-z0-9_-]+$/i.test(resultsTab) ? resultsTab : null };
     }
     if (tab === 'gdv_report') {
       const requested = new URLSearchParams(match[3] || '').get('bao-cao');
@@ -99,6 +108,10 @@
     if (normalized === 'pending') {
       const id = (typeof editingPendingClaimId !== 'undefined' && editingPendingClaimId) || pendingResumeId;
       if (id) return `#/${slug}/${encodeURIComponent(id)}`;
+    }
+    if (normalized === 'list' && detailKey) {
+      const tabKey = document.querySelector('#inspectionDetailOverlay .rs-tab.is-active')?.dataset?.tab;
+      return `#/${slug}/${encodeURIComponent(detailKey)}${tabKey && tabKey !== 'info' ? `?tab=${encodeURIComponent(tabKey)}` : ''}`;
     }
     if (normalized === 'users' && typeof activeSystemAdminSubTab !== 'undefined') {
       const sub = ADMIN_SUB_SLUGS[activeSystemAdminSubTab || 'users'];
@@ -183,6 +196,23 @@
     }
   }
 
+  const detailOverlayOpen = () => !!document.getElementById('inspectionDetailOverlay');
+
+  // Đồng bộ trang chi tiết hồ sơ giám định ↔ đường dẫn (F5, Back/Forward, mở link chia sẻ).
+  function syncCaseFromRoute() {
+    if (isCaseUrl() || syncingCase) return;
+    const route = readRoute();
+    const wanted = route && route.tab === 'list' && canAccessTab('list') ? route.caseKey : null;
+    if (wanted && (wanted !== detailKey || !detailOverlayOpen())) {
+      if (typeof window.openInspectionDetail !== 'function') return;
+      syncingCase = true;
+      try { window.openInspectionDetail(wanted, route.resultsTab); detailKey = detailOverlayOpen() ? wanted : null; } finally { syncingCase = false; }
+    } else if (!wanted && (detailKey || detailOverlayOpen())) {
+      syncingCase = true;
+      try { if (typeof window.closeInspectionDetail === 'function') window.closeInspectionDetail(); detailKey = null; } finally { syncingCase = false; }
+    }
+  }
+
   // Firebase trả dữ liệu hồ sơ → nếu URL đang chờ mở một hồ sơ thì mở ngay.
   function onPendingClaimsLoaded() {
     pendingDataReady = true;
@@ -209,7 +239,7 @@
       syncClaimFromRoute('before');
     }
     const result = original.call(this, userInstance, ...rest);
-    if (userInstance && !isCaseUrl()) syncClaimFromRoute('after');
+    if (userInstance && !isCaseUrl()) { syncClaimFromRoute('after'); syncCaseFromRoute(); }
     return result;
   });
 
@@ -269,6 +299,44 @@
         writeRoute('replace');
       }
     }
+    return result;
+  });
+
+  // 7) Mở trang chi tiết hồ sơ giám định → ghi mã ca xe lên đường dẫn (mục lịch sử mới, Back quay về danh sách).
+  wrap('openInspectionDetail', original => function (caseKey, ...rest) {
+    const result = original.call(this, caseKey, ...rest);
+    if (syncingCase || isCaseUrl() || !detailOverlayOpen()) return result;
+    const hadCase = !!(readRoute() || {}).caseKey;
+    detailKey = caseKey;
+    const hash = currentHash();
+    if (hash && location.hash !== hash) {
+      try {
+        if (hadCase) window.history.replaceState(window.history.state, '', getCleanOriginBaseUrl() + hash);
+        else window.history.pushState({ appCase: true }, '', getCleanOriginBaseUrl() + hash);
+      } catch (_) { /* file:// … */ }
+    }
+    return result;
+  });
+
+  // 8) Đóng trang chi tiết → bỏ mã ca xe khỏi đường dẫn.
+  wrap('closeInspectionDetail', original => function (...args) {
+    const result = original.apply(this, args);
+    const had = detailKey;
+    detailKey = null;
+    if (!syncingCase && had && !isCaseUrl() && (readRoute() || {}).caseKey) {
+      if (window.history.state && window.history.state.appCase) {
+        try { window.history.back(); } catch (_) { writeRoute('replace'); }
+      } else {
+        writeRoute('replace');
+      }
+    }
+    return result;
+  });
+
+  // 9) Chuyển tab trong trang chi tiết → cập nhật ?tab= (không tạo mục lịch sử).
+  wrap('switchResultsTab', original => function (...args) {
+    const result = original.apply(this, args);
+    if (detailKey && !syncingCase && !isCaseUrl()) writeRoute('replace');
     return result;
   });
 
