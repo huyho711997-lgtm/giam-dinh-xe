@@ -37,5 +37,6 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 | **TASK-004** | Tinh chỉnh giao diện sơ đồ hiện trường di động | `js/features/scene/`, `css/scene*` | `[Unassigned]` | `TODO` | - |
 | **TASK-005** | Nâng cấp báo cáo tuần & KPI đọng hồ sơ | `js/features/reports/`, `css/weekly*` | `[Unassigned]` | `TODO` | - |
 | **TASK-014** | Gộp tab giấy tờ theo loại, cho sửa tay ô OCR trong form kiểm tra; sửa file .docx thông báo tai nạn (diễn biến, ngày hiệu lực, căn lề) | `js/features/documents/accident-notice.js`, `css/workshop-results-premium.css`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
+| **TASK-020** | Làm lại giao diện danh sách hồ sơ giám định cho dễ dùng và premium hơn: thẻ tổng quan bấm để lọc, bảng dễ quét, vòng tiến độ ảnh, thao tác một chạm, bố cục thẻ trên di động | `js/features/claims/inspection-register.js`, `js/features/claims/case-management.js`, `css/inspection-premium.css`, `index.html`, `tests/inspection-register-ui.test.mjs`, `TASKS.md` | `[DeepSeek]` | `DONE` | 2026-12-01 |
 
 *(Thêm dòng mới vào bảng khi có yêu cầu hoặc ý tưởng phát triển mới)*

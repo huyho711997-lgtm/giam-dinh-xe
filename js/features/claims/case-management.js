@@ -252,7 +252,11 @@
         if (lblRange) lblRange.innerText = '0–0';
         if (lblTotal) lblTotal.innerText = '0';
         if (pageControls) pageControls.innerHTML = '';
-        tableBody.innerHTML = `<tr><td colspan="6"><div class="transfer-register-empty"><div class="inspection-empty-icon">${SVGS.SEARCH}</div><strong>Không tìm thấy hồ sơ phù hợp</strong><p>Thử thay đổi từ khóa hoặc bộ lọc trạng thái.</p></div></td></tr>`;
+        const hasFilter = Boolean(searchQuery) || activeCaseFilter !== 'all';
+        const canCreate = !hasFilter && hasUserPermission('list','add');
+        const emptyTitle = hasFilter ? 'Không tìm thấy hồ sơ phù hợp' : 'Chưa có hồ sơ giám định nào';
+        const emptyNote = hasFilter ? 'Thử đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.' : 'Tạo hồ sơ đầu tiên để bắt đầu theo dõi ảnh tổn thất từ Garage.';
+        tableBody.innerHTML = `<tr><td colspan="6"><div class="transfer-register-empty"><div class="inspection-empty-icon">${SVGS.SEARCH}</div><strong>${emptyTitle}</strong><p>${emptyNote}</p>${canCreate?`<button type="button" class="btn-premium inspection-create inspection-empty-cta" onclick="navigateHeaderTab('create')">${inspectionRegisterIcon('plus')}<span>Tạo hồ sơ giám định</span></button>`:''}</div></td></tr>`;
         return;
       }
       
