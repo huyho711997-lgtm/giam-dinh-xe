@@ -210,12 +210,15 @@ body:has(.results-page) { overflow:hidden; }
 .results-page .an-card { display:grid; grid-template-columns:200px minmax(0,1fr); gap:24px; padding:22px 0; border-bottom:1px solid var(--rs-line); }
 .results-page .an-card:last-child { border-bottom:0; }
 .results-page .an-card header { display:flex; align-items:center; align-self:start; gap:10px; min-width:0; }
-.results-page .an-card h4 { margin:0; flex:1; color:var(--rs-ink); font-size:14px; font-weight:800; letter-spacing:-.01em; }
+.results-page .an-card h4 { margin:0; flex:1; color:var(--rs-ink); font-size:12px; font-weight:800; letter-spacing:-.01em; }
 .results-page .an-card header em { color:color-mix(in srgb,var(--rs-gold) 60%,var(--rs-muted)); font-size:12px; font-style:normal; font-weight:800; letter-spacing:.06em; }
 .results-page .an-ico { display:grid; place-items:center; width:32px; height:32px; border-radius:10px; color:var(--rs-gold); background:var(--rs-gold-bg); }
 .results-page .an-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px 18px; }
 .results-page .an-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
 .results-page .an-field.is-wide { grid-column:1 / -1; }
+.results-page .an-field[data-an-insurance] { display:none; }
+.results-page .an-grid:has([data-an-box="tndsbb"]:checked) [data-an-insurance="mandatory"],
+.results-page .an-grid:has([data-an-box="vcx"]:checked, [data-an-box="tndsTn"]:checked, [data-an-box="tndsHh"]:checked) [data-an-insurance="voluntary"] { display:flex; }
 .results-page .an-field > span { display:flex; align-items:center; gap:6px; color:var(--rs-muted); font-size:11px; font-weight:700; letter-spacing:.01em; }
 .results-page .an-ai { padding:1px 6px; border-radius:99px; color:var(--rs-green); background:color-mix(in srgb,var(--rs-green) 14%,transparent); font-size:9px; font-style:normal; font-weight:800; letter-spacing:.06em; }
 .results-page .an-field input, .results-page .an-field textarea { width:100%; min-height:40px; padding:9px 12px; border:1px solid color-mix(in srgb,var(--rs-gold) 38%,var(--rs-line)); border-style:dashed; border-radius:10px; background:transparent; color:var(--rs-ink); font:inherit; font-size:13px; font-weight:600; transition:border-color .15s, box-shadow .15s, background .15s; text-overflow:ellipsis; }

@@ -8,7 +8,7 @@
     ['Chủ xe & phương tiện', [['owner', 'Tên chủ xe'], ['ownerPhone', 'SĐT chủ xe'], ['ownerAddress', 'Địa chỉ'], ['email', 'Email'], ['plate', 'Biển số xe'], ['vin', 'Số khung'], ['hieuLoai', 'Hiệu / loại xe'], ['tenXe', 'Tên xe']]],
     ['Lái xe', [['driver', 'Họ tên lái xe'], ['driverPhone', 'SĐT lái xe'], ['gplxSo', 'GPLX số'], ['gplxHang', 'Hạng'], ['gplxFrom', 'Hiệu lực từ'], ['gplxTo', 'Hiệu lực đến']]],
     ['Bảo hiểm & đăng kiểm', [['bhBbSo', 'GCN bắt buộc số'], ['bhBbFrom', 'Bắt buộc từ'], ['bhBbTo', 'Bắt buộc đến'], ['bhTnSo', 'GCN tự nguyện số'], ['bhTnFrom', 'Tự nguyện từ'], ['bhTnTo', 'Tự nguyện đến'], ['dkSo', 'Đăng kiểm số'], ['dkFrom', 'Đăng kiểm từ'], ['dkTo', 'Đăng kiểm đến']]],
-    ['Tai nạn', [['ngayGio', 'Ngày, giờ xảy ra'], ['diaDiem', 'Địa điểm'], ['dienBien', 'Diễn biến & nguyên nhân', 'area'], ['deXuat', 'Nơi sửa chữa']]]
+    ['Tai nạn', [['ngayGio', 'Ngày, giờ xảy ra'], ['diaDiem', 'Địa điểm'], ['deXuat', 'Nơi sửa chữa'], ['dienBien', 'Diễn biến & nguyên nhân', 'area']]]
   ];
   const KEYS = SECTIONS.flatMap(section => section[1].map(field => field[0]));
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
@@ -273,15 +273,15 @@
     const hint = !urls.length ? 'Garage chưa tải giấy tờ xe — thông tin được điền từ vụ tổn thất, bạn bổ sung các ô còn trống.'
       : read ? 'AI đã đọc ' + urls.length + ' ảnh giấy tờ' + (read.at ? ' lúc ' + new Date(read.at).toLocaleString('vi-VN') : '') + '. Hãy kiểm tra lại trước khi tải.' : 'AI đang đọc giấy tờ của hồ sơ…';
     const sections = SECTIONS.map(([title, fields], index) => {
-      const area = title === 'Tai nạn';
+      const insuranceChoices = index === 2 ? '<div class="an-field is-wide"><span>Loại hình bảo hiểm tham gia</span><div class="an-chips">' + BOXES.map(([key, label]) => '<label class="an-chip"><input type="checkbox" data-an-box="' + key + '"' + (data.loaiHinh[key] ? ' checked' : '') + '><b>' + label + '</b></label>').join('') + '</div></div>' : '';
       return '<section class="an-card"><header><span class="an-ico">' + icon(SECTION_ICON[index]) + '</span><h4>' + title + '</h4><em>0' + (index + 1) + '</em></header><div class="an-grid">'
+        + insuranceChoices
         + fields.map(([key, label, kind]) => {
           const fromAi = !!ai[key] && saved[key] === undefined, wide = kind === 'area' ? ' is-wide' : '';
-          return '<label class="an-field' + wide + (data[key] ? ' is-filled' : '') + '"><span>' + label + (fromAi ? '<i class="an-ai" title="AI đọc từ giấy tờ">AI</i>' : '') + '</span>'
+          const insurance = key.startsWith('bhBb') ? ' data-an-insurance="mandatory"' : key.startsWith('bhTn') ? ' data-an-insurance="voluntary"' : '';
+          return '<label class="an-field' + wide + (data[key] ? ' is-filled' : '') + '"' + insurance + '><span>' + label + (fromAi ? '<i class="an-ai" title="AI đọc từ giấy tờ">AI</i>' : '') + '</span>'
             + (kind === 'area' ? '<textarea data-an="' + key + '" rows="4" placeholder="Mô tả diễn biến, nguyên nhân">' + esc(data[key]) + '</textarea>' : '<input type="text" data-an="' + key + '" value="' + esc(data[key]) + '" placeholder="Chưa có" autocomplete="off">') + '</label>';
-        }).join('')
-        + (index === 2 ? '<div class="an-field is-wide"><span>Loại hình bảo hiểm tham gia</span><div class="an-chips">' + BOXES.map(([key, label]) => '<label class="an-chip"><input type="checkbox" data-an-box="' + key + '"' + (data.loaiHinh[key] ? ' checked' : '') + '><b>' + label + '</b></label>').join('') + '</div></div>' : '')
-        + (area ? '' : '') + '</div></section>';
+        }).join('') + '</div></section>';
     }).join('');
     return '<p id="anStatus" class="an-status" role="status" aria-live="polite">' + esc(hint) + '</p>'
       + '<div class="an-form" oninput="accidentNoticeTouch()" onchange="accidentNoticeTouch()">' + sections + '</div>';
