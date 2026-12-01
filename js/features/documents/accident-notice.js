@@ -595,11 +595,15 @@
       + '<div class="an-form" oninput="accidentNoticeTouch()" onchange="accidentNoticeTouch()">' + sections + '</div>';
   }
   function renderActions() {
-    return '<div class="an-top-actions" aria-label="Thao tác thông báo tai nạn">'
-      + '<button type="button" class="rs-btn an-top-icon" id="anSetBtn" onclick="accidentNoticeOcrSettings()" title="Chọn mô hình AI dùng để OCR" aria-label="Cài đặt OCR">' + ico('gear') + '</button>'
-      + (documentUrls().length ? '<button type="button" class="rs-btn" id="anCheckBtn" onclick="accidentNoticeCheck()">Kiểm tra TT</button><button type="button" class="rs-btn" id="anRun" onclick="accidentNoticeRun(true)">Đọc lại giấy tờ</button>' : '')
-      + '<button type="button" class="rs-btn" onclick="accidentNoticeSave()">Lưu</button>'
-      + '<button type="button" class="rs-btn rs-btn-primary" onclick="accidentNoticeDownload()">Tải thông báo (.docx)</button></div>';
+    const hasDocuments = documentUrls().length > 0;
+    return '<div class="an-top-actions" role="group" aria-label="Thao tác thông báo tai nạn">'
+      + '<div class="an-action-group an-ocr-actions" role="group" aria-label="Công cụ giấy tờ">'
+      + '<span class="an-action-label">Giấy tờ</span>'
+      + (hasDocuments ? '<button type="button" class="rs-btn an-action-btn" id="anCheckBtn" onclick="accidentNoticeCheck()"><span>Kiểm tra TT</span></button><button type="button" class="rs-btn an-action-btn" id="anRun" onclick="accidentNoticeRun(true)">' + ico('redo') + '<span>Đọc lại</span></button>' : '')
+      + '<button type="button" class="rs-btn an-top-icon" id="anSetBtn" onclick="accidentNoticeOcrSettings()" title="Chọn mô hình AI dùng để OCR" aria-label="Cài đặt OCR">' + ico('gear') + '</button></div>'
+      + '<div class="an-action-group an-document-actions" role="group" aria-label="Thông báo tai nạn">'
+      + '<button type="button" class="rs-btn an-action-btn an-save-btn" onclick="accidentNoticeSave()"><span>Lưu</span></button>'
+      + '<button type="button" class="rs-btn rs-btn-primary an-download-btn" aria-label="Tải thông báo (.docx)" onclick="accidentNoticeDownload()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg><span>Tải thông báo</span><small>DOCX</small></button></div></div>';
   }
   function touch() {
     const fields = [...document.querySelectorAll('[data-an]')];
