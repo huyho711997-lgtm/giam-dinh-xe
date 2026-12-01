@@ -35,6 +35,11 @@
   }
   const normItem = item => ({ten: oneLine(item?.ten), moTa: oneLine(item?.moTa), xuLy: normPlan(item?.xuLy) || 'sua', thuHoi: item?.thuHoi === 'co' ? 'co' : 'khong', vu: oneLine(item?.vu) || 'Vụ 1'});
 
+  // "VINFAST / Hiệu xe: LIMO GREEN N7TP01" -> hãng xe và tên xe (mẫu tin nhắn tiếp nhận vụ tổn thất).
+  function splitMake(text) {
+    const m = String(text || '').match(/^\s*(.*?)\s*(?:\/\s*)?(?:Hiệu\s*xe\s*:\s*(.*))?$/i);
+    return {brand: oneLine(m ? m[1] : text), model: oneLine(m && m[2])};
+  }
   function baseFromNode(node) {
     const v = node?.thongTinVuTonThat || {}, read = node?.thongTinGiayTo?.truong || {}, notice = node?.thongTinTaiNan || {}, out = {};
     const set = (key, value) => { const t = oneLine(value); if (t) out[key] = t; };
@@ -47,7 +52,7 @@
     set('ownerName', selectedDriver || notice.owner || read.owner || v.chuXe);
     set('ownerPhone', notice.driverPhone || read.driverPhone || driverPhone?.[0] || (!selectedDriver ? notice.ownerPhone || read.ownerPhone : ''));
     set('plate', notice.plate || read.plate || v.bienSo || node?.bienSo);
-    set('soKhungMay', [notice.vin || read.vin, read.soMay].filter(Boolean).join('/ ')); set('nhanHieu', read.nhanHieu || v.hangXe); set('loaiXe', read.loaiXe);
+    set('soKhungMay', [notice.vin || read.vin, read.soMay].filter(Boolean).join('/ ')); set('nhanHieu', read.nhanHieu || splitMake(v.hangXe).brand); set('loaiXe', read.loaiXe);
     set('trongTai', read.soCho ? (read.trongTai || '0') + '/ ' + read.soCho : read.trongTai); set('namSx', read.namSx);
     const when = String(v.ngayVTT || '').match(/\d{1,2}\/\d{1,2}\/\d{4}/); set('ngayTaiNan', when ? when[0] : ''); set('noiTaiNan', notice.diaDiem || v.diaDiemVTT);
     set('nguyenNhan', notice.dienBien || v.nguyenNhan);
@@ -56,11 +61,16 @@
     return out;
   }
   // Gộp: dữ liệu hồ sơ < chỉnh sửa tay đã lưu (thongTinBienBan). items: lấy từ danh sách hạng mục tổn thất nếu chưa lưu.
+  const normalizeInspector = item => ({name: oneLine(item?.name), phone: oneLine(item?.phone)});
   function buildData(node, damageItems) {
     const saved = node?.thongTinBienBan || {}, base = baseFromNode(node), data = {};
     KEYS.forEach(key => { data[key] = saved[key] !== undefined ? clean(saved[key]) : base[key] || ''; });
+    // Bản đã lưu trước đây chép nguyên chuỗi "HÃNG / Hiệu xe: TÊN" vào ô Nhãn hiệu: dùng lại giá trị đã tách.
+    if (saved.nhanHieu !== undefined && oneLine(saved.nhanHieu) === oneLine(node?.thongTinVuTonThat?.hangXe) && base.nhanHieu) data.nhanHieu = base.nhanHieu;
     data.loaiTt = saved.loaiTt !== undefined ? saved.loaiTt : base.loaiTt || '';
     data.yKienKh = saved.yKienKh || '';
+    const inspectors = saved.extraInspectors;
+    data.extraInspectors = (Array.isArray(inspectors) ? inspectors : Object.values(inspectors || {})).map(normalizeInspector);
     const savedItems = saved.itemsSaved ? (Array.isArray(saved.items) ? saved.items : Object.values(saved.items || {})) : null;
     data.items = (savedItems || itemsFromCase(damageItems)).map(normItem);
     return data;
@@ -71,6 +81,10 @@
   const mark = on => on ? '[ x ]' : '[   ]';
   function fillReportXml(xml, data) {
     data = data || {};
+    const extras = (Array.isArray(data.extraInspectors) ? data.extraInspectors : Object.values(data.extraInspectors || {})).map(normalizeInspector).filter(item => item.name || item.phone);
+    if (extras.length) {
+      data = {...data, gdvName: [data.gdvName || '—', ...extras.map(item => item.name || '—')].join('\n'), gdvPhone: [data.gdvPhone || '—', ...extras.map(item => item.phone || '—')].join('\n')};
+    }
     const date = String(data.ngay || '').match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/) || [];
     const fields = {
       day: date[1] ? pad(Number(date[1])) : '...', month: date[2] ? pad(Number(date[2])) : '...', year: date[3] || '...',
@@ -123,6 +137,13 @@
       + '<td><button type="button" class="bb-del" onclick="damageReportRemoveItem(this)" aria-label="Xóa hạng mục" title="Xóa hạng mục">×</button></td></tr>';
   }
   const radios = (name, list, current) => '<div class="an-chips">' + list.map(([value, label]) => '<label class="an-chip"><input type="radio" name="' + name + '" data-bb-radio="' + name + '" value="' + value + '"' + (value === current ? ' checked' : '') + '><b>' + label + '</b></label>').join('') + '</div>';
+  function inspectorRow(item, index) {
+    const n = index + 1;
+    return '<div class="bb-inspector-row" data-bb-inspector>'
+      + '<label class="an-field"><span>Giám định viên bổ sung ' + n + '</span><input type="text" data-inspector="name" value="' + esc(item.name) + '" placeholder="Nhập họ tên" autocomplete="name"></label>'
+      + '<label class="an-field"><span>SĐT giám định viên bổ sung ' + n + '</span><input type="tel" data-inspector="phone" value="' + esc(item.phone) + '" placeholder="Nhập số điện thoại" autocomplete="tel"></label>'
+      + '<button type="button" class="bb-inspector-remove" onclick="damageReportRemoveInspector(this)" aria-label="Xóa giám định viên bổ sung ' + n + '" title="Xóa giám định viên">×</button></div>';
+  }
   function renderPane(node, damageItems) {
     lastItems = Array.isArray(damageItems) ? damageItems : lastItems;
     const data = buildData(node, lastItems), saved = node?.thongTinBienBan;
@@ -132,7 +153,10 @@
       + (kind === 'area' ? '<textarea data-bb="' + key + '" rows="3" placeholder="Chưa có">' + esc(data[key]) + '</textarea>' : '<input type="text" data-bb="' + key + '" value="' + esc(data[key]) + '" placeholder="Chưa có" autocomplete="off">') + '</label>';
     const sections = SECTIONS.map(([title, fields], index) => {
       const extra = title === 'Phương tiện bị thiệt hại' ? '<div class="an-field is-wide"><span>Đối tượng giám định</span>' + radios('loaiTt', LOAI_TT, data.loaiTt) + '</div>' : '';
-      return '<section class="an-card"><header><span class="an-ico bb-ico">' + String(index + 1) + '</span><h4>' + title + '</h4><em>0' + (index + 1) + '</em></header><div class="an-grid">' + extra + fields.map(field).join('') + '</div></section>';
+      const participantFields = title === 'Các bên tham gia'
+        ? fields.slice(0, 2).map(field).join('') + '<div class="bb-inspectors"><div id="bbInspectors">' + data.extraInspectors.map(inspectorRow).join('') + '</div><button type="button" class="rs-btn bb-inspector-add" onclick="damageReportAddInspector()">+ Thêm giám định viên</button></div>' + fields.slice(2).map(field).join('')
+        : fields.map(field).join('');
+      return '<section class="an-card"><header><span class="an-ico bb-ico">' + String(index + 1) + '</span><h4>' + title + '</h4><em>0' + (index + 1) + '</em></header><div class="an-grid">' + extra + participantFields + '</div></section>';
     });
     const itemsCard = '<section class="an-card"><header><span class="an-ico bb-ico">3</span><h4>Hạng mục giám định</h4><em>' + pad(data.items.length) + '</em></header><div class="bb-items">'
       + '<table class="bb-table"><thead><tr><th>STT</th><th>Chi tiết thiệt hại</th><th>Mô tả thiệt hại</th><th>Giải quyết</th><th>Thu hồi vật tư</th><th>Vụ tổn thất</th><th></th></tr></thead><tbody id="bbItems">'
@@ -156,11 +180,26 @@
     const data = {soPhuLuc: clean(caseNode()?.thongTinBienBan?.soPhuLuc)};
     document.querySelectorAll('[data-bb]').forEach(el => { data[el.dataset.bb] = clean(el.value); });
     ['loaiTt', 'yKienKh'].forEach(name => { const on = document.querySelector('[data-bb-radio="' + name + '"]:checked'); data[name] = on ? on.value : ''; });
+    data.extraInspectors = [...document.querySelectorAll('#bbInspectors [data-bb-inspector]')].map(row => normalizeInspector({name: row.querySelector('[data-inspector="name"]')?.value, phone: row.querySelector('[data-inspector="phone"]')?.value})).filter(item => keepEmpty || item.name || item.phone);
     data.items = [...document.querySelectorAll('#bbItems [data-bb-item]')].map(tr => {
       const get = key => tr.querySelector('[data-k="' + key + '"]')?.value;
       return normItem({ten: get('ten'), moTa: get('moTa'), xuLy: get('xuLy'), thuHoi: get('thuHoi'), vu: get('vu')});
     }).filter(item => keepEmpty || item.ten);
     return data;
+  }
+  function addInspector() {
+    const list = document.getElementById('bbInspectors'); if (!list) return;
+    list.insertAdjacentHTML('beforeend', inspectorRow({name: '', phone: ''}, list.children.length));
+    touch(); list.lastElementChild?.querySelector('input')?.focus();
+  }
+  function removeInspector(button) {
+    button.closest('[data-bb-inspector]')?.remove();
+    const list = document.getElementById('bbInspectors');
+    if (list) [...list.children].forEach((row, index) => {
+      row.querySelectorAll('label > span').forEach((label, i) => { label.textContent = (i ? 'SĐT giám định viên bổ sung ' : 'Giám định viên bổ sung ') + (index + 1); });
+      row.querySelector('button')?.setAttribute('aria-label', 'Xóa giám định viên bổ sung ' + (index + 1));
+    });
+    touch();
   }
   function renumber() {
     document.querySelectorAll('#bbItems .bb-no').forEach((cell, index) => { cell.firstElementChild.textContent = String(index + 1); });
@@ -180,6 +219,7 @@
     root.querySelectorAll('[data-bb]').forEach(el => { if (el.dataset.bb in snap) el.value = snap[el.dataset.bb]; });
     ['loaiTt', 'yKienKh'].forEach(name => root.querySelectorAll('[data-bb-radio="' + name + '"]').forEach(el => { el.checked = el.value === snap[name]; }));
     const body = root.querySelector('#bbItems'); if (body) body.innerHTML = snap.items.map(itemRow).join('');
+    const inspectors = root.querySelector('#bbInspectors'); if (inspectors) inspectors.innerHTML = (snap.extraInspectors || []).map(inspectorRow).join('');
     dirty = true; touch();
   }
   const setStatus = message => { const el = document.getElementById('bbStatus'); if (el) el.textContent = message; };
@@ -255,6 +295,6 @@
       setStatus('Đã tải ' + name);
     } catch (error) { setStatus(error.message); toast(error.message, 'warning'); }
   }
-  Object.assign(window, {damageReportSave: () => save(false).catch(error => toast('Không lưu được biên bản: ' + (error.message || error), 'warning')), damageReportDownload: download, damageReportAddItem: addItem, damageReportRemoveItem: removeItem, damageReportTouch: touch});
+  Object.assign(window, {damageReportSave: () => save(false).catch(error => toast('Không lưu được biên bản: ' + (error.message || error), 'warning')), damageReportDownload: download, damageReportAddInspector: addInspector, damageReportRemoveInspector: removeInspector, damageReportAddItem: addItem, damageReportRemoveItem: removeItem, damageReportTouch: touch});
   window.DamageReport = {buildData, baseFromNode, itemsFromCase, fillReportXml, buildReportBlob, renderPane, renderActions, snapshot, restore, KEYS};
 })();

@@ -112,3 +112,34 @@ test('ẩn ô phụ lục và giữ giá trị đã lưu khi lưu biên bản', 
   assert.doesNotMatch(c.window.DamageReport.renderPane(c.localActiveCaseNode,[]),/data-bb="soPhuLuc"/);
   await c.window.damageReportSave();assert.equal(saved.soPhuLuc,'PL-01');
 });
+
+test('hãng xe dạng "HÃNG / Hiệu xe: TÊN" chỉ lấy hãng cho ô Nhãn hiệu', () => {
+  const api = load(), node = {...NODE, thongTinGiayTo: null, thongTinVuTonThat: {hangXe: 'VINFAST / Hiệu xe: LIMO GREEN N7TP01'}};
+  assert.equal(api.buildData(node, []).nhanHieu, 'VINFAST');
+  assert.equal(api.buildData({...node, thongTinVuTonThat: {hangXe: 'TOYOTA'}}, []).nhanHieu, 'TOYOTA');
+});
+
+test('bản BB đã lưu với chuỗi hãng xe nguyên bản được sửa lại thành hãng xe', () => {
+  const raw = 'VINFAST / Hiệu xe: LIMO GREEN N7TP01', api = load();
+  assert.equal(api.buildData({thongTinVuTonThat: {hangXe: raw}, thongTinBienBan: {nhanHieu: raw}}, []).nhanHieu, 'VINFAST');
+  assert.equal(api.buildData({thongTinVuTonThat: {hangXe: raw}, thongTinBienBan: {nhanHieu: 'HYUNDAI'}}, []).nhanHieu, 'HYUNDAI');
+});
+
+
+test('nhiều giám định viên: dữ liệu cũ tương thích, lưu hiển thị và xuất đủ tên, số', () => {
+  const api=load();
+  const old=api.buildData({...NODE,thongTinBienBan:{gdvName:'Hồ Quang Huy',gdvPhone:'0917828538'}},[]);
+  assert.equal(old.gdvName,'Hồ Quang Huy'); assert.equal(old.extraInspectors.length,0);
+  const node={...NODE,thongTinBienBan:{gdvName:'Hồ Quang Huy',gdvPhone:'0917828538',extraInspectors:[{name:'Lê & An',phone:'0901234567'},{name:'Nguyễn B',phone:''}]}};
+  const data=api.buildData(node,[]), html=api.renderPane(node,[]);
+  assert.equal(data.extraInspectors.length,2);assert.match(html,/Thêm giám định viên/);assert.match(html,/Lê &amp; An/);assert.equal((html.match(/data-bb-inspector>/g)||[]).length,2);
+  const xml=api.fillReportXml(docXml(),data),txt=text(xml);
+  assert.match(txt,/Hồ Quang Huy\s*Lê & An\s*Nguyễn B/);assert.match(txt,/0917828538\s*0901234567/);assert.ok(xml.includes('Lê &amp; An'));
+});
+
+test('mẫu biên bản có dấu tích xanh xác nhận của giám định viên', () => {
+  const xml = docXml();
+  assert.match(xml, /r:embed="rIdCheck"/);
+  assert.ok(fs.readFileSync('assets/templates/bien-ban-giam-dinh.docx').includes('word/media/check.png'));
+  assert.match(load().fillReportXml(xml, {items: []}), /r:embed="rIdCheck"/);
+});
