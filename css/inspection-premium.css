@@ -112,11 +112,11 @@ body.light-mode .inspection-page {
 }
 .inspection-page .inspection-table { width:100%; min-width:940px; table-layout:fixed; border-collapse:separate; border-spacing:0; }
 .inspection-page .inspection-col-status { width:12%; }
-.inspection-page .inspection-col-vehicle { width:30%; }
+.inspection-page .inspection-col-vehicle { width:31%; }
 .inspection-page .inspection-col-date { width:12%; }
-.inspection-page .inspection-col-evidence { width:18%; }
-.inspection-page .inspection-col-creator { width:13%; }
-.inspection-page .inspection-col-actions { width:15%; }
+.inspection-page .inspection-col-evidence { width:19%; }
+.inspection-page .inspection-col-creator { width:14%; }
+.inspection-page .inspection-col-actions { width:12%; }
 .inspection-page .inspection-table th {
   padding:12px 16px; border-bottom:1px solid var(--ip-line);
   background:var(--ip-soft); color:var(--ip-muted);
@@ -224,18 +224,18 @@ body.light-mode .inspection-page {
 /* Thao tác */
 .inspection-page .inspection-actions { display:flex; align-items:center; justify-content:flex-end; gap:6px; }
 .inspection-page .inspection-action {
-  display:inline-flex; align-items:center; justify-content:center; gap:5px;
-  height:32px; min-width:32px; padding:0 9px;
+  display:inline-flex; align-items:center; justify-content:center;
+  width:32px; height:32px; min-width:32px; padding:0;
   border:1px solid var(--ip-line); border-radius:9px; background:var(--ip-paper);
-  color:var(--ip-ink-soft); font-family:inherit; font-size:10.5px; font-weight:700; white-space:nowrap; cursor:pointer;
+  color:var(--ip-ink-soft); font-family:inherit; cursor:pointer;
   transition:color .15s,border-color .15s,background .15s,box-shadow .15s;
 }
-.inspection-page .inspection-action svg { width:13px; height:13px; flex:0 0 13px; }
+.inspection-page .inspection-action svg { width:14px; height:14px; flex:0 0 14px; }
 .inspection-page .inspection-action:hover { color:var(--ip-ink); border-color:color-mix(in srgb,var(--ip-gold) 40%,var(--ip-line)); background:var(--ip-soft); }
 .inspection-page .inspection-action:focus-visible { outline:2px solid var(--ip-gold); outline-offset:2px; }
 .inspection-page .inspection-action--edit:hover { color:var(--ip-gold); border-color:color-mix(in srgb,var(--ip-gold) 45%,var(--ip-line)); }
 .inspection-page .inspection-action--result {
-  padding:0 11px; border-color:var(--ip-cta-border); color:var(--ip-cta-ink);
+  padding:0; border-color:var(--ip-cta-border); color:var(--ip-cta-ink);
   background:linear-gradient(180deg,color-mix(in srgb,var(--ip-cta) 88%,#fff),var(--ip-cta));
   box-shadow:0 6px 14px -9px color-mix(in srgb,var(--ip-cta) 85%,transparent);
 }
@@ -256,15 +256,12 @@ body.light-mode .inspection-page {
 .inspection-page .inspection-empty-cta { min-height:38px; margin-top:6px; padding:0 15px; font-size:11.5px; border-radius:10px; }
 
 /* ---------- Thu gọn theo bề rộng ---------- */
-@media (min-width:1381px) { .inspection-page .inspection-action-text { display:inline; } }
 @media (max-width:1380px) {
   .inspection-page .inspection-table { min-width:0; }
-  .inspection-page .inspection-col-vehicle { width:28%; }
-  .inspection-page .inspection-col-actions { width:16%; }
+  .inspection-page .inspection-col-vehicle { width:30%; }
+  .inspection-page .inspection-col-actions { width:13%; }
   .inspection-page .inspection-actions { gap:5px; }
-  .inspection-page .inspection-action { width:30px; min-width:30px; padding:0; }
-  .inspection-page .inspection-action-text { display:none; }
-  .inspection-page .inspection-action--result { width:30px; min-width:30px; padding:0; }
+  .inspection-page .inspection-action { width:30px; min-width:30px; height:30px; padding:0; }
   .inspection-page .inspection-table th,.inspection-page .inspection-table td { padding-left:12px; padding-right:12px; }
 }
 @media (max-width:1180px) {
@@ -302,11 +299,8 @@ body.light-mode .inspection-page {
     border-top:1px solid var(--ip-line-soft) !important;
   }
   .inspection-page .inspection-table td[colspan] { grid-column:1/-1; grid-row:auto; }
-  .inspection-page .inspection-actions { justify-content:flex-end; }
-  .inspection-page .inspection-action { width:auto; min-width:36px; height:36px; padding:0 12px; }
-  .inspection-page .inspection-action-text { display:none; }
-  .inspection-page .inspection-action--result { padding:0 14px; }
-  .inspection-page .inspection-action--result .inspection-action-text { display:inline; }
+  .inspection-page .inspection-actions { justify-content:flex-end; gap:8px; }
+  .inspection-page .inspection-action { width:36px; min-width:36px; height:36px; padding:0; }
 }
 @media (max-width:720px) {
   .inspection-page .inspection-hero-actions { width:100%; }
