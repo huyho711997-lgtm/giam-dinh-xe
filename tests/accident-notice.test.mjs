@@ -65,29 +65,40 @@ test('OCR giấy tờ: cà vẹt, GPLX, đăng kiểm, GCN và ưu tiên chỉnh
   assert.equal(api.parseOcr('không phải json').length, 0);
 });
 
-test('điền mẫu docx: nhãn, ngày hiệu lực, ô tích và thoát ký tự XML', () => {
+test('điền mẫu docx: ô đánh dấu, 1 GCN BH, ô tích [ x ], phụ lục và thoát ký tự XML', () => {
   const api = load(), xml = docXml();
   const out = api.fillNoticeXml(xml, {
-    owner: 'A & B <C>', ownerPhone: '0900000001', driverPhone: '0900000002', plate: '47H16260', vin: 'RLV1', gplxSo: '4800', gplxHang: 'B2', gplxFrom: '01/02/2020', gplxTo: '01/02/2030',
-    bhBbSo: 'BB1', bhBbFrom: '01/01/2026', bhBbTo: '01/01/2027', bhTnSo: 'TN9', dkSo: 'DK-99', dkFrom: '01/03/2026', dkTo: '01/03/2027',
-    ngayGio: '14:37 ngày 30/11/2026', diaDiem: 'Krông Năng', dienBien: 'Va quẹt', deXuat: 'Sửa chữa tại: Gara X', loaiHinh: { tndsbb: true, vcx: true }
+    owner: 'A & B <C>', ownerPhone: '0900000001', ownerAddress: 'Thôn 1', driverPhone: '0900000002', plate: '47H16260', vin: 'RLV1', gplxSo: '4800', gplxHang: 'B2', gplxFrom: '01/02/2020', gplxTo: '01/02/2030',
+    bhBbSo: 'BB1', bhBbFrom: '01/01/2026', bhBbTo: '01/01/2027', bhTnSo: 'TN9', bhTnFrom: '02/01/2026', bhTnTo: '02/01/2027', dkSo: 'DK-99', dkFrom: '01/03/2026', dkTo: '01/03/2027',
+    ngayGio: '14:37 ngày 30/11/2026', diaDiem: 'Krông Năng', taiTrong: '7 Người/ 0 Tấn', dienBien: 'Va quẹt\nđá', deXuat: 'Sửa chữa tại: Gara X', loaiHinh: { vcx: true }
   });
   const t = text(out);
-  assert.match(t, /Tên Chủ xe:\s*A & B <C>/);
+  assert.doesNotMatch(t, /\{\{|\}\}/);
+  assert.match(t, /Tên Chủ xe:\s*A & B <C>/); assert.match(t, /Địa chỉ:\s*Thôn 1/);
   assert.match(t, /SĐT:\s*0900000001/); assert.match(t, /SĐT:\s*0900000002/);
   assert.match(t, /Biển số xe\/ Số khung:\s*47H16260 \/ RLV1/);
   assert.match(t, /GPLX số:\s*4800/); assert.match(t, /Hạng:\s*B2/);
-  assert.match(t, /Hiệu lực từ\s+01\/02\/2020\s+đến\s*01\/02\/2030/);
-  assert.match(t, /Hiệu lực từ\s+01\/03\/2026\s+đến\s*01\/03\/2027/);
-  assert.match(t, /GCN BH bắt buộc số:\s*BB1/); assert.match(t, /GCN BH tự nguyện số\s*TN9/);
-  assert.match(t, /Đăng kiểm số:\s*DK-99/); assert.match(t, /Địa điểm:\s*Krông Năng/); assert.match(t, /Nguyên nhân khác:[\s\S]*Va quẹt/); assert.match(t, /Hiệu lực từ[\s\S]*\d{2}\/\d{2}\/\d{4}/);
-  assert.match(t, /☑\s+TNDSBB\s+☑ VCX\s+□\s+TNDS TN\s+□ TNDS với HH/);
+  assert.match(t, /Hiệu lực từ:\s*01\/02\/2020/); assert.match(t, /đến:\s*01\/02\/2030/);
+  // Chỉ một dòng GCN BH: ưu tiên GCN tự nguyện (VCX)
+  assert.match(t, /GCN BH số:\s*TN9 \/ BB1/); assert.match(t, /Hiệu lực từ:\s*02\/01\/2026/); assert.match(t, /đến:\s*02\/01\/2027/);
+  assert.match(t, /Đăng kiểm số:\s*DK-99/); assert.match(t, /Hiệu lực từ:\s*01\/03\/2026 đến:\s*01\/03\/2027/);
+  assert.match(t, /Ngày, giờ xảy ra tai nạn:\s*14:37 ngày 30\/11\/2026/); assert.match(t, /Số người\/ Trọng tải:\s*7 Người\/ 0 Tấn/);
+  assert.match(t, /Địa điểm:\s*Krông Năng/); assert.match(t, /Nguyên nhân tai nạn:\s*Va quẹt/);
+  assert.match(t, /\[\s*\]\s*TNDSBB\s*\[\s*x\s*\]\s*VCX\s*\[\s*\]\s*TNDS TN\s*\[\s*\]\s*TNDS với HH/);
+  assert.match(t, /\[\s*x\s*\]\s*Một vụ\s*\[\s*\]\s*Hai vụ\s*\[\s*\]\s*Nhiều vụ/);
+  assert.match(t, /Thiệt hại VCX:\s*Xe ô tô: 47H16260/);
   assert.match(t, /Sửa chữa tại: Gara X/);
   assert.ok(out.includes('A &amp; B &lt;C&gt;'));
-  // Chỉ thêm đúng 1 đoạn: dòng diễn biến ghi vào ô "Nguyên nhân khác"; các ô khác điền vào đoạn có sẵn.
-  assert.equal((out.match(/<w:p[ >]/g) || []).length, (xml.match(/<w:p[ >]/g) || []).length + 1);
+  // Phụ lục: dòng chữ thay đúng 1 dòng chấm
+  assert.equal((out.match(/…{10,}/g) || []).length, (xml.match(/…{10,}/g) || []).length - 1);
 });
 
+test('điền mẫu docx: hồ sơ trống để ô trống, không còn ô đánh dấu và giữ đủ dòng chấm phụ lục', () => {
+  const api = load(), xml = docXml(), out = api.fillNoticeXml(xml, {loaiHinh: {}}), t = text(out);
+  assert.doesNotMatch(t, /\{\{|\}\}/); assert.match(t, /Tên Chủ xe:\s*SĐT:/); assert.match(t, /GCN BH số:\s*Hiệu lực từ:/);
+  assert.equal((out.match(/…{10,}/g) || []).length, (xml.match(/…{10,}/g) || []).length);
+  assert.doesNotMatch(t, /Thiệt hại VCX:\s*Xe ô tô/);
+});
 
 test('thao tác thông báo nằm riêng trên thanh trên và đọc lại chỉ hiện khi có giấy tờ', () => {
   const empty = load();

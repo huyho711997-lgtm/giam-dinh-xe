@@ -37,5 +37,6 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 | **TASK-004** | Tinh chỉnh giao diện sơ đồ hiện trường di động | `js/features/scene/`, `css/scene*` | `[Unassigned]` | `TODO` | - |
 | **TASK-005** | Nâng cấp báo cáo tuần & KPI đọng hồ sơ | `js/features/reports/`, `css/weekly*` | `[Unassigned]` | `TODO` | - |
 | **TASK-014** | Gộp tab giấy tờ theo loại, cho sửa tay ô OCR trong form kiểm tra; sửa file .docx thông báo tai nạn (diễn biến, ngày hiệu lực, căn lề) | `js/features/documents/accident-notice.js`, `css/workshop-results-premium.css`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
+| **TASK-015** | Cập nhật mẫu Thông báo tai nạn .docx theo mẫu PDF mới (1 dòng GCN BH, Nguyên nhân + Số vụ, Thiệt hại, Phụ lục) | `assets/templates/thong-bao-tai-nan.docx`, `js/features/documents/accident-notice.js`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 
 *(Thêm dòng mới vào bảng khi có yêu cầu hoặc ý tưởng phát triển mới)*

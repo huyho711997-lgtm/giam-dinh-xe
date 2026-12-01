@@ -10,7 +10,7 @@
     ['Lái xe', [['driver', 'Họ tên lái xe'], ['driverPhone', 'SĐT lái xe'], ['gplxSo', 'GPLX số'], ['gplxHang', 'Hạng'], ['gplxFrom', 'Hiệu lực từ'], ['gplxTo', 'Hiệu lực đến']]],
     ['Đăng kiểm', [['dkSo', 'Đăng kiểm số'], ['dkFrom', 'Đăng kiểm từ'], ['dkTo', 'Đăng kiểm đến']]],
     ['Bảo hiểm', [['bhBbSo', 'GCN bắt buộc số'], ['bhBbFrom', 'Bắt buộc từ'], ['bhBbTo', 'Bắt buộc đến'], ['bhTnSo', 'GCN tự nguyện số'], ['bhTnFrom', 'Tự nguyện từ'], ['bhTnTo', 'Tự nguyện đến']]],
-    ['Tai nạn', [['ngayGio', 'Ngày, giờ xảy ra'], ['diaDiem', 'Địa điểm'], ['dienBien', 'Diễn biến & nguyên nhân', 'area']]]
+    ['Tai nạn', [['ngayGio', 'Ngày, giờ xảy ra'], ['diaDiem', 'Địa điểm'], ['taiTrong', 'Số người / Trọng tải'], ['congAn', 'Cơ quan Công an giải quyết'], ['dienBien', 'Diễn biến & nguyên nhân', 'area']]]
   ];
   const KEYS = [...SECTIONS.flatMap(section => section[1].map(field => field[0])), 'deXuat'];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
@@ -98,66 +98,39 @@
   }
 
   // ---- Điền vào document.xml (thao tác chuỗi, không cần DOM) ----
-  const PARA = /<w:p(?:\s[^>]*?)?(?:\/>|>[\s\S]*?<\/w:p>)/g;
-  const decode = text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
-  const paraText = xml => (xml.match(/<w:t(?:\s[^>]*)?>[^<]*<\/w:t>/g) || []).map(t => decode(t.replace(/<[^>]+>/g, ''))).join('');
-  const valueRun = text => '<w:r><w:rPr><w:b/><w:color w:val="000000"/><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr><w:t xml:space="preserve">' + esc(text) + '</w:t></w:r>';
-  const appendRun = (xml, text) => xml.endsWith('</w:p>') ? xml.slice(0, -6) + valueRun(' ' + text) + '</w:p>'
-    : /^<w:p(?:\s[^>]*?)?\/>$/.test(xml) ? xml.replace(/\/>$/, '>' + valueRun(' ' + text) + '</w:p>') : xml;   // đoạn rỗng dạng <w:p/> cũng điền được
-  // Đoạn đã điền giá trị: căn trái để chữ không bị dãn cách khi dòng quá ngắn (mẫu căn đều hai bên).
-  const alignLeft = xml => xml.replace(/<w:jc w:val="both"\/>/, '<w:jc w:val="left"/>');
-  // "Hiệu lực từ ........ đến": điền ngày vào khoảng trống giữa "từ" và "đến", ngày kết thúc nối cuối đoạn.
-  function fillRange(xml, from, to) {
-    const gap = /<w:r(?:\s[^>]*)?>(?:(?!<\/w:r>)[\s\S])*?<w:t(?:\s[^>]*)?>[  ]{5,}<\/w:t><\/w:r>/;
-    let out = gap.test(xml) ? xml.replace(gap, valueRun(' ' + (from || '') + ' ')) : xml;
-    return to ? appendRun(out, to) : out;
-  }
-  const RULES = [
-    ['ten chu xe:', 0, 'owner'], ['sdt:', 0, 'ownerPhone'], ['sdt:', 1, 'driverPhone'], ['dia chi:', 0, 'ownerAddress'], ['email:', 0, 'email'],
-    ['bien so xe/ so khung:', 0, d => [d.plate, d.vin].filter(Boolean).join(' / ')], ['hieu/loai xe:', 0, 'hieuLoai'], ['ten xe:', 0, 'tenXe'],
-    ['ho ten lai xe:', 0, 'driver'], ['gplx so:', 0, 'gplxSo'], ['hang:', 0, 'gplxHang'],
-    ['hieu luc tu', 0, ['gplxFrom', 'gplxTo']], ['hieu luc tu', 1, ['bhBbFrom'], true], ['hieu luc tu', 2, ['bhTnFrom'], true], ['hieu luc tu', 3, ['dkFrom', 'dkTo']],
-    ['den:', 0, 'bhBbTo', true], ['den:', 1, 'bhTnTo', true],
-    ['gcn bh bat buoc so:', 0, 'bhBbSo'], ['gcn bh tu nguyen so', 0, 'bhTnSo'],
-    ['ngay, gio xay ra tai nan:', 0, 'ngayGio'], ['dia diem:', 0, 'diaDiem'], ['dang kiem so:', 0, 'dkSo']
-  ];
-  function fillNoticeXml(xml, data) {
-    const source = String(xml), seen = {}; let afterProposal = false, boxIndex = 0, defer = '';
-    // Đoạn kế tiếp có phải ô trống cùng hàng bảng không (ô giá trị nằm cạnh ô nhãn "Hiệu lực từ", "đến:").
-    const blankNext = end => {
-      const re = new RegExp(PARA.source, 'g'); re.lastIndex = end;
-      const next = re.exec(source);
-      return !!next && !/<\/w:tr>/.test(source.slice(end, next.index)) && !paraText(next[0]).trim();
+  // Mẫu .docx dùng các ô đánh dấu {{khóa}} (bố cục theo mẫu BM.TASCO.XCG.01.03 của hệ thống Tasco). Điền bằng cách thay chuỗi, không cần DOM.
+  // Một GCN BH duy nhất trên mẫu: ưu tiên GCN tự nguyện (VCX), nếu không có thì dùng GCN bắt buộc.
+  function noticeFields(data) {
+    const has = key => clean(data[key]), pickBh = has('bhTnSo') || has('bhTnFrom') || has('bhTnTo') ? 'bhTn' : 'bhBb';
+    const vcx = data.loaiHinh?.vcx, rangeFrom = pickBh + 'From', rangeTo = pickBh + 'To';
+    const incident = data.soVu === '2' ? '2' : data.soVu === 'n' ? 'n' : '1';
+    return {
+      owner: data.owner, ownerPhone: data.ownerPhone, ownerAddress: data.ownerAddress, email: data.email,
+      plateVin: [data.plate, data.vin].filter(Boolean).join(' / '), hieuLoai: data.hieuLoai, tenXe: data.tenXe,
+      driver: data.driver, driverPhone: data.driverPhone, gplxSo: data.gplxSo, gplxHang: data.gplxHang, gplxFrom: data.gplxFrom, gplxTo: data.gplxTo,
+      gcnSo: [data.bhTnSo, data.bhBbSo].filter(Boolean).join(' / '), gcnFrom: data[rangeFrom] || data.bhBbFrom, gcnTo: data[rangeTo] || data.bhBbTo,
+      ngayGio: data.ngayGio, taiTrong: data.taiTrong, diaDiem: data.diaDiem, dkSo: data.dkSo, dkFrom: data.dkFrom, dkTo: data.dkTo,
+      dienBien: data.dienBien, congAn: data.congAn, thietHaiVcx: vcx && data.plate ? 'Xe ô tô: ' + data.plate : '',
+      'box:tndsbb': data.loaiHinh?.tndsbb ? '[ x ]' : '[   ]', 'box:vcx': vcx ? '[ x ]' : '[   ]', 'box:tndsTn': data.loaiHinh?.tndsTn ? '[ x ]' : '[   ]', 'box:tndsHh': data.loaiHinh?.tndsHh ? '[ x ]' : '[   ]',
+      'vu:1': incident === '1' ? '[ x ]' : '[   ]', 'vu:2': incident === '2' ? '[ x ]' : '[   ]', 'vu:n': incident === 'n' ? '[ x ]' : '[   ]'
     };
-    return source.replace(PARA, (para, offset) => {
-      const text = paraText(para), key = norm(text);
-      if (defer && !key) { const value = defer; defer = ''; return alignLeft(appendRun(para, value)); }
-      defer = '';
-      if (afterProposal) { afterProposal = false; if (!key && data.deXuat) return appendRun(para, data.deXuat); }
-      if (key.startsWith('de xuat khac')) { afterProposal = true; return para; }
-      // Diễn biến & nguyên nhân: ô nhãn bên trái quá hẹp, nên ghi vào ô rộng "Nguyên nhân khác" (mỗi dòng một đoạn).
-      if (key.startsWith('nguyen nhan khac')) {
-        const lines = String(data.dienBien || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-        return para + lines.map(line => '<w:p>' + valueRun(line) + '</w:p>').join('');
-      }
-      if (text.includes('□') && /tndsbb/i.test(text)) {
-        return para.replace(/<w:t((?:\s[^>]*)?)>([^<]*)<\/w:t>/g, (all, attrs, inner) => '<w:t' + attrs + '>' + inner.replace(/□/g, () => { const box = BOXES[boxIndex++]; return box && data.loaiHinh?.[box[0]] ? '☑' : '□'; }) + '</w:t>');
-      }
-      const rule = RULES.find(([label, n]) => key.startsWith(label) && (seen[label] || 0) === n);
-      if (!rule) return para;
-      const [label, , src, toNextCell] = rule; seen[label] = (seen[label] || 0) + 1;
-      if (Array.isArray(src)) {
-        const [from, to] = src.map(field => data[field] || '');
-        if (key.includes(' den')) return alignLeft(fillRange(para, from, to));
-        if (!from) return para;
-        if (toNextCell && blankNext(offset + para.length)) { defer = from; return para; }
-        return alignLeft(appendRun(para, from));
-      }
-      const value = typeof src === 'function' ? src(data) : data[src];
-      if (!value) return para;
-      if (toNextCell && blankNext(offset + para.length)) { defer = value; return para; }
-      return alignLeft(appendRun(para, value));
-    });
+  }
+  const textRun = text => esc(text).replace(/\r?\n/g, '</w:t><w:br/><w:t xml:space="preserve">');
+  const PHUC_LUC_CHARS = 95;   // số ký tự ước lượng trên một dòng chấm của phụ lục
+  function fillNoticeXml(xml, data) {
+    const fields = noticeFields(data || {});
+    let out = String(xml).replace(/\{\{([A-Za-z:0-9]+)\}\}/g, (all, key) => key === 'appendix' ? all : key in fields ? textRun(clean(fields[key])) : '');
+    // Phụ lục: đề xuất/diễn biến chi tiết thay cho các dòng chấm đầu tiên (mỗi dòng chữ ước lượng thay một dòng chấm).
+    const text = String(data?.deXuat || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const lines = text.reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / PHUC_LUC_CHARS)), 0);
+    out = out.replace(/<w:p(?:\s[^>]*?)?>(?:(?!<\/w:p>)[\s\S])*?\{\{appendix\}\}[\s\S]*?<\/w:p>/, '');
+    if (lines) {
+      let removed = 0;
+      out = out.replace(/<w:p(?:\s[^>]*?)?>(?:(?!<\/w:p>)[\s\S])*?…{10,}[\s\S]*?<\/w:p>/g, dots => (removed++ < lines ? '' : dots));
+      out = out.replace(/(<w:tcBorders>(?:(?!<\/w:tc>)[\s\S])*?<w:vAlign w:val="top"\/><\/w:tcPr>)/, '$1'
+        + text.map(line => '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t xml:space="preserve">' + esc(line) + '</w:t></w:r></w:p>').join(''));
+    }
+    return out;
   }
   async function buildNoticeBlob(data) {
     if (typeof JSZip === 'undefined') throw new Error('Thiếu thư viện JSZip.');
