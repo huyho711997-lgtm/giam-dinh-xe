@@ -419,3 +419,16 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 .results-page .bb-add { margin-top:2px; }
 .results-page .bb-add .rs-btn { border-style:dashed; border-color:color-mix(in srgb,var(--rs-gold) 45%,var(--rs-line)); color:var(--rs-gold); min-height:38px; padding:0 16px; }
 .results-page .bb-form .an-field:not(.is-filled) input[data-bb], .results-page .bb-form .an-field:not(.is-filled) textarea[data-bb] { border-style:dashed; border-color:color-mix(in srgb,var(--rs-gold) 38%,var(--rs-line)); }
+
+/* Liên kết Garage / kết quả & trả lại trạng thái */
+.results-page .rs-links-card { display:flex; flex-direction:column; gap:10px; }
+.results-page .rs-links-card h4 { margin-bottom:2px; }
+.results-page .rs-link-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--rs-line); }
+.results-page .rs-link-row:first-of-type { border-top:0; padding-top:2px; }
+.results-page .rs-link-row > div { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.results-page .rs-link-row b { font-size:12px; font-weight:800; color:var(--rs-ink); }
+.results-page .rs-link-row small { font-size:10.5px; line-height:1.4; color:var(--rs-muted,#8a8176); }
+.results-page .rs-link-row > span { display:inline-flex; gap:6px; flex:none; }
+.results-page .rs-btn-icon { width:34px; padding:0; font-size:14px; }
+.results-page .rs-reopen-btn { width:100%; min-height:38px; border-color:color-mix(in srgb,var(--rs-gold) 55%,var(--rs-line)); color:var(--rs-gold); }
+.results-page .rs-reopen-btn:hover { background:color-mix(in srgb,var(--rs-gold) 10%,transparent); }

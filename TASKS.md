@@ -45,4 +45,6 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 | **TASK-015** | Cập nhật mẫu Thông báo tai nạn .docx theo mẫu PDF mới (1 dòng GCN BH, Nguyên nhân + Số vụ, Thiệt hại, Phụ lục) | `assets/templates/thong-bao-tai-nan.docx`, `js/features/documents/accident-notice.js`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 | **TASK-016** | Thêm tab BB giám định (Biên bản xác định thiệt hại) + mẫu .docx; OCR cà vẹt thêm số máy, loại xe, năm SX, số chỗ | `js/features/documents/damage-report.js`, `js/features/documents/accident-notice.js`, `js/features/workshop/results.js`, `css/workshop-results-premium.css`, `assets/templates/bien-ban-giam-dinh.docx`, `index.html`, `tests/damage-report.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 
+| **TASK-024** | Trang kết quả: lấy lại liên kết Garage/kết quả và trả lại trạng thái Chờ giám định | `js/features/workshop/results.js`, `css/workshop-results-premium.css`, `index.html`, `tests/results-links.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
+
 *(Thêm dòng mới vào bảng khi có yêu cầu hoặc ý tưởng phát triển mới)*

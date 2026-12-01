@@ -52,6 +52,53 @@
     }
     window.switchResultsTab = switchResultsTab;
 
+    // ── Liên kết Garage / kết quả & trả lại trạng thái ──────────────────────
+    function caseShareLinks(caseId) {
+      const base = `${getCleanOriginBaseUrl()}?idCa=${encodeURIComponent(caseId)}`;
+      return { garage: base, result: `${base}&view=result` };
+    }
+    function canManageCaseNode(node) {
+      const user = firebase.auth().currentUser;
+      const isAdmin = String(activeUserProfile?.role || '').trim().toLowerCase() === 'admin';
+      return !!user && (isAdmin || (node?.nguoiTao?.uid && node.nguoiTao.uid === user.uid));
+    }
+    function copyCaseShareLink(kind) {
+      const id = localActiveCaseNode?.idCa;
+      if (!id) return triggerToast('Không xác định được mã hồ sơ.', 'error');
+      const links = caseShareLinks(id);
+      executeTextCopyToClipboardRawString(links[kind] || links.garage, kind === 'result' ? 'Đã sao chép liên kết xem kết quả.' : 'Đã sao chép liên kết Garage.');
+    }
+    function openCaseShareLink(kind) {
+      const id = localActiveCaseNode?.idCa;
+      if (!id) return;
+      window.open(caseShareLinks(id)[kind] || caseShareLinks(id).garage, '_blank', 'noopener');
+    }
+    // Trả hồ sơ về "Chờ điền": mở khóa để Garage nộp lại ảnh, giữ nguyên ảnh/ghi chú đã có.
+    async function reopenCaseForGarage() {
+      const node = localActiveCaseNode;
+      if (!node?.idCa) return;
+      if (node.trangThai !== STATUS_COMPLETED) return triggerToast('Hồ sơ đang ở trạng thái Chờ giám định.', 'error');
+      if (!canManageCaseNode(node)) return triggerToast('Chỉ người tạo hồ sơ hoặc Admin mới được trả lại trạng thái.', 'error');
+      const ok = await showConfirmModal('Trả lại trạng thái', `Đưa hồ sơ ${node.bienSo || node.idCa} về "Chờ giám định" để Garage chỉnh sửa và gửi lại? Ảnh và ghi chú đã có được giữ nguyên, liên kết Garage sẽ mở lại.`, 'Trả lại');
+      if (!ok) return;
+      try {
+        await dbNodeInstance.ref(`cases/${node.idCa}`).update({
+          trangThai: STATUS_PENDING,
+          garageSubmittedAt: null,
+          reopenedAt: firebase.database.ServerValue.TIMESTAMP,
+          reopenedBy: firebase.auth().currentUser?.email || ''
+        });
+        logUserActivity('CASE_REOPEN', `Trả lại trạng thái Chờ giám định cho xe BKS: ${node.bienSo || 'N/A'}`, { idCa: node.idCa, bienSo: node.bienSo });
+        triggerToast('Đã trả hồ sơ về Chờ giám định. Gửi lại liên kết cho Garage.');
+      } catch (err) {
+        console.error(err);
+        triggerToast('Không trả lại được trạng thái: ' + err.message, 'error');
+      }
+    }
+    window.copyCaseShareLink = copyCaseShareLink;
+    window.openCaseShareLink = openCaseShareLink;
+    window.reopenCaseForGarage = reopenCaseForGarage;
+
     // Dựng HTML chi tiết hồ sơ giám định từ dữ liệu localActive*; dùng cho cả trang routed lẫn form (overlay).
     function buildResultDetailMarkup(backAction) {
       const completedItems = localActiveImageStack.filter(item => String(item.hangMucBaoGia || '').trim()).length;
@@ -250,6 +297,12 @@
                   ${fact('Hạng mục cần ảnh', `${Number(node.soLuongHangMucYeuCauAnh || totalItems)} hạng mục`)}
                 </dl>
               </section>
+              ${node.idCa ? `<section class="rs-side-card rs-links-card">
+                <h4>Liên kết &amp; trạng thái</h4>
+                <div class="rs-link-row"><div><b>Liên kết Garage</b><small>${statusDone ? 'Đang khóa vì Garage đã gửi hồ sơ' : 'Garage nhập hạng mục và tải ảnh'}</small></div><span><button type="button" class="rs-btn" onclick="copyCaseShareLink('garage')">Sao chép</button><button type="button" class="rs-btn rs-btn-icon" aria-label="Mở liên kết Garage" title="Mở liên kết Garage" onclick="openCaseShareLink('garage')">↗</button></span></div>
+                <div class="rs-link-row"><div><b>Liên kết kết quả</b><small>Giám định viên xem &amp; đối chiếu</small></div><span><button type="button" class="rs-btn" onclick="copyCaseShareLink('result')">Sao chép</button><button type="button" class="rs-btn rs-btn-icon" aria-label="Mở liên kết kết quả" title="Mở liên kết kết quả" onclick="openCaseShareLink('result')">↗</button></span></div>
+                ${statusDone && canManageCaseNode(node) ? `<button type="button" class="rs-btn rs-reopen-btn" onclick="reopenCaseForGarage()">Trả lại trạng thái Chờ giám định</button><p class="rs-hint">Mở khóa để Garage bổ sung hoặc sửa ảnh rồi gửi lại. Dữ liệu cũ được giữ nguyên.</p>` : ''}
+              </section>` : ''}
               <section class="rs-side-card">
                 <h4>Tiến độ bổ sung ảnh</h4>
                 <div class="rs-progress-stats">
