@@ -56,3 +56,26 @@ test('sidebar chỉ hiện nút trả lại khi hồ sơ đã giám định', ()
   assert.match(s, /copyCaseShareLink\('garage'\)/);
   assert.doesNotMatch(s, /<b>Liên kết kết quả<\/b>/);
 });
+
+test('hộp thoại xác nhận rich hiển thị thông tin hồ sơ và được dọn sau khi đóng', async () => {
+  const mk = tag => { const n = {tag, cls:new Set(), children:[], removed:false, style:{}, textContent:'', innerHTML:'', listeners:{},
+    classList:{add:c=>n.cls.add(c), remove:c=>n.cls.delete(c)}, setAttribute(){}, before(x){n.pre=x}, after(x){(n.post=n.post||[]).push(x)}, remove(){n.removed=true},
+    addEventListener(e,f){n.listeners[e]=f}, removeEventListener(){}, focus(){}, querySelector:()=>box}; return n; };
+  const box = mk('box'), overlay = mk('overlay'), title = mk('t'), msg = mk('m'), cancel = mk('c'), ok = mk('o');
+  overlay.querySelector = () => box;
+  const els = {modalOverlay:overlay, modalTitle:title, modalMsg:msg, modalCancel:cancel, modalConfirm:ok};
+  const created = [];
+  const c = {document:{getElementById:id=>els[id], createElement:t=>{const n=mk(t); created.push(n); return n;}, addEventListener(){}, removeEventListener(){}, body:{style:{}}},
+    window:{confirm:()=>true, setTimeout}, escapeHtmlOutput:v=>String(v)};
+  vm.createContext(c);
+  const src = source('js/core/ui.js');
+  const a = src.indexOf('function showConfirmModal'), b = src.lastIndexOf('/***', src.indexOf('GENERIC INFRASTRUCTURE'));
+  vm.runInContext(src.slice(a, b) + '\nthis.show=showConfirmModal;', c);
+  const p = c.show('T', 'M', 'Trả lại', 'Hủy', {iconSvg:'<svg/>', details:[['Biển số','48H']], note:'Lưu ý'});
+  assert.ok(box.cls.has('p-modal--rich'));
+  assert.equal(created.length, 3);
+  assert.match(created[1].innerHTML, /Biển số.*48H/);
+  ok.listeners.click();
+  assert.equal(await p, true);
+  assert.ok(!box.cls.has('p-modal--rich')); assert.ok(created.every(n => n.removed));
+});

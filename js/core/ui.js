@@ -19,7 +19,7 @@
     }
 
 
-    function showConfirmModal(title, message, confirmText = 'Xác nhận', cancelText = 'Hủy') {
+    function showConfirmModal(title, message, confirmText = 'Xác nhận', cancelText = 'Hủy', rich = null) {
       return new Promise((resolve) => {
         const overlay = document.getElementById('modalOverlay');
         const titleNode = document.getElementById('modalTitle');
@@ -32,6 +32,28 @@
         }
         titleNode.textContent = title || 'Xác nhận thao tác';
         messageNode.textContent = message || 'Bạn có chắc chắn muốn tiếp tục?';
+        // Chế độ rich (tuỳ chọn): biểu tượng, bảng thông tin và lưu ý — chỉ áp dụng cho lần mở này.
+        const modalBox = overlay.querySelector('.p-modal');
+        const richNodes = [];
+        if (rich && modalBox) {
+          const esc = typeof escapeHtmlOutput === 'function' ? escapeHtmlOutput : (v => String(v));
+          modalBox.classList.add('p-modal--rich');
+          const icon = document.createElement('div');
+          icon.className = 'p-modal-icon'; icon.setAttribute('aria-hidden', 'true');
+          icon.innerHTML = rich.iconSvg || '';
+          titleNode.before(icon); richNodes.push(icon);
+          if (Array.isArray(rich.details) && rich.details.length) {
+            const dl = document.createElement('dl');
+            dl.className = 'p-modal-facts';
+            dl.innerHTML = rich.details.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+            messageNode.after(dl); richNodes.push(dl);
+          }
+          if (rich.note) {
+            const note = document.createElement('p');
+            note.className = 'p-modal-note'; note.textContent = rich.note;
+            (richNodes[richNodes.length - 1] || messageNode).after(note); richNodes.push(note);
+          }
+        }
         
         const originalConfirmText = confirmButton.textContent;
         const originalCancelText = cancelButton.textContent;
@@ -55,6 +77,8 @@
           overlay.style.display = 'none';
           overlay.style.zIndex = '';
           document.body.style.overflow = '';
+          if (modalBox) modalBox.classList.remove('p-modal--rich');
+          richNodes.forEach(node => node.remove());
           confirmButton.textContent = originalConfirmText;
           cancelButton.textContent = originalCancelText;
           confirmButton.style.background = originalConfirmBg;

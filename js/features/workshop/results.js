@@ -79,7 +79,11 @@
       if (!node?.idCa) return;
       if (node.trangThai !== STATUS_COMPLETED) return triggerToast('Hồ sơ đang ở trạng thái Chờ giám định.', 'error');
       if (!canManageCaseNode(node)) return triggerToast('Chỉ người tạo hồ sơ hoặc Admin mới được trả lại trạng thái.', 'error');
-      const ok = await showConfirmModal('Trả lại trạng thái', `Đưa hồ sơ ${node.bienSo || node.idCa} về "Chờ giám định" để Garage chỉnh sửa và gửi lại? Ảnh và ghi chú đã có được giữ nguyên, liên kết Garage sẽ mở lại.`, 'Trả lại');
+      const ok = await showConfirmModal('Trả lại trạng thái', 'Hồ sơ sẽ được mở khóa để Garage chỉnh sửa và gửi lại.', 'Trả lại', 'Hủy', {
+        iconSvg: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/></svg>',
+        details: [['Biển số', node.bienSo || '—'], ['Garage', node.tenGara || '—'], ['Trạng thái', 'Đã giám định → Chờ giám định']],
+        note: 'Ảnh và ghi chú đã có được giữ nguyên. Liên kết Garage sẽ mở lại.'
+      });
       if (!ok) return;
       try {
         await dbNodeInstance.ref(`cases/${node.idCa}`).update({

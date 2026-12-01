@@ -3564,3 +3564,15 @@ body.light-mode .collection-guide-preview iframe { background: #eae8e1; color-sc
 @media print {
   body::before, body::after { display: none !important; content: none !important; }
 }
+
+/* Hộp thoại xác nhận dạng rich (biểu tượng + thông tin + lưu ý) */
+.p-modal.p-modal--rich { width: min(440px,100%); padding: 30px 28px 26px; }
+.p-modal--rich .p-modal-icon { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 18px; color: #a9741f; background: linear-gradient(145deg, rgba(212,167,76,.22), rgba(212,167,76,.08)); border: 1px solid rgba(212,167,76,.38); box-shadow: 0 10px 24px -12px rgba(169,116,31,.6); }
+.p-modal--rich h3 { font-size: 19px; }
+.p-modal--rich > p { margin: 8px 0 16px; font-size: 12px; }
+.p-modal--rich .p-modal-facts { margin: 0 0 14px; padding: 4px 14px; border: 1px solid var(--border); border-radius: 14px; background: color-mix(in srgb, var(--text-main) 4%, transparent); text-align: left; }
+.p-modal--rich .p-modal-facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 9px 0; border-top: 1px solid var(--border); }
+.p-modal--rich .p-modal-facts div:first-child { border-top: 0; }
+.p-modal--rich .p-modal-facts dt { margin: 0; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.p-modal--rich .p-modal-facts dd { margin: 0; font-size: 12px; font-weight: 800; color: var(--text-main); text-align: right; overflow-wrap: anywhere; }
+.p-modal--rich .p-modal-note { margin: 0 0 20px; padding: 9px 12px; border-radius: 10px; background: rgba(212,167,76,.12); color: #8a5d14; font-size: 11px; line-height: 1.55; text-align: left; }
