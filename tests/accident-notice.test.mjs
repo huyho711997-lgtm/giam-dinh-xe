@@ -131,3 +131,32 @@ test('thông tin đăng kiểm là nhóm riêng 03, đứng trước bảo hiể
   assert.ok(cards[3].includes('data-an-box="tndsbb"') && !cards[dk].includes('data-an-box'));
   assert.ok(cards[4].includes('data-an="ngayGio"'));
 });
+
+
+test('nút Kiểm tra TT chỉ hiện khi có ảnh giấy tờ', () => {
+  assert.doesNotMatch(load().renderActions(), /accidentNoticeCheck/);
+  assert.match(load(true).renderActions(), /id="anCheckBtn"[^>]*onclick="accidentNoticeCheck\(\)"/);
+});
+
+test('slimDocs chỉ giữ trường đã biết và ghi nhận số thứ tự ảnh', () => {
+  const out = load().slimDocs([{anh: '2', loai: 'gplx', ho_ten: ' A  B ', so_giay: '123', tu_ngay: '1-2-2020', xyz: 'bỏ', pham_vi: ['VCX', '']}]);
+  assert.deepEqual(JSON.parse(JSON.stringify(out)), [{anh: 2, loai: 'gplx', ho_ten: 'A B', so_giay: '123', tu_ngay: '01/02/2020', pham_vi: ['VCX']}]);
+});
+
+test('màn kiểm tra: ảnh bên trái, thông tin OCR của đúng ảnh bên phải', () => {
+  const api = load(true), urls = ['https://e.test/1.jpg', 'https://e.test/2.jpg'];
+  const node = {thongTinGiayTo: {at: 1, docs: [{anh: 1, loai: 'ca_vet', ho_ten: 'TRẦN VĂN A', bien_so: '48H-024.85'}, {anh: 2, loai: 'gplx', ho_ten: 'LÊ B', so_giay: '0702', hang: 'C'}]}};
+  const second = api.renderCheck(node, urls, 1);
+  assert.ok(second.indexOf('an-check-left') < second.indexOf('an-check-right'));
+  assert.match(second, /src="https:\/\/e\.test\/2\.jpg"/); assert.match(second, /Giấy phép lái xe/); assert.match(second, /LÊ B/);
+  assert.doesNotMatch(second, /TRẦN VĂN A/); assert.match(second, /Ảnh 2\/2/);
+  assert.match(api.renderCheck(node, urls, 0), /Đăng ký xe \(cà vẹt\)[^]*TRẦN VĂN A/);
+});
+
+test('màn kiểm tra: hồ sơ cũ chưa lưu theo ảnh hiện kết quả gộp, escape HTML', () => {
+  const api = load(true);
+  const old = api.renderCheckInfo({thongTinGiayTo: {truong: {owner: '<img src=x onerror=alert(1)>', plate: '48H'}}}, 0);
+  assert.match(old, /Kết quả đã gộp/); assert.match(old, /Tên chủ xe/); assert.doesNotMatch(old, /<img src=x/); assert.match(old, /&lt;img/);
+  assert.match(api.renderCheckInfo({}, 0), /Chưa có kết quả OCR/);
+  assert.match(api.renderCheckInfo({thongTinGiayTo: {docs: [{anh: 1, loai: 'cccd', ho_ten: 'X'}]}}, 1), /không nhận ra giấy tờ nào/);
+});

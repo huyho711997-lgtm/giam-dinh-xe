@@ -237,3 +237,30 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 .results-page .an-chip input:focus-visible + b { box-shadow:0 0 0 3px color-mix(in srgb,var(--rs-gold) 28%,transparent); }
 @media (max-width:1100px) { .results-page .an-card { grid-template-columns:160px minmax(0,1fr); gap:18px; } .results-page .an-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:640px) { .results-page .an-card { grid-template-columns:1fr; gap:14px; padding:18px 0; } .results-page .an-grid { grid-template-columns:1fr; } }
+
+/* Màn Kiểm tra thông tin OCR: ảnh giấy tờ bên trái, thông tin AI đọc được bên phải */
+.an-check { position:fixed; inset:0; z-index:7500; display:grid; place-items:center; padding:24px; background:rgba(15,23,42,.55); backdrop-filter:blur(3px); }
+.an-check-box { display:flex; flex-direction:column; width:min(1280px,100%); height:min(820px,100%); border:1px solid var(--rs-line,#e6dfd0); border-radius:18px; background:var(--rs-paper,#fff); box-shadow:0 30px 80px rgba(15,23,42,.3); overflow:hidden; }
+.an-check-head { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 22px; border-bottom:1px solid var(--rs-line,#e6dfd0); }
+.an-check-head h3 { margin:2px 0 0; color:var(--rs-ink,#1f2937); font-size:17px; font-weight:800; letter-spacing:-.02em; }
+.an-check .an-eyebrow { display:block; color:var(--rs-gold,#9a7432); font-size:10px; font-weight:800; letter-spacing:.09em; }
+.an-check-body { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr); flex:1; min-height:0; }
+.an-check-left { display:flex; flex-direction:column; gap:12px; min-width:0; min-height:0; padding:16px 18px; background:var(--rs-soft,#f6f2e9); border-right:1px solid var(--rs-line,#e6dfd0); }
+.an-check-view { display:grid; place-items:center; flex:1; min-height:0; border-radius:12px; background:rgba(15,23,42,.04); overflow:auto; }
+.an-check-view img { display:block; max-width:100%; max-height:100%; object-fit:contain; }
+.an-check-thumbs { display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; }
+.an-check-thumb { flex:0 0 64px; height:64px; padding:0; border:2px solid transparent; border-radius:10px; background:#fff; overflow:hidden; cursor:pointer; opacity:.7; }
+.an-check-thumb img { display:block; width:100%; height:100%; object-fit:cover; }
+.an-check-thumb:hover { opacity:1; }
+.an-check-thumb.is-active { border-color:var(--rs-gold,#9a7432); opacity:1; }
+.an-check-right { min-width:0; min-height:0; padding:16px 22px; overflow:auto; }
+.an-check-count { margin-bottom:12px; color:var(--rs-muted,#7a7468); font-size:11.5px; font-weight:700; }
+.an-check-doc { margin-bottom:14px; padding:14px 16px; border:1px solid var(--rs-line,#e6dfd0); border-radius:14px; background:var(--rs-paper,#fff); }
+.an-check-type { display:inline-block; margin-bottom:10px; padding:3px 10px; border-radius:99px; color:var(--rs-green,#1f7a4d); background:color-mix(in srgb,var(--rs-green,#1f7a4d) 14%,transparent); font-size:11px; font-weight:800; letter-spacing:.03em; }
+.an-check-doc dl { display:grid; gap:10px; margin:0; }
+.an-check-row { display:grid; grid-template-columns:128px minmax(0,1fr); gap:10px; align-items:start; }
+.an-check-row dt { color:var(--rs-muted,#7a7468); font-size:11.5px; font-weight:700; line-height:1.6; }
+.an-check-row dd { margin:0; padding:7px 11px; border:1px solid var(--rs-line,#e6dfd0); border-radius:9px; background:var(--rs-soft,#f6f2e9); color:var(--rs-ink,#1f2937); font-size:13px; font-weight:600; line-height:1.5; overflow-wrap:anywhere; }
+.an-check-note, .an-check-empty { margin:0 0 12px; padding:10px 12px; border-radius:10px; color:var(--rs-muted,#7a7468); background:var(--rs-soft,#f6f2e9); font-size:12.5px; line-height:1.55; }
+.an-check-foot { display:flex; justify-content:flex-end; gap:8px; padding:12px 22px; border-top:1px solid var(--rs-line,#e6dfd0); }
+@media (max-width:860px) { .an-check { padding:0; } .an-check-box { height:100%; border-radius:0; } .an-check-body { grid-template-columns:1fr; grid-template-rows:minmax(180px,42%) minmax(0,1fr); } .an-check-left { border-right:0; border-bottom:1px solid var(--rs-line,#e6dfd0); } .an-check-row { grid-template-columns:104px minmax(0,1fr); } }
