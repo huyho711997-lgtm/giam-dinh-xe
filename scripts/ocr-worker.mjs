@@ -1,0 +1,200 @@
+// Worker OCR giấy tờ chạy nền trên MÁY TRUNG GIAN (Windows, bật 24/24).
+// Thay vì chờ ai đó mở hồ sơ trên trình duyệt, worker quét các hồ sơ mới trong Firebase, đọc ảnh giấy tờ garage đã tải lên
+// bằng Antigravity (CLIProxyAPI chạy ở 127.0.0.1:18317 trên chính máy này) rồi ghi kết quả vào cases/<id>/thongTinGiayTo
+// đúng cấu trúc mà trang kết quả đang dùng. OCR gia tăng: chỉ đọc ảnh mới, giữ kết quả cũ.
+//
+// Cấu hình: %LOCALAPPDATA%\codex-antigravity-bridge\local-settings.json (cùng thư mục với cầu nối), thêm khối:
+//   "ocrWorker": {"email": "<tài khoản Firebase của worker>", "password": "<mật khẩu>", "model": "gemini-3-flash", "intervalSeconds": 60, "scanLast": 80}
+// Chạy: node scripts/ocr-worker.mjs          (chạy liên tục)
+//       node scripts/ocr-worker.mjs --once   (quét một lượt rồi thoát)
+//       node scripts/ocr-worker.mjs --check  (kiểm tra cấu hình + kết nối, không ghi gì)
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import {join, dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {bridgeDir, loadLocal} from './antigravity-local-bridge.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const FIREBASE = {apiKey: 'AIzaSyCZoQ3_YFxGLPb7eRJ6Ming0mghMUafSKI', databaseURL: 'https://doi-chieu-gara-default-rtdb.asia-southeast1.firebasedatabase.app'};
+export const UPSTREAM = 'http://127.0.0.1:18317/v1/chat/completions';
+export const MAX_IMAGES = 8, FALLBACK_MODEL = 'gemini-3-flash', MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+
+// Nạp các hàm thuần (prompt, parseOcr, mapDocs, planOcr…) từ chính file chạy trên trình duyệt để hai nơi luôn cùng logic.
+export async function loadAccidentNotice(base = root) {
+  const ctx = {window: {}, document: {getElementById: () => null}, localStorage: {getItem: () => null}, console};
+  vm.createContext(ctx);
+  vm.runInContext(await readFile(join(base, 'js/features/documents/accident-notice.js'), 'utf8'), ctx);
+  return ctx.window.AccidentNotice;
+}
+
+// ---- Chọn ảnh giấy tờ của hồ sơ: cùng quy tắc với getCategoryGroupInfo() + normalizeEvidenceImageUrls() trên trình duyệt ----
+export const normalizeVi = value => String(value || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '');
+const DOC_WORDS = ['ca vet', 'giay phep', 'gplx', 'cccd', 'can cuoc', 'so dang kiem'];
+export function isDocumentItem(item) {
+  const explicit = item && item.phanLoai;
+  if (explicit === 'documents') return true;
+  if (['overall', 'damages'].includes(explicit)) return false;
+  if (item && item.taoBoiGara) return false;
+  const name = normalizeVi(item && item.tenHangMuc);
+  return DOC_WORDS.some(word => name.includes(word));
+}
+export function evidenceUrls(item) {
+  const raw = item?.hinhAnhGarage ?? item?.linkAnhGarage ?? [];
+  if (Array.isArray(raw)) return raw.filter(Boolean);
+  if (raw && typeof raw === 'object') return Object.values(raw).filter(Boolean);
+  return raw ? [raw] : [];
+}
+export function documentUrlsFromCase(node) {
+  const list = Array.isArray(node?.hangMucYeuCauAnh) ? node.hangMucYeuCauAnh : Object.values(node?.hangMucYeuCauAnh || {});
+  return list.filter(isDocumentItem).flatMap(evidenceUrls).filter(url => /^https:\/\//i.test(String(url))).slice(0, MAX_IMAGES);
+}
+// Cloudinary: xin sẵn bản thu nhỏ 1600px (nhẹ hơn nhiều, không cần thư viện xử lý ảnh trên máy).
+export function resizedUrl(url) {
+  return /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url) ? url.replace('/image/upload/', '/image/upload/c_limit,w_1600,q_85,f_jpg/') : url;
+}
+
+// ---- Gọi mô hình (định dạng giống OfficialLetterAI cho Antigravity) ----
+export function buildChatBody(parts, model, jsonMode = true) {
+  const content = [];
+  for (const part of parts) {
+    if (typeof part.text === 'string') { const last = content[content.length - 1]; if (last && last.type === 'text') last.text += '\n\n' + part.text; else content.push({type: 'text', text: part.text}); }
+    else if (part.inlineData) content.push({type: 'image_url', image_url: {url: 'data:' + part.inlineData.mimeType + ';base64,' + part.inlineData.data}});
+  }
+  const body = {model, messages: [{role: 'user', content}], max_tokens: 8192, stream: false, temperature: 0, reasoning_effort: 'low'};
+  if (jsonMode) body.response_format = {type: 'json_object'};
+  return body;
+}
+export async function callModel(parts, {model, key, fetchImpl = fetch, timeoutMs = 120000}) {
+  const send = async (name, jsonMode) => {
+    const response = await fetchImpl(UPSTREAM, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + key}, body: JSON.stringify(buildChatBody(parts, name, jsonMode)), signal: AbortSignal.timeout(timeoutMs)});
+    const data = await response.json().catch(() => null);
+    if (!response.ok) { const error = new Error('Antigravity HTTP ' + response.status + ': ' + String(data?.error?.message || '').slice(0, 160)); error.status = response.status; throw error; }
+    const text = data?.choices?.[0]?.message?.content;
+    const out = Array.isArray(text) ? text.map(item => item?.text || '').join('') : String(text || '');
+    if (!out.trim()) throw new Error('Mô hình trả về nội dung rỗng.');
+    return out;
+  };
+  const attempt = async name => {
+    try { return await send(name, true); }
+    catch (error) { if (error.status === 400 || error.status === 422) return send(name, false); throw error; }   // một số mô hình không hỗ trợ JSON mode
+  };
+  try { return {text: await attempt(model), model}; }
+  catch (error) {
+    if (model === FALLBACK_MODEL || error.name === 'TimeoutError') throw error;
+    return {text: await attempt(FALLBACK_MODEL), model: FALLBACK_MODEL};
+  }
+}
+
+// ---- Firebase (REST, đăng nhập bằng email/mật khẩu — không cần khoá tài khoản dịch vụ) ----
+export function createFirebase({email, password, fetchImpl = fetch, now = Date.now}) {
+  let token = '', refresh = '', expires = 0;
+  async function auth() {
+    if (token && now() < expires - 60000) return token;
+    const response = refresh
+      ? await fetchImpl('https://securetoken.googleapis.com/v1/token?key=' + FIREBASE.apiKey, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(refresh)})
+      : await fetchImpl('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + FIREBASE.apiKey, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email, password, returnSecureToken: true})});
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !(data?.idToken || data?.id_token)) { refresh = ''; throw new Error('Đăng nhập Firebase thất bại: ' + (data?.error?.message || response.status)); }
+    token = data.idToken || data.id_token; refresh = data.refreshToken || data.refresh_token || refresh;
+    expires = now() + Number(data.expiresIn || data.expires_in || 3600) * 1000;
+    return token;
+  }
+  async function request(path, init = {}, query = '') {
+    const response = await fetchImpl(FIREBASE.databaseURL + '/' + path + '.json?auth=' + encodeURIComponent(await auth()) + query, {...init, signal: AbortSignal.timeout(30000)});
+    if (!response.ok) throw new Error('Firebase ' + path + ' HTTP ' + response.status);
+    return response.json();
+  }
+  return {
+    auth,
+    recentCases: limit => request('cases', {}, '&orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=' + Number(limit || 80)),
+    writeReading: (key, value) => request('cases/' + key, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({thongTinGiayTo: value})})
+  };
+}
+
+// ---- Xử lý một hồ sơ ----
+export async function processCase(key, node, deps) {
+  const {AN, model, upstreamKey, fetchImpl = fetch, firebase, log = () => {}} = deps;
+  const urls = documentUrlsFromCase(node);
+  if (!urls.length) return {status: 'skip'};
+  const read = node.thongTinGiayTo, sig = AN.signature(urls);
+  if (read?.sig === sig) return {status: 'skip'};
+  const plan = AN.planOcr(read, urls);
+  let fresh = [], usedModel = String(read?.model || ''), failed = new Set();
+  if (plan.mode !== 'none') {
+    const parts = [{text: AN.PROMPT}];
+    for (const [index, url] of plan.fresh.entries()) {
+      try {
+        const response = await fetchImpl(resizedUrl(url), {signal: AbortSignal.timeout(30000)});
+        const bytes = Buffer.from(await response.arrayBuffer());
+        if (!response.ok || !bytes.length || bytes.length > MAX_IMAGE_BYTES) throw new Error('ảnh không dùng được');
+        const mime = /^image\/(jpeg|png|webp)/i.exec(response.headers.get('content-type') || '')?.[0] || 'image/jpeg';
+        parts.push({text: 'Ảnh ' + (index + 1)}, {inlineData: {mimeType: mime, data: bytes.toString('base64')}});
+      } catch (_) { failed.add(AN.urlKey(url)); }
+    }
+    if (parts.length < 2) return {status: 'error', message: 'Không tải được ảnh giấy tờ.'};
+    const result = await callModel(parts, {model, key: upstreamKey, fetchImpl});
+    fresh = AN.parseOcr(result.text);
+    if (!fresh.length) return {status: 'error', message: 'AI không đọc được nội dung giấy tờ.'};
+    usedModel = 'Antigravity (máy trung gian) · ' + result.model;
+  }
+  const merged = AN.mergeOcrDocs(plan.kept, fresh, plan.fresh, urls), fields = AN.mapDocs(merged);
+  const srcs = [...new Set([...plan.srcs, ...plan.fresh.map(AN.urlKey).filter(item => !failed.has(item))])];
+  await firebase.writeReading(key, {sig: failed.size ? '' : sig, srcs, at: Date.now(), truong: fields, docs: AN.slimDocs(merged), model: usedModel.slice(0, 300), by: 'worker'});
+  log('OK   ' + key + ': ' + (plan.mode === 'none' ? 'cập nhật danh sách' : 'đọc ' + plan.fresh.length + ' ảnh') + (failed.size ? ' (' + failed.size + ' ảnh lỗi, sẽ thử lại)' : ''));
+  return {status: 'updated', failed: failed.size};
+}
+
+// Một lượt quét: lấy các hồ sơ mới nhất, xử lý lần lượt. Hồ sơ lỗi liên tiếp 3 lần với cùng bộ ảnh thì tạm bỏ qua.
+export async function scanOnce(deps, state = {failures: new Map()}) {
+  const cases = await deps.firebase.recentCases(deps.scanLast) || {};
+  const summary = {checked: 0, updated: 0, errors: 0, skipped: 0};
+  for (const [key, node] of Object.entries(cases)) {
+    if (!node || typeof node !== 'object') continue;
+    summary.checked++;
+    const urls = documentUrlsFromCase(node), tag = deps.AN.signature(urls) + '|' + (node.thongTinGiayTo?.sig || '');
+    const seen = state.failures.get(key);
+    if (seen && seen.tag === tag && seen.count >= 3) { summary.skipped++; continue; }
+    try {
+      const result = await processCase(key, node, deps);
+      if (result.status === 'updated') { summary.updated++; state.failures.delete(key); }
+      else if (result.status === 'error') throw new Error(result.message);
+    } catch (error) {
+      summary.errors++;
+      state.failures.set(key, {tag, count: seen && seen.tag === tag ? seen.count + 1 : 1});
+      (deps.log || console.log)('LỖI ' + key + ': ' + (error.message || error));
+    }
+  }
+  return summary;
+}
+
+export async function loadConfig(dir = bridgeDir(), read = readFile) {
+  const local = await loadLocal(dir, read);
+  let settings = {};
+  try { settings = JSON.parse(await read(join(dir, 'local-settings.json'), 'utf8'))?.ocrWorker || {}; } catch (_) { /* báo ở problems */ }
+  const problems = [...local.problems.filter(text => /config\.yaml/.test(text))];
+  const email = String(process.env.OCR_WORKER_EMAIL || settings.email || '').trim(), password = String(process.env.OCR_WORKER_PASSWORD || settings.password || '');
+  if (!email || !password) problems.push('Thiếu "ocrWorker": {"email","password"} trong ' + join(dir, 'local-settings.json') + ' (tài khoản đăng nhập Firebase dành cho worker).');
+  return {email, password, upstreamKey: local.key, model: String(settings.model || FALLBACK_MODEL), intervalSeconds: Math.max(15, Number(settings.intervalSeconds) || 60), scanLast: Math.min(300, Math.max(10, Number(settings.scanLast) || 80)), problems};
+}
+
+async function main() {
+  const config = await loadConfig();
+  const log = text => console.log(new Date().toLocaleString('vi-VN') + '  ' + text);
+  if (config.problems.length) { console.error('Chưa chạy được worker OCR:\n- ' + config.problems.join('\n- ')); process.exit(1); }
+  const firebase = createFirebase({email: config.email, password: config.password}), AN = await loadAccidentNotice();
+  if (process.argv.includes('--check')) {
+    try { await firebase.auth(); console.log('OK    Đăng nhập Firebase (' + config.email + ')'); } catch (error) { console.log('LỖI  ' + error.message); process.exit(1); }
+    try { const list = await firebase.recentCases(5); console.log('OK    Đọc được danh sách hồ sơ (' + Object.keys(list || {}).length + ' hồ sơ mới nhất)'); } catch (error) { console.log('LỖI  ' + error.message); process.exit(1); }
+    try { const r = await fetch('http://127.0.0.1:18317/v1/models', {headers: {Authorization: 'Bearer ' + config.upstreamKey}, signal: AbortSignal.timeout(5000)}); console.log(r.ok ? 'OK    CLIProxyAPI (Antigravity) đang chạy' : 'LỖI  CLIProxyAPI HTTP ' + r.status); if (!r.ok) process.exit(1); } catch { console.log('LỖI  Không kết nối được CLIProxyAPI ở cổng 18317'); process.exit(1); }
+    return;
+  }
+  const deps = {AN, firebase, model: config.model, upstreamKey: config.upstreamKey, scanLast: config.scanLast, log}, state = {failures: new Map()};
+  log('Worker OCR chạy (mô hình ' + config.model + ', quét ' + config.scanLast + ' hồ sơ mới nhất mỗi ' + config.intervalSeconds + 's).');
+  for (;;) {
+    try { const s = await scanOnce(deps, state); if (s.updated || s.errors) log('Lượt quét: ' + s.updated + ' đã đọc, ' + s.errors + ' lỗi, ' + s.skipped + ' tạm bỏ qua.'); }
+    catch (error) { log('LỖI lượt quét: ' + (error.message || error)); }
+    if (process.argv.includes('--once')) return;
+    await new Promise(resolve => setTimeout(resolve, config.intervalSeconds * 1000));
+  }
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();

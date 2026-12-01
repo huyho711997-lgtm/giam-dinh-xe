@@ -1,0 +1,25 @@
+# Worker OCR giấy tờ (máy trung gian Windows, 24/24)
+
+Worker quét hồ sơ mới trong Firebase, đọc ảnh giấy tờ garage đã tải lên bằng Antigravity (CLIProxyAPI cổng 18317 trên chính máy này)
+và ghi kết quả vào `cases/<id>/thongTinGiayTo` — cùng cấu trúc trang kết quả đang dùng. Chỉ đọc ảnh MỚI; kết quả cũ và phần đã sửa tay được giữ.
+Trình duyệt vẫn tự đọc như cũ nếu worker chưa kịp xử lý (không xung đột: cùng cấu trúc, cùng khóa ảnh).
+
+## Cài đặt (một lần)
+1. Cần Node 18+ và CLIProxyAPI đang chạy (đã đăng nhập Antigravity) — giống khi chạy cầu nối.
+2. Tạo một tài khoản Firebase Auth (email + mật khẩu) dành riêng cho worker, hoặc dùng tài khoản đã có.
+   Tài khoản chỉ cần đăng nhập được (luật hiện tại cho phép mọi tài khoản đã đăng nhập ghi vào hồ sơ).
+3. Mở `%LOCALAPPDATA%\codex-antigravity-bridge\local-settings.json`, thêm khối (giữ nguyên các khóa sẵn có như `email`):
+   ```json
+   "ocrWorker": {"email": "worker@...", "password": "...", "model": "gemini-3-flash", "intervalSeconds": 60, "scanLast": 80}
+   ```
+   `model`: id mô hình Antigravity đọc được ảnh (mặc định gemini-3-flash). `scanLast`: số hồ sơ mới nhất kiểm tra mỗi lượt.
+   Mật khẩu chỉ nằm trên máy này, không đưa vào repo.
+4. Kiểm tra: `node scripts/ocr-worker.mjs --check`
+
+## Chạy
+- Thử một lượt: `node scripts/ocr-worker.mjs --once`
+- Chạy liên tục: `node scripts/ocr-worker.mjs`
+- Tự chạy khi bật máy (PowerShell quản trị, sửa đường dẫn repo):
+  `schtasks /Create /TN "OCR Worker" /SC ONSTART /RU SYSTEM /RL HIGHEST /TR "cmd /c cd /d C:\giam-dinh-xe && node scripts\ocr-worker.mjs >> %LOCALAPPDATA%\codex-antigravity-bridge\ocr-worker.log 2>&1"`
+
+Hồ sơ lỗi liên tiếp 3 lần với cùng bộ ảnh sẽ tạm bỏ qua đến khi đổi ảnh hoặc khởi động lại worker. Đọc lại thủ công vẫn dùng nút "Đọc lại" trên trang.

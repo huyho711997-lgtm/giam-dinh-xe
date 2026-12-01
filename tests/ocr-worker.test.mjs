@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import * as W from '../scripts/ocr-worker.mjs';
+
+// Lấy nguyên văn một hàm trong file trình duyệt (khớp ngoặc nhọn) để so sánh với bản của worker.
+function extractFunction(file, name) {
+  const src = fs.readFileSync(file, 'utf8'), start = src.indexOf('function ' + name);
+  let depth = 0, i = src.indexOf('{', start);
+  for (let j = i; j < src.length; j++) { if (src[j] === '{') depth++; else if (src[j] === '}' && --depth === 0) return src.slice(start, j + 1); }
+  throw new Error('không tìm thấy ' + name);
+}
+test('quy tắc chọn ảnh giấy tờ của worker khớp getCategoryGroupInfo trên trình duyệt', () => {
+  const ctx = {}; vm.createContext(ctx);
+  vm.runInContext(extractFunction('js/features/claims/ocr.js', 'normalizeVietnameseText') + '\n' + extractFunction('js/features/workshop/portal.js', 'getCategoryGroupInfo') + '\nthis.cat = getCategoryGroupInfo;', ctx);
+  const items = [
+    {tenHangMuc: 'Cà vẹt xe'}, {tenHangMuc: 'Giấy phép lái xe (GPLX)'}, {tenHangMuc: 'CCCD chủ xe'}, {tenHangMuc: 'Căn cước công dân'}, {tenHangMuc: 'Sổ đăng kiểm xe'},
+    {tenHangMuc: 'Cản trước'}, {tenHangMuc: 'Tem đăng kiểm'}, {tenHangMuc: 'Số khung'}, {tenHangMuc: 'Cà vẹt', phanLoai: 'damages'}, {tenHangMuc: 'Ảnh bất kỳ', phanLoai: 'documents'},
+    {tenHangMuc: 'Cà vẹt', taoBoiGara: true}, {tenHangMuc: 'Ảnh tổng thể', phanLoai: 'overall'}
+  ];
+  for (const item of items) assert.equal(W.isDocumentItem(item), ctx.cat(item.tenHangMuc, !!item.taoBoiGara, item).key === 'documents', item.tenHangMuc);
+});
+
+test('documentUrlsFromCase: gom ảnh giấy tờ, bỏ link không https, tối đa 8', () => {
+  const node = {hangMucYeuCauAnh: [{tenHangMuc: 'Cà vẹt xe', hinhAnhGarage: ['https://a/1.jpg', 'http://x/2.jpg']}, {tenHangMuc: 'Cản trước', hinhAnhGarage: ['https://a/3.jpg']}, {tenHangMuc: 'GPLX', hinhAnhGarage: {k1: 'https://a/4.jpg', k2: 'https://a/5.jpg'}}]};
+  assert.deepEqual([...W.documentUrlsFromCase(node)], ['https://a/1.jpg', 'https://a/4.jpg', 'https://a/5.jpg']);
+  const many = {hangMucYeuCauAnh: [{tenHangMuc: 'CCCD', hinhAnhGarage: Array.from({length: 12}, (_, i) => 'https://a/' + i + '.jpg')}]};
+  assert.equal(W.documentUrlsFromCase(many).length, 8);
+  assert.deepEqual(W.documentUrlsFromCase({}), []);
+});
+
+test('resizedUrl chỉ áp cho Cloudinary; buildChatBody đúng định dạng Antigravity', () => {
+  assert.equal(W.resizedUrl('https://res.cloudinary.com/ug4spdjp/image/upload/v1/a.jpg'), 'https://res.cloudinary.com/ug4spdjp/image/upload/c_limit,w_1600,q_85,f_jpg/v1/a.jpg');
+  assert.equal(W.resizedUrl('https://other.test/a.jpg'), 'https://other.test/a.jpg');
+  const body = W.buildChatBody([{text: 'P'}, {text: 'Ảnh 1'}, {inlineData: {mimeType: 'image/jpeg', data: 'QQ=='}}], 'gemini-3-flash');
+  assert.equal(body.stream, false); assert.equal(body.temperature, 0); assert.deepEqual(body.response_format, {type: 'json_object'});
+  assert.deepEqual(body.messages[0].content.map(c => c.type), ['text', 'image_url']);
+  assert.equal(body.messages[0].content[0].text, 'P\n\nẢnh 1');
+  assert.equal(W.buildChatBody([{text: 'P'}], 'm', false).response_format, undefined);
+});
+
+function fakeEnv() {
+  const calls = {model: [], fetch: [], writes: []};
+  const fetchImpl = async (url, init) => {
+    if (String(url).includes('127.0.0.1:18317')) {
+      const body = JSON.parse(init.body), images = body.messages[0].content.filter(c => c.type === 'image_url').length;
+      calls.model.push(images);
+      const giayTo = Array.from({length: images}, (_, i) => ({anh: i + 1, loai: calls.model.length === 1 ? ['ca_vet', 'gplx'][i] : 'dang_kiem', ho_ten: 'N' + i, so_giay: 'S' + calls.model.length}));
+      return {ok: true, status: 200, json: async () => ({choices: [{message: {content: JSON.stringify({giay_to: giayTo})}}]})};
+    }
+    calls.fetch.push(url);
+    return {ok: true, status: 200, headers: {get: () => 'image/jpeg'}, arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer};
+  };
+  const store = {};
+  const firebase = {recentCases: async () => store, writeReading: async (key, value) => { calls.writes.push([key, value]); store[key].thongTinGiayTo = JSON.parse(JSON.stringify(value)); }};
+  return {calls, fetchImpl, firebase, store};
+}
+
+test('processCase: lần đầu đọc tất cả; thêm 1 ảnh chỉ đọc ảnh mới; sig khớp thì bỏ qua', async () => {
+  const AN = await W.loadAccidentNotice(), env = fakeEnv();
+  const node = {hangMucYeuCauAnh: [{tenHangMuc: 'Cà vẹt', hinhAnhGarage: ['https://a/cavet.jpg']}, {tenHangMuc: 'GPLX', hinhAnhGarage: ['https://a/gplx.jpg']}]};
+  env.store.K1 = node;
+  const deps = {AN, model: 'gemini-3-flash', upstreamKey: 'k', fetchImpl: env.fetchImpl, firebase: env.firebase};
+  assert.equal((await W.processCase('K1', node, deps)).status, 'updated');
+  assert.deepEqual(JSON.parse(JSON.stringify(env.calls.model)), [2]);
+  assert.equal(env.calls.writes[0][1].by, 'worker'); assert.equal(env.calls.writes[0][1].srcs.length, 2);
+  assert.equal((await W.processCase('K1', env.store.K1, deps)).status, 'skip', 'không đọc lại khi không đổi');
+  env.store.K1.hangMucYeuCauAnh.push({tenHangMuc: 'Sổ đăng kiểm', hinhAnhGarage: ['https://a/dk.jpg']});
+  assert.equal((await W.processCase('K1', env.store.K1, deps)).status, 'updated');
+  assert.deepEqual(JSON.parse(JSON.stringify(env.calls.model)), [2, 1], 'chỉ gửi 1 ảnh mới');
+  const docs = env.calls.writes[1][1].docs;
+  assert.deepEqual(JSON.parse(JSON.stringify(docs.map(d => d.loai))), ['ca_vet', 'gplx', 'dang_kiem']);
+  assert.equal(docs.length, 3); assert.deepEqual(JSON.parse(JSON.stringify(docs.map(d => d.anh))), [1, 2, 3]);
+});
+
+test('scanOnce: hồ sơ lỗi liên tiếp 3 lần cùng bộ ảnh thì tạm bỏ qua', async () => {
+  const AN = await W.loadAccidentNotice(), env = fakeEnv();
+  env.store.K2 = {hangMucYeuCauAnh: [{tenHangMuc: 'Cà vẹt', hinhAnhGarage: ['https://a/x.jpg']}]};
+  const bad = async () => { throw new Error('mạng lỗi'); };
+  const deps = {AN, model: 'm', upstreamKey: 'k', fetchImpl: bad, firebase: env.firebase, scanLast: 10, log: () => {}}, state = {failures: new Map()};
+  for (let i = 0; i < 3; i++) assert.equal((await W.scanOnce(deps, state)).errors, 1);
+  const last = await W.scanOnce(deps, state);
+  assert.equal(last.errors, 0); assert.equal(last.skipped, 1);
+});
+
+test('createFirebase: đăng nhập một lần, dùng lại token, làm mới khi gần hết hạn', async () => {
+  let t = 0, signins = 0, refreshes = 0;
+  const fetchImpl = async (url) => {
+    if (String(url).includes('signInWithPassword')) { signins++; return {ok: true, json: async () => ({idToken: 'T1', refreshToken: 'R', expiresIn: '3600'})}; }
+    if (String(url).includes('securetoken')) { refreshes++; return {ok: true, json: async () => ({id_token: 'T2', refresh_token: 'R', expires_in: '3600'})}; }
+    return {ok: true, json: async () => ({})};
+  };
+  const fb = W.createFirebase({email: 'a@x', password: 'p', fetchImpl, now: () => t});
+  assert.equal(await fb.auth(), 'T1'); assert.equal(await fb.auth(), 'T1'); assert.equal(signins, 1);
+  t = 3600 * 1000 - 30000;
+  assert.equal(await fb.auth(), 'T2'); assert.equal(refreshes, 1);
+});
+
+test('mã nguồn phía trình duyệt xuất đủ hàm cho worker', async () => {
+  const AN = await W.loadAccidentNotice();
+  for (const name of ['PROMPT', 'signature', 'planOcr', 'mergeOcrDocs', 'urlKey', 'parseOcr', 'mapDocs', 'slimDocs']) assert.ok(AN[name], name);
+});
