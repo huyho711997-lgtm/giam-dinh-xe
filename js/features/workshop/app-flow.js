@@ -282,9 +282,7 @@ function gaAddItemBox(isEmpty) {
     .filter(name => !existing.has(name.toLowerCase()))
     .map(name => `<button type="button" class="ga-chip-btn" data-name="${escapeAttributeData(name)}" onclick="gaQuickAddItem(this.dataset.name)">${gaIcon(GA_ICONS.plus, 13)}${escapeHtmlOutput(name)}</button>`).join('');
   return `<section class="ga-add${isEmpty ? ' is-open is-empty' : ''}" id="gaAddWrap" aria-label="Thêm hạng mục giám định">
-    ${isEmpty
-      ? `<div class="ga-add-empty"><span class="ga-task-icon ga-tone-amber">${gaIcon(GA_ICONS.wrench, 22)}</span><strong>Chưa có hạng mục giám định nào</strong><small>Thêm hạng mục bị hư hỏng để bắt đầu chụp ảnh và đề xuất phương án.</small></div>`
-      : `<button type="button" class="ga-add-toggle" onclick="gaToggleAddItem()">${gaIcon(GA_ICONS.plus, 18)}<span>Thêm hạng mục giám định</span></button>`}
+    ${isEmpty ? '' : `<button type="button" class="ga-add-toggle" onclick="gaToggleAddItem()">${gaIcon(GA_ICONS.plus, 18)}<span>Thêm hạng mục giám định</span></button>`}
     <div class="ga-add-form">
       <div class="ga-add-row"><input id="txtGarageNewItemName" class="ga-input" type="text" enterkeyhint="done" autocomplete="off" aria-label="Tên bộ phận" placeholder="Nhập tên bộ phận..." onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}">
         <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="triggerAddNewGarageItemFromPortal()">${gaIcon(GA_ICONS.plus, 17)}<span>Thêm</span></button></div>
