@@ -118,3 +118,15 @@ test('loại hình bảo hiểm nằm trước các trường bảo hiểm', () 
   assert.match(pane, /data-an-insurance="mandatory"[^>]*>[^]*?data-an="bhBbSo"/);
   assert.match(pane, /data-an-insurance="voluntary"[^>]*>[^]*?data-an="bhTnSo"/);
 });
+
+
+test('thông tin đăng kiểm nằm ở nhóm riêng sau bảo hiểm và trước tai nạn', () => {
+  const pane = load().renderPane(NODE);
+  const cards = pane.split('<section class="an-card">').slice(1);
+  assert.equal(cards.length, 5);
+  const dk = cards.findIndex(card => card.includes('data-an="dkSo"'));
+  assert.equal(dk, 3);
+  assert.ok(cards[dk].includes('data-an="dkFrom"') && cards[dk].includes('data-an="dkTo"'));
+  assert.ok(!cards[2].includes('data-an="dkSo"') && cards[2].includes('data-an="bhTnSo"'));
+  assert.ok(cards[4].includes('data-an="ngayGio"'));
+});

@@ -7,7 +7,8 @@
   const SECTIONS = [
     ['Chủ xe & phương tiện', [['owner', 'Tên chủ xe'], ['ownerPhone', 'SĐT chủ xe'], ['ownerAddress', 'Địa chỉ'], ['email', 'Email'], ['plate', 'Biển số xe'], ['vin', 'Số khung'], ['hieuLoai', 'Hiệu / loại xe'], ['tenXe', 'Tên xe']]],
     ['Lái xe', [['driver', 'Họ tên lái xe'], ['driverPhone', 'SĐT lái xe'], ['gplxSo', 'GPLX số'], ['gplxHang', 'Hạng'], ['gplxFrom', 'Hiệu lực từ'], ['gplxTo', 'Hiệu lực đến']]],
-    ['Bảo hiểm & đăng kiểm', [['bhBbSo', 'GCN bắt buộc số'], ['bhBbFrom', 'Bắt buộc từ'], ['bhBbTo', 'Bắt buộc đến'], ['bhTnSo', 'GCN tự nguyện số'], ['bhTnFrom', 'Tự nguyện từ'], ['bhTnTo', 'Tự nguyện đến'], ['dkSo', 'Đăng kiểm số'], ['dkFrom', 'Đăng kiểm từ'], ['dkTo', 'Đăng kiểm đến']]],
+    ['Bảo hiểm', [['bhBbSo', 'GCN bắt buộc số'], ['bhBbFrom', 'Bắt buộc từ'], ['bhBbTo', 'Bắt buộc đến'], ['bhTnSo', 'GCN tự nguyện số'], ['bhTnFrom', 'Tự nguyện từ'], ['bhTnTo', 'Tự nguyện đến']]],
+    ['Đăng kiểm', [['dkSo', 'Đăng kiểm số'], ['dkFrom', 'Đăng kiểm từ'], ['dkTo', 'Đăng kiểm đến']]],
     ['Tai nạn', [['ngayGio', 'Ngày, giờ xảy ra'], ['diaDiem', 'Địa điểm'], ['deXuat', 'Nơi sửa chữa'], ['dienBien', 'Diễn biến & nguyên nhân', 'area']]]
   ];
   const KEYS = SECTIONS.flatMap(section => section[1].map(field => field[0]));
@@ -264,10 +265,11 @@
     user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>',
     shield: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
     alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    check: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
     doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'
   };
   const icon = name => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
-  const SECTION_ICON = ['car', 'user', 'shield', 'alert'];
+  const SECTION_ICON = ['car', 'user', 'shield', 'check', 'alert'];
   function renderPane(node) {
     const data = buildData(node), urls = documentUrls(), read = node?.thongTinGiayTo, ai = read?.truong || {}, saved = node?.thongTinTaiNan || {};
     const hint = !urls.length ? 'Garage chưa tải giấy tờ xe — thông tin được điền từ vụ tổn thất, bạn bổ sung các ô còn trống.'
