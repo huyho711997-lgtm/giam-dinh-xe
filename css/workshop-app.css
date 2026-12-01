@@ -340,3 +340,17 @@ body:not(.light-mode) .ga-app .ga-plan-eyebrow:not(.is-set) { color: #ff8a80; }
 .ga-info-row { align-items: baseline; padding: 12px 14px; }
 .ga-info dt { font-size: 11px; font-weight: 650; flex: none; }
 .ga-info dd { font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+
+/* Xác nhận gửi hồ sơ: dùng cùng tông với cổng Garage, chỉ áp dụng khi hoàn tất. */
+#modalOverlay.ga-submit-confirm { --ga-confirm-card:#fff; --ga-confirm-ink:#14213d; --ga-confirm-muted:#5b6784; --ga-confirm-line:#e3e8f2; --ga-confirm-soft:#eef2ff; --ga-confirm-accent:#1f2f66; padding:20px; background:rgba(11,18,37,.66); backdrop-filter:blur(8px); }
+body:not(.light-mode) #modalOverlay.ga-submit-confirm { --ga-confirm-card:#151c30; --ga-confirm-ink:#eef1fa; --ga-confirm-muted:#aab5d0; --ga-confirm-line:#344160; --ga-confirm-soft:#273761; --ga-confirm-accent:#4a67d6; }
+#modalOverlay.ga-submit-confirm .p-modal { width:min(420px,100%); padding:28px; border:1px solid var(--ga-confirm-line); border-radius:22px; background:var(--ga-confirm-card); box-shadow:0 24px 70px rgba(10,20,45,.24); text-align:left; }
+#modalOverlay.ga-submit-confirm .p-modal::before { content:'✓'; display:grid; place-items:center; width:48px; height:48px; margin-bottom:18px; border:1px solid color-mix(in srgb,var(--ga-confirm-accent) 15%,transparent); border-radius:15px; background:var(--ga-confirm-soft); color:var(--ga-confirm-accent); font-size:23px; font-weight:800; }
+#modalOverlay.ga-submit-confirm .p-modal h3 { margin:0; color:var(--ga-confirm-ink); font-size:20px; font-weight:800; letter-spacing:-.02em; line-height:1.3; }
+#modalOverlay.ga-submit-confirm .p-modal p { margin:9px 0 24px; color:var(--ga-confirm-muted); font-size:13px; line-height:1.65; }
+#modalOverlay.ga-submit-confirm .p-modal-btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#modalOverlay.ga-submit-confirm .p-modal-btns .btn-premium { width:100%; min-height:46px; padding:0 12px; border-radius:12px; font-size:13px; font-weight:800; box-shadow:none; }
+#modalOverlay.ga-submit-confirm #modalCancel { border:1px solid var(--ga-confirm-line); background:var(--ga-confirm-card); color:var(--ga-confirm-ink); }
+#modalOverlay.ga-submit-confirm #modalConfirm { border:1px solid var(--ga-confirm-accent); background:var(--ga-confirm-accent); color:#fff; }
+#modalOverlay.ga-submit-confirm .p-modal-btns button:focus-visible { outline:2px solid #647ff0; outline-offset:3px; }
+@media (max-width:360px) { #modalOverlay.ga-submit-confirm { padding:14px; } #modalOverlay.ga-submit-confirm .p-modal { padding:22px; } #modalOverlay.ga-submit-confirm .p-modal-btns .btn-premium { font-size:12px; } }

@@ -102,3 +102,10 @@ test('xóa ảnh chỉ ghi danh sách ảnh của hạng mục, không ghi đè 
  assert.equal(writes.length,1);assert.equal(writes[0].path,'cases/case1/hangMucYeuCauAnh/0/hinhAnhGarage');assert.equal(writes[0].value.join(','),'b');
  assert.equal(item.mucDoHuHong,'Trầy xước');assert.equal(item.phuongAnDeXuat,'sua_chua');
 });
+
+
+test('xác nhận gửi hồ sơ dùng giao diện Garage và dọn trạng thái sau khi đóng',async()=>{
+ const cls=classes(), calls=[];cls.add=x=>cls.toggle(x,true);cls.remove=x=>cls.toggle(x,false);const overlay={classList:cls};const c=context({document:{getElementById:id=>id==='modalOverlay'?overlay:null},showConfirmModal:async(...args)=>{calls.push(args);assert.equal(cls.contains('ga-submit-confirm'),true);return false;}});
+ load(c,'js/features/evidence/uploads.js');assert.equal(await c.confirmGarageSubmission(),false);assert.equal(cls.contains('ga-submit-confirm'),false);assert.equal(calls[0][2],'Gửi hồ sơ');assert.equal(calls[0][3],'Kiểm tra lại');assert.match(calls[0][1],/liên kết chụp ảnh sẽ khóa/);
+ c.showConfirmModal=async()=>{throw Error('lỗi');};await assert.rejects(c.confirmGarageSubmission());assert.equal(cls.contains('ga-submit-confirm'),false);
+});

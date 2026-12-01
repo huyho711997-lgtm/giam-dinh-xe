@@ -412,6 +412,16 @@
     }
 
 
+    async function confirmGarageSubmission() {
+      const overlay = document.getElementById('modalOverlay');
+      overlay?.classList.add('ga-submit-confirm');
+      try {
+        return await showConfirmModal('Hoàn tất hồ sơ?', 'Ảnh và thông tin sẽ được gửi cho giám định viên. Sau khi gửi, liên kết chụp ảnh sẽ khóa và Garage không thể chỉnh sửa.', 'Gửi hồ sơ', 'Kiểm tra lại');
+      } finally {
+        overlay?.classList.remove('ga-submit-confirm');
+      }
+    }
+
     async function pipelineTriggerGarageDataLockSubmission() {
       if (garageUploadsInFlight > 0) return triggerToast('Ảnh đang được tải lên. Vui lòng đợi tiến trình hiện tại hoàn tất.', 'warning');
       const DOMTextareaElements = Array.from(document.querySelectorAll('.garage-quote-textarea-node'));
@@ -428,7 +438,7 @@
         triggerToast(`Còn ${missingEvidenceIndexes.length} hạng mục chưa có ảnh minh chứng.`, 'error');
         return;
       }
-      const finalFreezeConfirmation = await showConfirmModal('Khóa và gửi hồ sơ', 'Tất cả ghi chú and ảnh đã được lưu. Sau khi xác nhận, Garage không thể chỉnh sửa hồ sơ này nữa.');
+      const finalFreezeConfirmation = await confirmGarageSubmission();
       if (!finalFreezeConfirmation) return;
       try {
         toggleUploadOverlay(true, 'Đang hoàn tất hồ sơ...', 'Kiểm tra và đồng bộ dữ liệu cuối cùng...', 35);
