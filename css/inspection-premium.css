@@ -112,10 +112,10 @@ body.light-mode .inspection-page {
 }
 .inspection-page .inspection-table { width:100%; min-width:940px; table-layout:fixed; border-collapse:separate; border-spacing:0; }
 .inspection-page .inspection-col-status { width:12%; }
-.inspection-page .inspection-col-vehicle { width:29%; }
-.inspection-page .inspection-col-creator { width:14%; }
+.inspection-page .inspection-col-vehicle { width:30%; }
 .inspection-page .inspection-col-date { width:12%; }
 .inspection-page .inspection-col-evidence { width:18%; }
+.inspection-page .inspection-col-creator { width:13%; }
 .inspection-page .inspection-col-actions { width:15%; }
 .inspection-page .inspection-table th {
   padding:12px 16px; border-bottom:1px solid var(--ip-line);
@@ -293,7 +293,7 @@ body.light-mode .inspection-page {
   .inspection-page .inspection-table td { display:block !important; width:auto !important; min-width:0; padding:0 !important; border:0 !important; text-align:left !important; }
   .inspection-page .inspection-cell-vehicle { grid-column:1; grid-row:1; }
   .inspection-page .inspection-cell-status { grid-column:2; grid-row:1; justify-self:end; align-self:start; }
-  .inspection-page .inspection-cell-creator { display:none !important; }
+  .inspection-page .inspection-table td.inspection-cell-creator { display:none !important; }
   .inspection-page .inspection-cell-evidence { grid-column:1; grid-row:2; }
   .inspection-page .inspection-cell-date { grid-column:2; grid-row:2; justify-self:end; text-align:right !important; }
   .inspection-page .inspection-date small { justify-content:flex-end; }

@@ -48,6 +48,16 @@ test('trang hồ sơ giám định không còn khối thẻ tổng quan, chỉ c
   assert.match(html, /<option value="completed">Đã giám định<\/option>/);
 });
 
+test('thứ tự cột: trạng thái, phương tiện, ngày, tiến độ ảnh, người tạo, thao tác', () => {
+  const html = build().renderInspectionRegisterPage();
+  const order = ['Trạng thái', 'Phương tiện &amp; Garage', 'Ngày khởi tạo', 'Tiến độ ảnh', 'Người tạo', 'Thao tác'];
+  const positions = order.map((label) => html.indexOf(`>${label}<`));
+  positions.forEach((position, index) => assert.ok(position >= 0, `thiếu cột ${order[index]}`));
+  for (let i = 1; i < positions.length; i += 1) {
+    assert.ok(positions[i - 1] < positions[i], `cột ${order[i]} phải đứng sau ${order[i - 1]}`);
+  }
+});
+
 test('trang giữ nguyên các mốc điều khiển bảng mà runtime đang dùng', () => {
   const html = build().renderInspectionRegisterPage();
   for (const id of ['caseSearchInput', 'inspectionStatusFilter', 'inspectionPerPage', 'casePaginationRange', 'casePaginationTotal', 'casePaginationControls', 'tblCasesBodyContainer']) {
