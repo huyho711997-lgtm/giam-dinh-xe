@@ -430,5 +430,5 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 .results-page .rs-link-row small { font-size:10.5px; line-height:1.4; color:var(--rs-muted,#8a8176); }
 .results-page .rs-link-row > span { display:inline-flex; gap:6px; flex:none; }
 .results-page .rs-btn-icon { width:34px; padding:0; font-size:14px; }
-.results-page .rs-reopen-btn { width:100%; min-height:38px; border-color:color-mix(in srgb,var(--rs-gold) 55%,var(--rs-line)); color:var(--rs-gold); }
+.results-page .rs-reopen-btn { min-height:40px; padding:0 14px; border-color:color-mix(in srgb,var(--rs-gold) 55%,var(--rs-line)); color:var(--rs-gold); }
 .results-page .rs-reopen-btn:hover { background:color-mix(in srgb,var(--rs-gold) 10%,transparent); }

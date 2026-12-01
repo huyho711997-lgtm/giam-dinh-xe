@@ -277,6 +277,7 @@
             </div>
             ${window.AccidentNotice ? window.AccidentNotice.renderActions() : ''}
             ${window.DamageReport ? window.DamageReport.renderActions() : ''}
+            ${statusDone && canManageCaseNode(node) ? `<button type="button" class="rs-btn rs-reopen-btn" title="Mở khóa để Garage bổ sung hoặc sửa ảnh rồi gửi lại. Dữ liệu cũ được giữ nguyên." onclick="reopenCaseForGarage()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/></svg><span>Trả lại trạng thái</span></button>` : ''}
             ${completedEvidenceItems > 0 ? `<button type="button" class="rs-btn rs-zip-btn" aria-label="Tải toàn bộ ảnh (.ZIP)" onclick="downloadAllCategoriesZip()">${ICON_DOWNLOAD}<span>Tải toàn bộ ảnh (.ZIP)</span></button>` : ''}
           </header>
           <div class="rs-layout">
@@ -301,7 +302,6 @@
                 <h4>Liên kết &amp; trạng thái</h4>
                 <div class="rs-link-row"><div><b>Liên kết Garage</b><small>${statusDone ? 'Đang khóa vì Garage đã gửi hồ sơ' : 'Garage nhập hạng mục và tải ảnh'}</small></div><span><button type="button" class="rs-btn" onclick="copyCaseShareLink('garage')">Sao chép</button><button type="button" class="rs-btn rs-btn-icon" aria-label="Mở liên kết Garage" title="Mở liên kết Garage" onclick="openCaseShareLink('garage')">↗</button></span></div>
                 <div class="rs-link-row"><div><b>Liên kết kết quả</b><small>Giám định viên xem &amp; đối chiếu</small></div><span><button type="button" class="rs-btn" onclick="copyCaseShareLink('result')">Sao chép</button><button type="button" class="rs-btn rs-btn-icon" aria-label="Mở liên kết kết quả" title="Mở liên kết kết quả" onclick="openCaseShareLink('result')">↗</button></span></div>
-                ${statusDone && canManageCaseNode(node) ? `<button type="button" class="rs-btn rs-reopen-btn" onclick="reopenCaseForGarage()">Trả lại trạng thái Chờ giám định</button><p class="rs-hint">Mở khóa để Garage bổ sung hoặc sửa ảnh rồi gửi lại. Dữ liệu cũ được giữ nguyên.</p>` : ''}
               </section>` : ''}
               <section class="rs-side-card">
                 <h4>Tiến độ bổ sung ảnh</h4>
