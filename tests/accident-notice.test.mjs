@@ -58,7 +58,7 @@ test('OCR giấy tờ: cà vẹt, GPLX, đăng kiểm, GCN và ưu tiên chỉnh
     + '{"loai":"gplx","ho_ten":"LÊ B","so_giay":"480012345678","hang":"B2","tu_ngay":"1/2/2020","den_ngay":"2030-02-01"},'
     + '{"loai":"dang_kiem","so_giay":"DK-99","den_ngay":"05/05/2027"},{"loai":"gcn_bao_hiem","so_giay":"BB1","loai_gcn":"bat_buoc","pham_vi":["TNDSBB"]}]}\n```');
   const f = api.mapDocs(docs);
-  assert.equal(f.owner, 'TRẦN A'); assert.equal(f.hieuLoai, 'VINFAST / VF e34'); assert.equal(f.gplxFrom, '01/02/2020'); assert.equal(f.gplxTo, '01/02/2030');
+  assert.equal(f.owner, 'TRẦN A'); assert.equal(f.hieuLoai, 'VINFAST'); assert.equal(f.tenXe, 'VF e34'); assert.equal(f.gplxFrom, '01/02/2020'); assert.equal(f.gplxTo, '01/02/2030');
   assert.equal(f.dkTo, '05/05/2027'); assert.equal(f.bhBbSo, 'BB1'); assert.equal(f.loaiHinh.tndsbb, true);
   const d = api.buildData({ ...NODE, thongTinGiayTo: { truong: f }, thongTinTaiNan: { owner: 'SỬA TAY' } });
   assert.equal(d.owner, 'SỬA TAY'); assert.equal(d.plate, '47H-162.60'); assert.equal(d.driver, 'LÊ B');
@@ -251,4 +251,15 @@ test('cài đặt OCR: nhãn mô hình hiện ở màn kiểm tra và nút ⚙ �
 test('baseFromNode tách hãng xe và tên xe từ mẫu "HÃNG / Hiệu xe: TÊN"', () => {
   const base = load().baseFromNode({thongTinVuTonThat: {hangXe: 'VINFAST / Hiệu xe: LIMO GREEN N7TP01'}});
   assert.equal(base.hieuLoai, 'VINFAST'); assert.equal(base.tenXe, 'LIMO GREEN N7TP01');
+});
+
+test('OCR cà vẹt: Hiệu/loại xe chỉ là hãng, Tên xe ghép tên thương mại + số loại', () => {
+  const api = load(), f = api.mapDocs([{anh: 1, loai: 'ca_vet', nhan_hieu: 'VINFAST', ten_xe: 'LIMO GREEN', so_loai: 'LIMO GREEN N7TP01'}]);
+  assert.equal(f.hieuLoai, 'VINFAST'); assert.equal(f.tenXe, 'LIMO GREEN N7TP01');
+});
+
+test('dữ liệu OCR cũ "HÃNG / MODEL" được tách lại, ưu tiên tên xe đầy đủ của vụ tổn thất', () => {
+  const api = load(), node = {thongTinVuTonThat: {hangXe: 'VINFAST / Hiệu xe: LIMO GREEN N7TP01'}, thongTinGiayTo: {truong: {hieuLoai: 'VINFAST / LIMO GREEN', tenXe: 'VINFAST LIMO GREEN'}}};
+  const d = api.buildData(node); assert.equal(d.hieuLoai, 'VINFAST'); assert.equal(d.tenXe, 'LIMO GREEN N7TP01');
+  const own = api.buildData({thongTinTaiNan: {hieuLoai: 'A / B', tenXe: 'Xe riêng'}}); assert.equal(own.hieuLoai, 'A / B'); assert.equal(own.tenXe, 'Xe riêng');
 });
