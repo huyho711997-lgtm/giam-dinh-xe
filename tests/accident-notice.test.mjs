@@ -120,13 +120,14 @@ test('loại hình bảo hiểm nằm trước các trường bảo hiểm', () 
 });
 
 
-test('thông tin đăng kiểm nằm ở nhóm riêng sau bảo hiểm và trước tai nạn', () => {
+test('thông tin đăng kiểm là nhóm riêng 03, đứng trước bảo hiểm 04 và tai nạn 05', () => {
   const pane = load().renderPane(NODE);
   const cards = pane.split('<section class="an-card">').slice(1);
   assert.equal(cards.length, 5);
   const dk = cards.findIndex(card => card.includes('data-an="dkSo"'));
-  assert.equal(dk, 3);
+  assert.equal(dk, 2);
   assert.ok(cards[dk].includes('data-an="dkFrom"') && cards[dk].includes('data-an="dkTo"'));
-  assert.ok(!cards[2].includes('data-an="dkSo"') && cards[2].includes('data-an="bhTnSo"'));
+  assert.ok(cards[dk].includes('<em>03</em>') && cards[3].includes('<em>04</em>') && cards[3].includes('data-an="bhTnSo"'));
+  assert.ok(cards[3].includes('data-an-box="tndsbb"') && !cards[dk].includes('data-an-box'));
   assert.ok(cards[4].includes('data-an="ngayGio"'));
 });

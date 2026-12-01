@@ -7,8 +7,8 @@
   const SECTIONS = [
     ['Chủ xe & phương tiện', [['owner', 'Tên chủ xe'], ['ownerPhone', 'SĐT chủ xe'], ['ownerAddress', 'Địa chỉ'], ['email', 'Email'], ['plate', 'Biển số xe'], ['vin', 'Số khung'], ['hieuLoai', 'Hiệu / loại xe'], ['tenXe', 'Tên xe']]],
     ['Lái xe', [['driver', 'Họ tên lái xe'], ['driverPhone', 'SĐT lái xe'], ['gplxSo', 'GPLX số'], ['gplxHang', 'Hạng'], ['gplxFrom', 'Hiệu lực từ'], ['gplxTo', 'Hiệu lực đến']]],
-    ['Bảo hiểm', [['bhBbSo', 'GCN bắt buộc số'], ['bhBbFrom', 'Bắt buộc từ'], ['bhBbTo', 'Bắt buộc đến'], ['bhTnSo', 'GCN tự nguyện số'], ['bhTnFrom', 'Tự nguyện từ'], ['bhTnTo', 'Tự nguyện đến']]],
     ['Đăng kiểm', [['dkSo', 'Đăng kiểm số'], ['dkFrom', 'Đăng kiểm từ'], ['dkTo', 'Đăng kiểm đến']]],
+    ['Bảo hiểm', [['bhBbSo', 'GCN bắt buộc số'], ['bhBbFrom', 'Bắt buộc từ'], ['bhBbTo', 'Bắt buộc đến'], ['bhTnSo', 'GCN tự nguyện số'], ['bhTnFrom', 'Tự nguyện từ'], ['bhTnTo', 'Tự nguyện đến']]],
     ['Tai nạn', [['ngayGio', 'Ngày, giờ xảy ra'], ['diaDiem', 'Địa điểm'], ['deXuat', 'Nơi sửa chữa'], ['dienBien', 'Diễn biến & nguyên nhân', 'area']]]
   ];
   const KEYS = SECTIONS.flatMap(section => section[1].map(field => field[0]));
@@ -269,13 +269,13 @@
     doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'
   };
   const icon = name => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
-  const SECTION_ICON = ['car', 'user', 'shield', 'check', 'alert'];
+  const SECTION_ICON = ['car', 'user', 'check', 'shield', 'alert'];
   function renderPane(node) {
     const data = buildData(node), urls = documentUrls(), read = node?.thongTinGiayTo, ai = read?.truong || {}, saved = node?.thongTinTaiNan || {};
     const hint = !urls.length ? 'Garage chưa tải giấy tờ xe — thông tin được điền từ vụ tổn thất, bạn bổ sung các ô còn trống.'
       : read ? 'AI đã đọc ' + urls.length + ' ảnh giấy tờ' + (read.at ? ' lúc ' + new Date(read.at).toLocaleString('vi-VN') : '') + '. Hãy kiểm tra lại trước khi tải.' : 'AI đang đọc giấy tờ của hồ sơ…';
     const sections = SECTIONS.map(([title, fields], index) => {
-      const insuranceChoices = index === 2 ? '<div class="an-field is-wide"><span>Loại hình bảo hiểm tham gia</span><div class="an-chips">' + BOXES.map(([key, label]) => '<label class="an-chip"><input type="checkbox" data-an-box="' + key + '"' + (data.loaiHinh[key] ? ' checked' : '') + '><b>' + label + '</b></label>').join('') + '</div></div>' : '';
+      const insuranceChoices = title === 'Bảo hiểm' ? '<div class="an-field is-wide"><span>Loại hình bảo hiểm tham gia</span><div class="an-chips">' + BOXES.map(([key, label]) => '<label class="an-chip"><input type="checkbox" data-an-box="' + key + '"' + (data.loaiHinh[key] ? ' checked' : '') + '><b>' + label + '</b></label>').join('') + '</div></div>' : '';
       return '<section class="an-card"><header><span class="an-ico">' + icon(SECTION_ICON[index]) + '</span><h4>' + title + '</h4><em>0' + (index + 1) + '</em></header><div class="an-grid">'
         + insuranceChoices
         + fields.map(([key, label, kind]) => {
