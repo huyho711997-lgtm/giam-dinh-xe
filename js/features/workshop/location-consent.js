@@ -1,22 +1,20 @@
 // Cổng chặn quyền của cổng giám định: gara phải cấp đủ quyền trước khi dùng app.
 //  - Vị trí: ghi địa chỉ lên ảnh chụp (js/features/evidence/camera.js).
 //  - Camera: chụp ảnh hiện trường.
-//  - Chuyển động & hướng (chỉ iOS hỏi): xoay ảnh đúng chiều theo cách cầm máy.
+//  (Chuyển động & hướng KHÔNG còn bắt buộc: camera.js tự xin âm thầm, bị chặn thì bỏ qua.)
 // Hàng nào thiết bị không hỗ trợ hoặc không cần hỏi thì ẩn. Đã cấp đủ thì không hiện.
 (function () {
   const MODAL_ID = 'workshopLocationConsent';
   const ICONS = {
     location: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>',
     camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L8 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>',
-    motion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg>',
     shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path><path d="m9 12 2 2 4-4"></path></svg>',
     alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>'
   };
   const ITEMS = {
     location: { title: 'Vị trí', note: 'Ghi địa chỉ lên ảnh chụp' },
-    camera: { title: 'Camera', note: 'Chụp ảnh hiện trường' },
-    motion: { title: 'Chuyển động & hướng', note: 'Xoay ảnh đúng chiều khi cầm máy' }
+    camera: { title: 'Camera', note: 'Chụp ảnh hiện trường' }
   };
 
   // Trình duyệt iOS không có nút ổ khóa để cấp quyền: quyền do Cài đặt của iPhone quản lý, nên hướng dẫn theo từng trình duyệt.
@@ -39,14 +37,12 @@
     }
     if (key === 'location') return ['Mở Cài đặt của iPhone → Quyền riêng tư & Bảo mật → Dịch vụ định vị.', 'Bật Dịch vụ định vị, chọn “' + locationName + '” → “Khi dùng ứng dụng”.', 'Quay lại trang này và bấm “Thử lại”.'];
     if (key === 'camera') return ['Mở Cài đặt của iPhone, cuộn xuống chọn “' + browser + '” (nằm trong mục Ứng dụng nếu có).', 'Bật Camera (hoặc chọn Hỏi / Cho phép).', 'Quay lại trang này và bấm “Thử lại”.'];
-    return ['Đóng hẳn ' + browser + ' (vuốt ứng dụng lên để tắt).', 'Mở lại trang, bấm “Cho phép tất cả”.', 'Khi iPhone hỏi “chuyển động và hướng”, chọn “Cho phép”.'];
   }
-  const ORDER = ['motion', 'camera', 'location']; // chuyển động hỏi đầu tiên vì iOS chỉ cho gọi khi đang có thao tác chạm
+  const ORDER = ['camera', 'location'];
 
   const needs = {
     location: () => window.isSecureContext && !!navigator.geolocation,
-    camera: () => window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
-    motion: () => !!(window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === 'function')
+    camera: () => window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
   };
 
   async function queryPermission(name) {
@@ -56,27 +52,10 @@
     return 'unknown';
   }
 
-  // iOS không cho hỏi trạng thái chuyển động: nếu đã cấp thì sự kiện xoay máy tự đến.
-  function probeMotion() {
-    return new Promise(resolve => {
-      let done = false;
-      const finish = value => { if (done) return; done = true; window.removeEventListener('deviceorientation', onEvent); clearTimeout(timer); resolve(value); };
-      const onEvent = event => { if (Number.isFinite(event.beta) || Number.isFinite(event.gamma) || Number.isFinite(event.alpha)) finish('granted'); };
-      const timer = setTimeout(() => finish('prompt'), 450);
-      window.addEventListener('deviceorientation', onEvent);
-    });
-  }
-
   // Trả về 'granted' | 'prompt' | 'denied'
   async function detect(key) {
-    if (key === 'motion') return probeMotion();
     const state = await queryPermission(key === 'camera' ? 'camera' : 'geolocation');
     return state === 'granted' ? 'granted' : state === 'denied' ? 'denied' : 'prompt';
-  }
-
-  async function requestMotion() {
-    try { return (await window.DeviceOrientationEvent.requestPermission()) === 'granted' ? 'granted' : 'denied'; }
-    catch (_) { return 'denied'; }
   }
 
   async function requestCamera() {
@@ -103,7 +82,7 @@
     if (result && result.status === 'ready') return 'granted';
     return result && result.status === 'denied' ? 'denied' : 'prompt'; // hết giờ/không có GPS: cho thử lại
   }
-  const REQUESTERS = { motion: requestMotion, camera: requestCamera, location: requestLocation };
+  const REQUESTERS = { camera: requestCamera, location: requestLocation };
 
   // Chưa đủ quyền thì ẩn hẳn trang bên dưới (không chỉ làm mờ): thông tin hồ sơ không hiện ra, kể cả thanh dưới và nút nổi.
   function lockBackground(locked) {
@@ -158,14 +137,11 @@
   async function onAllow(el) {
     if (el.__busy) return;
     el.__busy = true;
-    // Chuyển động & hướng (iOS) chỉ hỏi được khi đang xử lý thao tác chạm: gọi ngay, trước mọi await.
     const queue = el.__keys.filter(key => el.__state[key] !== 'granted');
-    let motionPromise = null;
-    if (queue.includes('motion')) motionPromise = REQUESTERS.motion();
     el.__current = queue[0]; render(el);
     for (const key of queue) {
       el.__current = key; render(el);
-      el.__state[key] = key === 'motion' ? await motionPromise : await REQUESTERS[key]();
+      el.__state[key] = await REQUESTERS[key]();
       if (!document.body.contains(el)) return;
     }
     el.__busy = false; el.__current = null; render(el);
@@ -179,7 +155,7 @@
       if (el.__state[key] === 'granted') continue;
       let next = await detect(key);
       // iOS không cập nhật trạng thái quyền tới khi hỏi lại: thử xin thật (không hiện hộp hỏi nếu vẫn đang bị chặn).
-      if (next !== 'granted' && el.__state[key] === 'denied' && key !== 'motion') next = await REQUESTERS[key]();
+      if (next !== 'granted' && el.__state[key] === 'denied') next = await REQUESTERS[key]();
       if (next === 'granted') el.__state[key] = 'granted';
     }
     if (!document.body.contains(el)) return;
