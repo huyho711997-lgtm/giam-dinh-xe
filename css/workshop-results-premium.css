@@ -433,3 +433,12 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 .results-page .rs-btn-icon { width:34px; padding:0; font-size:14px; }
 .results-page .rs-reopen-btn { min-height:40px; padding:0 14px; border-color:color-mix(in srgb,var(--rs-gold) 55%,var(--rs-line)); color:var(--rs-gold); }
 .results-page .rs-reopen-btn:hover { background:color-mix(in srgb,var(--rs-gold) 10%,transparent); }
+
+/* Thu nhỏ cỡ chữ form Thông báo tai nạn / BB giám định cho gọn */
+.results-page .an-field > span { font-size:10.5px; }
+.results-page .an-field input, .results-page .an-field textarea { min-height:36px; padding:7px 11px; font-size:12px; border-radius:9px; }
+.results-page .an-field { gap:4px; }
+.results-page .an-card h4 { font-size:11.5px; }
+.results-page .an-chip b { padding:6px 12px; font-size:11.5px; }
+.results-page .an-ai { font-size:8.5px; }
+.results-page .an-status { font-size:11px; }
