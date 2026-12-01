@@ -140,8 +140,13 @@ body:has(.ga-app) { overflow: hidden; background: var(--ga-bg, #0d1220); }
 .ga-pool-item figcaption { padding: 8px 10px; font-size: 10.3px; font-weight: 800; display: flex; flex-direction: column; gap: 2px; }
 .ga-pool-item figcaption span { font-weight: 600; color: var(--ga-soft); font-size: 9.9px; overflow-wrap: anywhere; } .ga-pool-item figcaption span.is-mapped { color: var(--ga-ok); }
 .ga-frame { display: flex; flex-direction: column; gap: 10px; } .ga-frame img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; }
-.ga-info { margin: 0; padding: 0; overflow: hidden; } .ga-info-row { display: flex; justify-content: space-between; gap: 14px; padding: 14px; } .ga-info-row + .ga-info-row { border-top: 1px solid var(--ga-line); }
-.ga-info dt { color: var(--ga-soft); font-size: 11.2px; font-weight: 700; } .ga-info dd { margin: 0; font-weight: 800; text-align: right; overflow-wrap: anywhere; }
+.ga-info-card { display: flex; flex-direction: column; gap: 14px; padding: 14px; }
+.ga-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ga-info-field { margin: 0; min-width: 0; }
+.ga-info-field.is-full { grid-column: 1 / -1; }
+.ga-info-value { flex: 1; display: flex; align-items: center; min-height: 44px; padding: 9px 12px; border-radius: 12px; border: 1.5px solid var(--ga-line); background: var(--ga-bg); color: var(--ga-text); font-size: 12.5px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.ga-info-value.is-empty { color: var(--ga-soft); font-weight: 600; }
+@media (max-width: 360px) { .ga-info-grid { grid-template-columns: 1fr; } }
 
 .ga-footer { flex: none; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); background: var(--ga-card); border-top: 1px solid var(--ga-line); display: flex; flex-direction: column; gap: 8px; box-shadow: 0 -6px 18px rgba(20,33,61,.06); }
 .ga-footer-progress { display: flex; justify-content: space-between; font-size: 10.8px; color: var(--ga-soft); font-weight: 700; } .ga-footer-progress strong { color: var(--ga-text); } .ga-footer-pct { color: var(--ga-accent); font-weight: 800; }
@@ -338,10 +343,7 @@ body:not(.light-mode) .ga-app .ga-plan-eyebrow:not(.is-set) { color: #ff8a80; }
 .ga-add.is-empty { margin-top: 0; }
 .ga-add.is-empty .ga-add-form { padding: 12px; gap: 8px; }
 
-/* Màn "Thông tin chi tiết": chữ giá trị nhỏ lại, cân với nhãn */
-.ga-info-row { align-items: baseline; padding: 12px 14px; }
-.ga-info dt { font-size: 11px; font-weight: 650; flex: none; }
-.ga-info dd { font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+/* Màn "Thông tin chi tiết": thẻ hồ sơ dùng cùng nhịp với thẻ OCR bên dưới. */
 
 /* Xác nhận gửi hồ sơ: dùng cùng tông với cổng Garage, chỉ áp dụng khi hoàn tất. */
 #modalOverlay.ga-submit-confirm { --ga-confirm-card:#fff; --ga-confirm-ink:#14213d; --ga-confirm-muted:#5b6784; --ga-confirm-line:#e3e8f2; --ga-confirm-soft:#eef2ff; --ga-confirm-accent:#1f2f66; padding:20px; background:rgba(11,18,37,.66); backdrop-filter:blur(8px); }

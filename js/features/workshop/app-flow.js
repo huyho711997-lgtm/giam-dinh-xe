@@ -413,8 +413,12 @@ async function gaSaveOcrCard(id) {
 
 function gaRenderInfo(node) {
   const info = gaRequesterInfo(node);
-  const row = (label, value) => `<div class="ga-info-row"><dt>${label}</dt><dd>${escapeHtmlOutput(value)}</dd></div>`;
-  return `${gaAppbar('Thông tin chi tiết', { back: true })}<main class="ga-scroll"><dl class="ga-card ga-info">${row('Số hồ sơ', info.caseId)}${row('Biển số / Xe', info.plate)}${row('Garage', info.garage)}${row('Người yêu cầu', info.name)}${row('Thời gian yêu cầu', info.when)}${node.ghiChu ? row('Ghi chú', node.ghiChu) : ''}</dl>${gaRenderOcrCards(node)}</main>${gaFooter('info')}`;
+  const field = (label, value, full) => {
+    const text = String(value === undefined || value === null ? '' : value).trim();
+    const empty = !text || text === '—';
+    return `<div class="ga-field ga-info-field${full ? ' is-full' : ''}"><span class="ga-label">${label}</span><span class="ga-info-value${empty ? ' is-empty' : ''}">${escapeHtmlOutput(empty ? 'Chưa có' : text)}</span></div>`;
+  };
+  return `${gaAppbar('Thông tin chi tiết', { back: true })}<main class="ga-scroll"><section class="ga-card ga-info-card"><header class="ga-ocr-head"><span class="ga-task-icon ga-tone-violet">${gaIcon(GA_ICONS.info, 18)}</span><div><strong>Thông tin hồ sơ</strong><small>Yêu cầu giám định gửi từ Garage</small></div></header><div class="ga-info-grid">${field('Số hồ sơ', info.caseId, true)}${field('Biển số / Xe', info.plate)}${field('Garage', info.garage)}${field('Người yêu cầu', info.name)}${field('Thời gian yêu cầu', info.when)}${node.ghiChu ? field('Ghi chú', node.ghiChu, true) : ''}</div></section>${gaRenderOcrCards(node)}</main>${gaFooter('info')}`;
 }
 
 /* ---------- Điều phối ---------- */
