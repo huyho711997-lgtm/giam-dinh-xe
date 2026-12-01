@@ -76,7 +76,7 @@ body.light-mode .ocs-overlay {
 .ocs-hero.is-on .ocs-pulse::after { content:''; position:absolute; inset:-4px; border-radius:50%; border:2px solid var(--o-ok); opacity:.5; animation:ocs-ping 1.8s ease-out infinite; }
 .ocs-hero.is-off .ocs-pulse { background:var(--o-bad); }
 @keyframes ocs-ping { from { transform:scale(.7); opacity:.6; } to { transform:scale(1.5); opacity:0; } }
-.ocs-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.ocs-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
 .ocs-stats div { display:grid; gap:2px; padding:10px 12px; border:1px solid var(--o-line); border-radius:12px; background:var(--o-panel); min-width:0; }
 .ocs-stats small { color:var(--o-muted); font-size:10.5px; }
 .ocs-stats b { color:var(--o-ink); font-size:12.5px; overflow-wrap:anywhere; }

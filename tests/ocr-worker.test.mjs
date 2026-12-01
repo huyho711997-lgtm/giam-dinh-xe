@@ -129,6 +129,68 @@ test('web app: trạng thái worker, form Admin và chuẩn hóa cấu hình', a
   const html = AN.renderWorkerBox({loaded: true, status: {at: Date.now()}, settings: AN.normalizeWorkerSettings({enabled: false, model: 'gemini-3-pro-high', intervalSeconds: 120})}, [{provider: 'antigravity', model: 'gemini-3-flash'}, {provider: 'gemini', model: 'x'}]);
   assert.match(html, /id="anWkEnabled"(?![^>]*checked)/);
   assert.match(html, /value="gemini-3-pro-high"/); assert.match(html, /name="anWkInterval" value="120" checked/);
-  assert.match(html, /data-ocs-model="gemini-3-flash"/); assert.doesNotMatch(html, /value="x"/);
+  assert.match(html, /data-ocs-model="gemini-3-flash"/); assert.match(AN.renderWorkerBox({loaded: true, status: {at: Date.now(), realtime: true, lastRealtime: {at: Date.now(), ms: 4200}}, settings: AN.normalizeWorkerSettings(null)}, []), /Tức thì \(realtime\)[^]*4 giây/); assert.doesNotMatch(html, /value="x"/);
   assert.deepEqual({...AN.normalizeWorkerSettings({model: '<script>', intervalSeconds: 99999})}, {enabled: true, model: '', intervalSeconds: 3600});
+});
+
+test('realtime: parseSse tách sự kiện, giữ phần chưa trọn', () => {
+  const {events, rest} = W.parseSse('event: put\ndata: {"path":"/","data":{}}\n\nevent: keep-alive\ndata: null\n\nevent: pat');
+  assert.deepEqual(JSON.parse(JSON.stringify(events)), [{event: 'put', data: '{"path":"/","data":{}}'}, {event: 'keep-alive', data: 'null'}]);
+  assert.equal(rest, 'event: pat');
+});
+
+test('realtime: changedCaseKeys nhận ảnh mới, bỏ qua dữ liệu ban đầu và kết quả OCR của chính worker', () => {
+  const ev = (path, data) => JSON.stringify({path, data});
+  assert.deepEqual(W.changedCaseKeys('put', ev('/', {A: {}, B: {}}), {initial: true}), []);
+  assert.deepEqual(W.changedCaseKeys('put', ev('/K1/hangMucYeuCauAnh/2/hinhAnhGarage/0', 'https://x')), ['K1']);
+  assert.deepEqual(W.changedCaseKeys('patch', ev('/K1', {thongTinGiayTo: {sig: 'x'}})), [], 'worker tự ghi → không kích hoạt lại');
+  assert.deepEqual(W.changedCaseKeys('put', ev('/K1/thongTinGiayTo', {sig: 'x'})), []);
+  assert.deepEqual(W.changedCaseKeys('patch', ev('/K1', {thongTinGiayTo: {}, hangMucYeuCauAnh: []})), ['K1']);
+  assert.deepEqual(W.changedCaseKeys('patch', ev('/', {'K2/hangMucYeuCauAnh/0': {}, 'K3/thongTinGiayTo': {}})), ['K2']);
+  assert.deepEqual(W.changedCaseKeys('put', ev('/K9', null)), [], 'hồ sơ bị xoá / rơi khỏi cửa sổ');
+  assert.deepEqual(W.changedCaseKeys('keep-alive', 'null'), []);
+  assert.deepEqual(W.changedCaseKeys('put', 'không phải json'), []);
+});
+
+test('realtime: hàng đợi gộp các lần tải liên tiếp, có hạn chờ tối đa, xử lý tuần tự', async () => {
+  let t = 0; const timers = [], ran = [];
+  const setTimer = (fn, ms) => { const timer = {fn, at: t + ms, dead: false}; timers.push(timer); return timer; };
+  const clearTimer = timer => { timer.dead = true; };
+  const advance = async ms => { t += ms; for (const timer of timers.filter(x => !x.dead && x.at <= t)) { timer.dead = true; timer.fn(); } await new Promise(r => setImmediate(r)); };
+  const q = W.createCaseQueue({run: async key => { ran.push(key); }, debounceMs: 2500, maxWaitMs: 6000, now: () => t, setTimer, clearTimer});
+  q.touch('K1'); await advance(1000); q.touch('K1'); await advance(2000);
+  assert.deepEqual(ran, [], 'còn đang trong khoảng chờ sau thay đổi cuối');
+  await advance(600); assert.deepEqual(ran, ['K1'], 'chỉ chạy một lần cho nhiều ảnh');
+  q.touch('K2'); for (let i = 0; i < 4; i++) { await advance(2000); q.touch('K2'); }
+  assert.deepEqual(ran, ['K1', 'K2'], 'tải liên tục vẫn được xử lý sau tối đa maxWaitMs');
+});
+
+test('realtime: createRealtime gọi onCase khi có thay đổi, làm mới token khi auth_revoked rồi kết nối lại', async () => {
+  const enc = new TextEncoder(), seen = [], urls = [];
+  let invalidated = 0, connects = 0, rt;
+  const streams = [
+    ['event: put\ndata: {"path":"/","data":{"A":{}}}\n\n', 'event: patch\ndata: {"path":"/A","data":{"hangMucYeuCauAnh":[]}}\n\nevent: put\ndata: {"path":"/B/thongTinGiayTo","data":{}}\n\n', 'event: auth_revoked\ndata: "x"\n\n'],
+    ['event: put\ndata: {"path":"/","data":{}}\n\n', 'event: put\ndata: {"path":"/C/hangMucYeuCauAnh/0","data":{}}\n\n']
+  ];
+  const fetchImpl = async (url, init) => {
+    urls.push(url); const chunks = streams.shift() || [];
+    return {ok: true, body: new ReadableStream({start(ctrl) { chunks.forEach(c => ctrl.enqueue(enc.encode(c))); if (!streams.length && !chunks.length) return; if (urls.length > 1) init.signal.addEventListener('abort', () => ctrl.error(new Error('stop'))); else ctrl.close(); }})};
+  };
+  const firebase = {streamUrl: async limit => 'https://db/cases.json?limitToLast=' + limit + '&n=' + urls.length, invalidate: () => invalidated++};
+  await new Promise(resolve => {
+    rt = W.createRealtime({firebase, limit: 300, fetchImpl, sleep: async () => {}, onConnect: () => connects++, onCase: key => { seen.push(key); if (key === 'C') resolve(); }});
+  });
+  await rt.stop();
+  assert.deepEqual(seen, ['A', 'C']); assert.equal(invalidated, 1); assert.equal(connects, 2);
+  assert.match(urls[0], /limitToLast=300/);
+});
+
+test('scanOnce bỏ qua hồ sơ realtime vừa đọc sau khi tải danh sách; đi qua hàng đợi chung', async () => {
+  const AN = await W.loadAccidentNotice(), env = fakeEnv(); let queued = 0;
+  env.store.K1 = {hangMucYeuCauAnh: [{tenHangMuc: 'Cà vẹt', hinhAnhGarage: ['https://a/cavet.jpg']}]};
+  const state = {failures: new Map(), touchedAt: new Map([['K1', Date.now() + 60000]])};
+  const deps = {AN, model: 'm', upstreamKey: 'k', fetchImpl: env.fetchImpl, firebase: env.firebase, scanLast: 10, log: () => {}, exclusive: fn => { queued++; return fn(); }};
+  const s = await W.scanOnce(deps, state);
+  assert.equal(s.updated, 0); assert.equal(queued, 1); assert.equal(env.calls.writes.length, 0);
+  state.touchedAt.clear(); assert.equal((await W.scanOnce(deps, state)).updated, 1);
 });

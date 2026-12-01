@@ -1,6 +1,8 @@
 # Worker OCR giấy tờ (máy trung gian Windows, 24/24)
 
-Worker quét hồ sơ mới trong Firebase, đọc ảnh giấy tờ garage đã tải lên bằng Antigravity (CLIProxyAPI cổng 18317 trên chính máy này)
+Worker **lắng nghe Firebase theo thời gian thực**: garage vừa tải ảnh giấy tờ là worker nhận sự kiện, chờ ~2,5 giây cho đợt tải xong
+(tối đa 12 giây nếu garage tải liên tục) rồi đọc ngay — không ai cần mở hồ sơ. Quét định kỳ vẫn chạy làm **lưới an toàn**
+(khi mất mạng, khởi động lại; kết nối lại là quét bù ngay). Worker đọc ảnh giấy tờ garage đã tải lên bằng Antigravity (CLIProxyAPI cổng 18317 trên chính máy này)
 và ghi kết quả vào `cases/<id>/thongTinGiayTo` — cùng cấu trúc trang kết quả đang dùng. Chỉ đọc ảnh MỚI; kết quả cũ và phần đã sửa tay được giữ.
 Trình duyệt vẫn tự đọc như cũ nếu worker chưa kịp xử lý (không xung đột: cùng cấu trúc, cùng khóa ảnh).
 
@@ -12,7 +14,7 @@ Trình duyệt vẫn tự đọc như cũ nếu worker chưa kịp xử lý (kh�
    ```json
    "ocrWorker": {"email": "worker@...", "password": "...", "model": "gemini-3-flash", "intervalSeconds": 60, "scanLast": 80}
    ```
-   `model`: id mô hình Antigravity đọc được ảnh (mặc định gemini-3-flash). `scanLast`: số hồ sơ mới nhất kiểm tra mỗi lượt.
+   `model`: id mô hình Antigravity đọc được ảnh (mặc định gemini-3-flash). `scanLast`: số hồ sơ mới nhất kiểm tra mỗi lượt quét dự phòng. Tuỳ chọn: `"streamLast": 500` (số hồ sơ mới nhất được theo dõi realtime, 50–2000), `"realtime": false` (tắt realtime, chỉ quét định kỳ).
    Mật khẩu chỉ nằm trên máy này, không đưa vào repo.
 4. Kiểm tra: `node scripts/ocr-worker.mjs --check`
 

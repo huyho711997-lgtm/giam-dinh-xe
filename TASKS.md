@@ -51,4 +51,5 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 
 | **TASK-026** | Worker OCR giấy tờ chạy nền trên máy trung gian (Antigravity) | `scripts/ocr-worker.mjs`, `scripts/OCR-WORKER.md`, `js/features/documents/accident-notice.js`, `tests/ocr-worker.test.mjs`, `index.html`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 | **TASK-027** | Chuyển Cài đặt OCR ra trang Quản lý hồ sơ giám định và làm lại giao diện (hộp thoại 2 tab, premium) | `js/features/claims/inspection-register.js`, `js/features/documents/accident-notice.js`, `css/ocr-settings.css`, `css/inspection-premium.css`, `css/workshop-results-premium.css`, `index.html`, `tests/accident-notice.test.mjs`, `tests/ocr-worker.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
+| **TASK-028** | Worker OCR realtime: đọc giấy tờ ngay khi garage tải ảnh (Firebase streaming, gộp đợt tải, quét định kỳ làm dự phòng) | `scripts/ocr-worker.mjs`, `scripts/OCR-WORKER.md`, `js/features/documents/accident-notice.js`, `css/ocr-settings.css`, `index.html`, `tests/ocr-worker.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 *(Thêm dòng mới vào bảng khi có yêu cầu hoặc ý tưởng phát triển mới)*

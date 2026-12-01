@@ -1,5 +1,7 @@
 // Worker OCR giấy tờ chạy nền trên MÁY TRUNG GIAN (Windows, bật 24/24).
-// Thay vì chờ ai đó mở hồ sơ trên trình duyệt, worker quét các hồ sơ mới trong Firebase, đọc ảnh giấy tờ garage đã tải lên
+// Thay vì chờ ai đó mở hồ sơ trên trình duyệt, worker LẮNG NGHE Firebase theo thời gian thực (REST streaming): garage vừa tải ảnh
+// là worker nhận sự kiện, chờ vài giây cho đợt tải xong rồi đọc ngay. Quét định kỳ vẫn chạy làm lưới an toàn (mất kết nối, khởi động lại).
+// Worker đọc ảnh giấy tờ garage đã tải lên
 // bằng Antigravity (CLIProxyAPI chạy ở 127.0.0.1:18317 trên chính máy này) rồi ghi kết quả vào cases/<id>/thongTinGiayTo
 // đúng cấu trúc mà trang kết quả đang dùng. OCR gia tăng: chỉ đọc ảnh mới, giữ kết quả cũ.
 //
@@ -106,6 +108,9 @@ export function createFirebase({email, password, fetchImpl = fetch, now = Date.n
   }
   return {
     auth,
+    invalidate: () => { token = ''; expires = 0; },   // Firebase báo auth_revoked (token hết hạn) → lần sau làm mới bằng refresh token
+    readCase: key => request('cases/' + encodeURIComponent(key)),
+    streamUrl: async limit => FIREBASE.databaseURL + '/cases.json?auth=' + encodeURIComponent(await auth()) + '&orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=' + Number(limit || 500),
     recentCases: limit => request('cases', {}, '&orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=' + Number(limit || 80)),
     readSettings: () => request('settings/ocrWorker'),   // cấu hình chỉnh trên web app (Admin → Cài đặt OCR)
     writeStatus: value => request('settings/ocrWorkerStatus', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(value)}),
@@ -156,27 +161,140 @@ export async function processCase(key, node, deps) {
   return {status: 'updated', failed: failed.size};
 }
 
-// Một lượt quét: lấy các hồ sơ mới nhất, xử lý lần lượt. Hồ sơ lỗi liên tiếp 3 lần với cùng bộ ảnh thì tạm bỏ qua.
+// Xử lý một hồ sơ, có đếm lỗi: lỗi liên tiếp 3 lần với cùng bộ ảnh thì tạm bỏ qua đến khi đổi ảnh. Trả về 'updated' | 'skip' | 'skipped' | 'error'.
+export async function handleCase(key, node, deps, state) {
+  if (!node || typeof node !== 'object') return 'skip';
+  const urls = documentUrlsFromCase(node), tag = deps.AN.signature(urls) + '|' + (node.thongTinGiayTo?.sig || '');
+  const seen = state.failures.get(key);
+  if (seen && seen.tag === tag && seen.count >= 3) return 'skipped';
+  try {
+    const result = await processCase(key, node, deps);
+    if (result.status === 'error') throw new Error(result.message);
+    if (result.status === 'updated') { state.failures.delete(key); state.touchedAt?.set(key, Date.now()); }
+    return result.status;
+  } catch (error) {
+    state.failures.set(key, {tag, count: seen && seen.tag === tag ? seen.count + 1 : 1});
+    (deps.log || console.log)('LỖI ' + key + ': ' + (error.message || error));
+    return 'error';
+  }
+}
+// Một lượt quét (dự phòng): lấy các hồ sơ mới nhất, xử lý lần lượt. `deps.exclusive` (nếu có) xếp hàng chung với luồng realtime
+// để không xử lý cùng lúc; hồ sơ realtime vừa đọc sau thời điểm tải danh sách thì bỏ qua (dữ liệu trong danh sách đã cũ).
 export async function scanOnce(deps, state = {failures: new Map()}) {
-  const cases = await deps.firebase.recentCases(deps.scanLast) || {};
+  const fetchedAt = Date.now(), cases = await deps.firebase.recentCases(deps.scanLast) || {}, exec = deps.exclusive || (fn => fn());
   const summary = {checked: 0, updated: 0, errors: 0, skipped: 0};
   for (const [key, node] of Object.entries(cases)) {
     if (!node || typeof node !== 'object') continue;
     summary.checked++;
-    const urls = documentUrlsFromCase(node), tag = deps.AN.signature(urls) + '|' + (node.thongTinGiayTo?.sig || '');
-    const seen = state.failures.get(key);
-    if (seen && seen.tag === tag && seen.count >= 3) { summary.skipped++; continue; }
-    try {
-      const result = await processCase(key, node, deps);
-      if (result.status === 'updated') { summary.updated++; state.failures.delete(key); }
-      else if (result.status === 'error') throw new Error(result.message);
-    } catch (error) {
-      summary.errors++;
-      state.failures.set(key, {tag, count: seen && seen.tag === tag ? seen.count + 1 : 1});
-      (deps.log || console.log)('LỖI ' + key + ': ' + (error.message || error));
-    }
+    const status = await exec(() => (state.touchedAt?.get(key) || 0) > fetchedAt ? 'skip' : handleCase(key, node, deps, state));
+    if (status === 'updated') summary.updated++; else if (status === 'error') summary.errors++; else if (status === 'skipped') summary.skipped++;
   }
   return summary;
+}
+
+// ---- Realtime: Firebase REST streaming (Server-Sent Events) ----
+// Tách các sự kiện hoàn chỉnh khỏi bộ đệm; phần chưa trọn trả lại trong `rest`.
+export function parseSse(text) {
+  const blocks = String(text).split(/\r?\n\r?\n/), rest = blocks.pop(), events = [];
+  for (const block of blocks) {
+    let event = 'message', data = '';
+    for (const line of block.split(/\r?\n/)) {
+      if (line.startsWith('event:')) event = line.slice(6).trim();
+      else if (line.startsWith('data:')) data += (data ? '\n' : '') + line.slice(5).trim();
+    }
+    events.push({event, data});
+  }
+  return {events, rest};
+}
+// Trường do chính worker/trang kết quả ghi — thay đổi ở đây không phải ảnh mới, bỏ qua để không tự kích hoạt lại.
+const OWN_FIELDS = new Set(['thongTinGiayTo', 'thongTinTaiNan']);
+// Từ một sự kiện put/patch, lấy danh sách mã hồ sơ có thay đổi liên quan. `initial`: sự kiện put đầu tiên (toàn bộ dữ liệu) → bỏ qua.
+export function changedCaseKeys(event, payload, {initial = false} = {}) {
+  if (event !== 'put' && event !== 'patch') return [];
+  let message; try { message = JSON.parse(payload); } catch (_) { return []; }
+  const parts = String(message?.path || '/').split('/').filter(Boolean), data = message?.data;
+  if (data === null || data === undefined) return [];   // xoá / hồ sơ rơi khỏi cửa sổ theo dõi
+  const relevant = (key, rest, value) => {
+    if (rest.length) return !OWN_FIELDS.has(rest[0]);
+    if (value && typeof value === 'object' && event === 'patch') return Object.keys(value).some(field => !OWN_FIELDS.has(field.split('/')[0]));
+    return true;
+  };
+  if (!parts.length) {
+    if (initial || typeof data !== 'object') return [];
+    const keys = new Set();
+    for (const [path, value] of Object.entries(data)) {
+      const [key, ...rest] = path.split('/').filter(Boolean);
+      if (key && value !== null && relevant(key, rest, value)) keys.add(key);
+    }
+    return [...keys];
+  }
+  const [key, ...rest] = parts;
+  return relevant(key, rest, data) ? [key] : [];
+}
+// Gộp nhiều thay đổi liên tiếp của cùng hồ sơ (garage tải nhiều ảnh) rồi xử lý tuần tự từng hồ sơ một.
+// Chờ `debounceMs` sau thay đổi cuối, nhưng không quá `maxWaitMs` kể từ thay đổi đầu.
+export function createCaseQueue({run, debounceMs = 2500, maxWaitMs = 12000, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout}) {
+  const pending = new Map(), ready = new Set();
+  let busy = false;
+  async function pump() {
+    if (busy) return; busy = true;
+    try {
+      while (ready.size) { const key = ready.values().next().value; ready.delete(key); try { await run(key); } catch (_) { /* run tự ghi log */ } }
+    } finally { busy = false; }
+  }
+  function touch(key) {
+    const item = pending.get(key) || {first: now(), timer: null};
+    if (item.timer) clearTimer(item.timer);
+    const wait = Math.max(0, Math.min(debounceMs, maxWaitMs - (now() - item.first)));
+    item.timer = setTimer(() => { pending.delete(key); ready.add(key); pump(); }, wait);
+    pending.set(key, item);
+  }
+  return {touch, size: () => pending.size + ready.size, idle: () => !busy && !pending.size && !ready.size};
+}
+// Giữ một luồng SSE tới cases (giới hạn `limit` hồ sơ mới nhất), tự kết nối lại (lùi dần 2s → 60s), làm mới token khi Firebase báo hết hạn.
+// Không nhận dữ liệu (kể cả keep-alive ~30s/lần) quá `idleMs` thì coi như đứt và kết nối lại.
+export function createRealtime({firebase, onCase, onConnect = () => {}, limit = 500, fetchImpl = fetch, log = () => {}, idleMs = 90000, sleep = ms => new Promise(resolve => setTimeout(resolve, ms))}) {
+  let stopped = false, controller = null, connected = false;
+  async function connectOnce() {
+    controller = new AbortController();
+    let idle = null;
+    const arm = () => { clearTimeout(idle); idle = setTimeout(() => controller.abort(new Error('không nhận dữ liệu ' + Math.round(idleMs / 1000) + ' giây')), idleMs); };
+    arm();
+    try {
+      const response = await fetchImpl(await firebase.streamUrl(limit), {headers: {Accept: 'text/event-stream'}, signal: controller.signal});
+      if (!response.ok || !response.body) throw new Error('Firebase stream HTTP ' + response.status);
+      connected = true; onConnect();
+      const reader = response.body.getReader(), decoder = new TextDecoder();
+      let buffer = '', initial = true;
+      for (;;) {
+        const {value, done} = await reader.read();
+        if (done) throw new Error('luồng bị đóng');
+        arm();
+        const parsed = parseSse(buffer + decoder.decode(value, {stream: true})); buffer = parsed.rest;
+        for (const item of parsed.events) {
+          if (item.event === 'auth_revoked') { firebase.invalidate?.(); throw new Error('token hết hạn, làm mới'); }
+          if (item.event === 'cancel') throw new Error('Firebase huỷ luồng: ' + item.data);
+          for (const key of changedCaseKeys(item.event, item.data, {initial})) onCase(key);
+          if (item.event === 'put') initial = false;
+        }
+      }
+    } finally { clearTimeout(idle); connected = false; }
+  }
+  async function loop() {
+    let delay = 2000;
+    while (!stopped) {
+      const startedAt = Date.now();
+      try { await connectOnce(); }
+      catch (error) {
+        if (stopped) return;
+        if (Date.now() - startedAt > 60000) delay = 2000;   // đã chạy ổn một lúc → kết nối lại nhanh
+        log('Realtime: ' + (error?.message || error) + ' — kết nối lại sau ' + Math.round(delay / 1000) + ' giây.');
+        await sleep(delay); delay = Math.min(delay * 2, 60000);
+      }
+    }
+  }
+  const done = loop();
+  return {stop() { stopped = true; controller?.abort(); return done; }, get connected() { return connected; }};
 }
 
 export async function loadConfig(dir = bridgeDir(), read = readFile) {
@@ -186,7 +304,7 @@ export async function loadConfig(dir = bridgeDir(), read = readFile) {
   const problems = [...local.problems.filter(text => /config\.yaml/.test(text))];
   const email = String(process.env.OCR_WORKER_EMAIL || settings.email || '').trim(), password = String(process.env.OCR_WORKER_PASSWORD || settings.password || '');
   if (!email || !password) problems.push('Thiếu "ocrWorker": {"email","password"} trong ' + join(dir, 'local-settings.json') + ' (tài khoản đăng nhập Firebase dành cho worker).');
-  return {email, password, upstreamKey: local.key, model: String(settings.model || FALLBACK_MODEL), intervalSeconds: Math.max(15, Number(settings.intervalSeconds) || 60), scanLast: Math.min(300, Math.max(10, Number(settings.scanLast) || 80)), problems};
+  return {email, password, upstreamKey: local.key, model: String(settings.model || FALLBACK_MODEL), intervalSeconds: Math.max(15, Number(settings.intervalSeconds) || 60), scanLast: Math.min(300, Math.max(10, Number(settings.scanLast) || 80)), realtime: settings.realtime !== false, streamLast: Math.min(2000, Math.max(50, Number(settings.streamLast) || 500)), problems};
 }
 
 async function main() {
@@ -200,13 +318,31 @@ async function main() {
     try { const r = await fetch('http://127.0.0.1:18317/v1/models', {headers: {Authorization: 'Bearer ' + config.upstreamKey}, signal: AbortSignal.timeout(5000)}); console.log(r.ok ? 'OK    CLIProxyAPI (Antigravity) đang chạy' : 'LỖI  CLIProxyAPI HTTP ' + r.status); if (!r.ok) process.exit(1); } catch { console.log('LỖI  Không kết nối được CLIProxyAPI ở cổng 18317'); process.exit(1); }
     return;
   }
-  const startedAt = Date.now(), state = {failures: new Map()}, once = process.argv.includes('--once');
-  let lastScanAt = 0, lastBeat = 0, totalUpdated = 0, lastScan = null, handledRequest = null, announced = '';
-  log('Worker OCR chạy (quét ' + config.scanLast + ' hồ sơ mới nhất; cấu hình bật/tắt, mô hình, chu kỳ có thể chỉnh trên web app).');
+  const startedAt = Date.now(), state = {failures: new Map(), touchedAt: new Map()}, once = process.argv.includes('--once');
+  let lastScanAt = 0, lastBeat = 0, totalUpdated = 0, lastScan = null, handledRequest = null, announced = '', lastRealtime = null;
+  let current = effectiveConfig(config, null, AN), chain = Promise.resolve();
+  // Mọi lần xử lý hồ sơ (realtime + quét dự phòng) đi qua một hàng đợi duy nhất → không bao giờ đọc cùng một hồ sơ hai lần song song.
+  const exclusive = fn => { const result = chain.then(fn); chain = result.catch(() => {}); return result; };
+  const deps = () => ({AN, firebase, model: current.model, upstreamKey: config.upstreamKey, scanLast: current.scanLast, log, exclusive});
+  let realtime = null;
+  if (!once && config.realtime) {
+    const queue = createCaseQueue({run: key => exclusive(async () => {
+      if (!current.enabled) return;
+      const started = Date.now(), status = await handleCase(key, await firebase.readCase(key), deps(), state);
+      if (status === 'updated') { totalUpdated++; lastRealtime = {at: Date.now(), key, ms: Date.now() - started}; lastBeat = 0; }
+    })});
+    let firstConnect = true;
+    realtime = createRealtime({firebase, limit: config.streamLast, log, onCase: key => queue.touch(key), onConnect: () => {
+      log('Realtime: đã kết nối — ảnh giấy tờ mới được đọc ngay khi garage tải lên.');
+      if (!firstConnect) lastScanAt = 0;   // kết nối lại sau khi đứt → quét bù ngay những gì lỡ trong lúc mất kết nối
+      firstConnect = false; lastBeat = 0;
+    }});
+  }
+  log('Worker OCR chạy (' + (realtime ? 'realtime + ' : '') + 'quét dự phòng ' + config.scanLast + ' hồ sơ mới nhất; cấu hình bật/tắt, mô hình, chu kỳ có thể chỉnh trên web app).');
   for (;;) {
     let remote = null;
     try { remote = await firebase.readSettings(); } catch (_) { /* dùng cấu hình cục bộ */ }
-    const cfg = effectiveConfig(config, remote, AN);
+    const cfg = current = effectiveConfig(config, remote, AN);
     if (handledRequest === null) handledRequest = Number(remote?.scanRequestedAt) || 0;   // bỏ qua yêu cầu cũ từ trước khi worker khởi động
     const label = cfg.model + '/' + cfg.intervalSeconds + 's/' + (cfg.enabled ? 'bật' : 'tắt');
     if (label !== announced) { announced = label; log('Cấu hình: mô hình ' + cfg.model + ', chu kỳ ' + cfg.intervalSeconds + 's, ' + (cfg.enabled ? 'đang bật' : 'ĐANG TẮT trên web app') + '.'); }
@@ -214,7 +350,7 @@ async function main() {
     if (cfg.enabled && (once || dueForScan({now: Date.now(), lastScanAt, intervalSeconds: cfg.intervalSeconds, scanRequestedAt: requested, handledRequest}))) {
       handledRequest = Math.max(handledRequest, requested); lastScanAt = Date.now();
       try {
-        const s = await scanOnce({AN, firebase, model: cfg.model, upstreamKey: config.upstreamKey, scanLast: cfg.scanLast, log}, state);
+        const s = await scanOnce(deps(), state);
         totalUpdated += s.updated; lastScan = {at: Date.now(), checked: s.checked, updated: s.updated, errors: s.errors};
         if (s.updated || s.errors) log('Lượt quét: ' + s.updated + ' đã đọc, ' + s.errors + ' lỗi, ' + s.skipped + ' tạm bỏ qua.');
       } catch (error) { log('LỖI lượt quét: ' + (error.message || error)); lastScan = {at: Date.now(), checked: 0, updated: 0, errors: 1}; }
@@ -222,7 +358,7 @@ async function main() {
     }
     if (Date.now() - lastBeat >= 30000 || once) {
       lastBeat = Date.now();
-      await firebase.writeStatus({at: Date.now(), startedAt, enabled: cfg.enabled, model: cfg.model, intervalSeconds: cfg.intervalSeconds, totalUpdated, ...(lastScan ? {lastScan} : {})}).catch(() => {});
+      await firebase.writeStatus({at: Date.now(), startedAt, enabled: cfg.enabled, model: cfg.model, intervalSeconds: cfg.intervalSeconds, totalUpdated, realtime: !!realtime?.connected, ...(lastScan ? {lastScan} : {}), ...(lastRealtime ? {lastRealtime} : {})}).catch(() => {});
     }
     if (once) return;
     await new Promise(resolve => setTimeout(resolve, 5000));
