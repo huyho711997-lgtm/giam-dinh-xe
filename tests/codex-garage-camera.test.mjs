@@ -69,3 +69,8 @@ test('Chọn camera siêu rộng theo nhãn và khôi phục khi không mở đ�
 test('Ảnh zoom số 2x cắt chính giữa',()=>{
  const calls=[];let count=0;const video={videoWidth:800,videoHeight:600};const c=context({cameraUiState:{captureBusy:false,session:1},customCameraStream:{},customCameraPhotos:[],cameraPhotoMetadata:new Map(),File:class {},document:{getElementById:id=>id==='customCameraVideo'?video:null,createElement:()=>{count++;return {getContext:()=>({translate(){},rotate(){},drawImage(...args){if(count===2)calls.push(args);}}),toBlob:()=>{}};}},triggerToast:()=>{}});load(c,'js/features/evidence/camera.js');c.cameraFrameOrientation=()=>({width:800,height:600,rotation:0});c.createCameraPhotoMetadata=()=>({capturedAt:1});c.syncCameraViewport=()=>{};vm.runInContext('cameraDigitalZoom=2',c);c.triggerCustomCameraCapture();assert.deepEqual(calls[0].slice(1),[200,150,400,300,0,0,800,600]);
 });
+
+test('Ẩn thẻ địa điểm nhưng vẫn cập nhật watermark khi vị trí thay đổi',()=>{
+ const html=source('index.html');assert.doesNotMatch(html,/id="cameraLocationStatus"/);assert.match(html,/id="cameraWatermarkPreview"/);
+ let updates=0;const c=context();load(c,'js/features/evidence/camera.js');c.updateCameraWatermarkPreview=()=>updates++;c.updateCameraLocationUI({address:'Đắk Lắk'});assert.equal(updates,1);
+});

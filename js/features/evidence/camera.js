@@ -6,14 +6,9 @@ function cameraLocationMessage(location) {
   return location.address?(location.hasWard===false?location.address+' · Chưa xác định phường/xã':location.address):`Đã có GPS${Number.isFinite(accuracy)?' · ±'+Math.ceil(accuracy)+' m':''} · Chưa tra được tên địa điểm`;
 }
 
-function updateCameraLocationUI(location,pending=false) {
-  const status=document.getElementById('cameraLocationStatus'),detail=document.getElementById('cameraLocationDetail');
-  if(!status||!detail)return;
-  status.dataset.state=pending?'pending':location?.address&&location.hasWard!==false?'ready':location?.coords?'partial':'error';
-  detail.textContent=pending?'Đang lấy vị trí và địa chỉ…':cameraLocationMessage(location);
-  detail.title=detail.textContent;updateCameraWatermarkPreview();
-  const label=status.querySelector('strong');if(label)label.textContent=pending?'Đang định vị':location?.address?(location.hasWard===false?'Thiếu phường/xã':'Địa điểm chụp'):location?.coords?'GPS đã sẵn sàng':'Cần kiểm tra vị trí';
-  const credit=document.getElementById('cameraLocationCredit');if(credit){credit.textContent=location?.provider==='bigdatacloud'?'BigDataCloud':['nominatim','overpass'].includes(location?.provider)?'© OpenStreetMap':'';credit.href=location?.provider==='bigdatacloud'?'https://www.bigdatacloud.com/':'https://www.openstreetmap.org/copyright';credit.hidden=!location?.address;}
+function updateCameraLocationUI() {
+  // Giữ watermark cập nhật khi có vị trí mới, kể cả khi không hiển thị thẻ địa điểm.
+  updateCameraWatermarkPreview();
 }
 
 function cameraPositionDistance(a,b) {
