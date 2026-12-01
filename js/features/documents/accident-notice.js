@@ -164,17 +164,24 @@
     try { if (typeof GeminiKeyStore !== 'undefined') { const key = await GeminiKeyStore.get(); if (key) return key; } } catch (_) { /* thử nguồn khác */ }
     try { return localStorage.getItem('claimvision-gemini-key') || ''; } catch (_) { return ''; }
   }
-  async function readDocuments(urls) {
+  // Ưu tiên Antigravity (công cụ trung gian trên máy, dùng chung cấu hình với Công văn AI / Sơ đồ hiện trường); không dùng được thì chuyển sang khoá Gemini.
+  async function viaAntigravity(parts, signal) {
+    const M = typeof OfficialLetterModels !== 'undefined' ? OfficialLetterModels : null, AI = typeof OfficialLetterAI !== 'undefined' ? OfficialLetterAI : null;
+    if (!M || !AI) throw new Error('Chưa tải được mô-đun Antigravity. Hãy tải lại trang.');
+    const cfg = M.load(), options = M.entries(cfg).filter(e => e.provider === 'antigravity' && M.profile('antigravity', e.model).vision !== false);
+    const entry = options.find(e => e.id === cfg.selected) || options[0];
+    if (!entry) throw new Error('Chưa có mô hình Antigravity đọc được ảnh.');
+    const active = M.resolve(cfg, entry.id), apiKey = await M.getKey('antigravity');
+    if (!apiKey) throw new Error('Chưa đăng nhập nên chưa dùng được Antigravity.');
+    return AI.call({contents: [{role: 'user', parts}], generationConfig: {responseMimeType: 'application/json', temperature: 0}},
+      {apiKey, model: active.model, signal, thinking: false, endpoint: active.endpoint, label: active.providerLabel, profile: active.profile});
+  }
+  async function viaGemini(parts, signal) {
     const apiKey = await geminiKey();
-    if (!apiKey) throw new Error('Chưa cấu hình khoá Gemini. Mở Trợ lý AI để dán khoá API rồi thử lại.');
-    const parts = [{text: PROMPT}];
-    for (const [index, url] of urls.entries()) {
-      try { parts.push({text: 'Ảnh ' + (index + 1)}, {inlineData: {mimeType: 'image/jpeg', data: await loadImage(url)}}); } catch (_) { /* bỏ qua ảnh lỗi */ }
-    }
-    if (parts.length < 2) throw new Error('Không mở được ảnh giấy tờ để đọc.');
+    if (!apiKey) throw new Error('Chưa có Antigravity hay khoá Gemini để đọc giấy tờ.');
     let model = 'gemini-2.5-flash'; try { model = localStorage.getItem('gemini_model_name') || model; } catch (_) { /* mặc định */ }
     const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-      method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': apiKey},
+      method: 'POST', signal, headers: {'Content-Type': 'application/json', 'x-goog-api-key': apiKey},
       body: JSON.stringify({contents: [{role: 'user', parts}], generationConfig: {responseMimeType: 'application/json', temperature: 0}})
     });
     let body = null; try { body = await response.json(); } catch (_) { /* không phải JSON */ }
@@ -182,7 +189,24 @@
       if (response.status === 429) throw new Error('Gemini báo hết hạn mức tạm thời. Đợi 1–2 phút rồi thử lại.');
       throw new Error('Gemini lỗi: ' + (body?.error?.message || 'HTTP ' + response.status));
     }
-    const docs = parseOcr((body?.candidates?.[0]?.content?.parts || []).map(part => part.text || '').join(''));
+    return (body?.candidates?.[0]?.content?.parts || []).map(part => part.text || '').join('');
+  }
+  async function readDocuments(urls) {
+    const parts = [{text: PROMPT}];
+    for (const [index, url] of urls.entries()) {
+      try { parts.push({text: 'Ảnh ' + (index + 1)}, {inlineData: {mimeType: 'image/jpeg', data: await loadImage(url)}}); } catch (_) { /* bỏ qua ảnh lỗi */ }
+    }
+    if (parts.length < 2) throw new Error('Không mở được ảnh giấy tờ để đọc.');
+    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 150000);
+    let raw = '';
+    try {
+      try { raw = await viaAntigravity(parts, controller.signal); }
+      catch (agyError) {
+        if (!(await geminiKey())) throw agyError;
+        raw = await viaGemini(parts, controller.signal);
+      }
+    } finally { clearTimeout(timer); }
+    const docs = parseOcr(raw);
     if (!docs.length) throw new Error('AI không đọc được nội dung giấy tờ. Hãy chụp rõ, đủ sáng hơn.');
     return docs;
   }
@@ -201,7 +225,7 @@
     if (running || !ref || !urls.length) return;
     const node = caseNode();
     if (!force && (node.thongTinGiayTo?.sig === sig || attempted.has(sig))) return;
-    attempted.add(sig); running = true; setStatus('Đang đọc ' + urls.length + ' ảnh giấy tờ bằng AI…', true);
+    attempted.add(sig); running = true; setStatus('Đang đọc ' + urls.length + ' ảnh giấy tờ bằng AI (Antigravity)…', true);
     try {
       const fields = mapDocs(await readDocuments(urls));
       await ref.update({thongTinGiayTo: {sig, at: Date.now(), truong: fields}});
