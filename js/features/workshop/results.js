@@ -48,7 +48,7 @@
       });
       root.querySelectorAll('.rs-pane').forEach(pane => pane.classList.toggle('is-active', pane.dataset.pane === key));
       const search = root.querySelector('.rs-search');
-      if (search) search.hidden = key === 'pool' || key === 'info';
+      if (search) search.hidden = key === 'pool' || key === 'info' || key === 'notice';
     }
     window.switchResultsTab = switchResultsTab;
 
@@ -177,6 +177,7 @@
 
       const tabsMarkup = [
         { key: 'info', label: 'Thông tin hồ sơ', count: null },
+        { key: 'notice', label: 'Thông báo tai nạn', count: null },
         ...GROUP_ORDER.map(key => ({ key, label: GROUP_LABEL[key], count: groupBuckets[key].rows.length })),
         ...(imageResultsSection ? [{ key: 'pool', label: 'Bể ảnh gốc', count: localActiveImageStack.length }] : [])
       ].map(tab => `
@@ -258,6 +259,7 @@
                 </div>
                 <div id="hangMucEvidenceGroups">
                   <div class="rs-pane" data-pane="info">${infoPaneMarkup}</div>
+                  <div class="rs-pane" data-pane="notice">${window.AccidentNotice ? window.AccidentNotice.renderPane(node) : ''}</div>
                   ${GROUP_ORDER.map(paneMarkup).join('')}
                   ${imageResultsSection ? `<div class="rs-pane ${defaultTab === 'pool' ? 'is-active' : ''}" data-pane="pool">${imageResultsSection}</div>` : ''}
                 </div>
@@ -295,7 +297,13 @@
         const activeTab = el.querySelector('.rs-tab.is-active')?.dataset.tab;
         const search = el.querySelector('#searchHangMucInput')?.value || '';
         const content = el.querySelector('.rs-tab-content')?.scrollTop || 0;
+        // Giữ các ô Thông báo tai nạn người dùng đang sửa dở (chưa lưu) khi dữ liệu realtime vẽ lại trang.
+        const dirty = {}, dirtyBoxes = {};
+        el.querySelectorAll('[data-an]').forEach(field => { if (field.value !== field.defaultValue) dirty[field.dataset.an] = field.value; });
+        el.querySelectorAll('[data-an-box]').forEach(field => { if (field.checked !== field.defaultChecked) dirtyBoxes[field.dataset.anBox] = field.checked; });
         el.innerHTML = markup;
+        el.querySelectorAll('[data-an]').forEach(field => { if (field.dataset.an in dirty) field.value = dirty[field.dataset.an]; });
+        el.querySelectorAll('[data-an-box]').forEach(field => { if (field.dataset.anBox in dirtyBoxes) field.checked = dirtyBoxes[field.dataset.anBox]; });
         if (activeTab) el.querySelector(`.rs-tab[data-tab="${activeTab}"]`)?.click();
         const input = el.querySelector('#searchHangMucInput');
         if (input && search) { input.value = search; filterHangMucRows(search); }
@@ -324,7 +332,9 @@
           localActiveImageStack = Array.isArray(data.hinhAnh) ? data.hinhAnh : Object.values(data.hinhAnh || {});
           localActiveRequestedItems = Array.isArray(data.hangMucYeuCauAnh) ? data.hangMucYeuCauAnh : Object.values(data.hangMucYeuCauAnh || {});
           if (!localActiveImageStack.length && !localActiveRequestedItems.length) return showMessage('Không thể cấu trúc dữ liệu kết quả của hồ sơ.');
+          window.activeResultsCaseKey = caseKey;
           paint(buildResultDetailMarkup('closeInspectionDetail()'));
+          if (window.AccidentNotice) window.AccidentNotice.autoRun();
           if (!host().dataset.focused) { host().dataset.focused = '1'; host().querySelector('.rs-back')?.focus({ preventScroll: true }); }
         };
         ref.on('value', handler, error => showMessage('Lỗi kết nối: ' + error.message));

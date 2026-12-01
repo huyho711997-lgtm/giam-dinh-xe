@@ -186,3 +186,17 @@ body:has(.results-page) { overflow:hidden; }
 .results-page .rs-tel { color:var(--rs-action, var(--rs-gold)); text-decoration:none; font-weight:800; }
 .results-page .rs-tel:hover { text-decoration:underline; }
 @media (max-width:560px) { .results-page .rs-info-grid { grid-template-columns:1fr; } .results-page .rs-info-card .rs-facts > div { grid-template-columns:104px minmax(0,1fr); } }
+
+/* Tab Thông báo tai nạn */
+.results-page .an-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.results-page .an-status { margin:0; font-size:12.5px; color:var(--text-muted, #64748b); flex:1 1 240px; }
+.results-page .an-status.is-busy::before { content:''; display:inline-block; width:10px; height:10px; margin-right:8px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:an-spin .8s linear infinite; vertical-align:-1px; }
+@keyframes an-spin { to { transform:rotate(360deg); } }
+.results-page .an-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.results-page .an-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+.results-page .an-field { display:flex; flex-direction:column; gap:4px; font-size:11.5px; color:var(--text-muted, #64748b); }
+.results-page .an-field.is-wide, .results-page .an-boxes.is-wide { grid-column:1 / -1; }
+.results-page .an-field input, .results-page .an-field textarea { font:inherit; font-size:13px; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color, rgba(148,163,184,.4)); background:transparent; color:inherit; min-width:0; }
+.results-page .an-boxes { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; }
+.results-page .an-boxes label { display:inline-flex; align-items:center; gap:6px; }
+@media (max-width:640px) { .results-page .an-grid { grid-template-columns:1fr; } }

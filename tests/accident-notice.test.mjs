@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import zlib from 'node:zlib';
+
+function load() {
+  const ctx = { window: {}, document: { getElementById: () => null }, localStorage: { getItem: () => null } };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync('js/features/documents/accident-notice.js', 'utf8'), ctx);
+  return ctx.window.AccidentNotice;
+}
+// Đọc word/document.xml từ .docx (zip) bằng zlib, không cần thư viện ngoài.
+function docXml() {
+  const buf = fs.readFileSync('assets/templates/thong-bao-tai-nan.docx');
+  let eocd = buf.length - 22; while (buf.readUInt32LE(eocd) !== 0x06054b50) eocd--;
+  let p = buf.readUInt32LE(eocd + 16);
+  for (let i = 0, n = buf.readUInt16LE(eocd + 10); i < n; i++) {
+    const method = buf.readUInt16LE(p + 10), size = buf.readUInt32LE(p + 20), nameLen = buf.readUInt16LE(p + 28), extra = buf.readUInt16LE(p + 30), comment = buf.readUInt16LE(p + 32), off = buf.readUInt32LE(p + 42);
+    if (buf.toString('utf8', p + 46, p + 46 + nameLen) === 'word/document.xml') {
+      const start = off + 30 + buf.readUInt16LE(off + 26) + buf.readUInt16LE(off + 28), raw = buf.subarray(start, start + size);
+      return (method === 8 ? zlib.inflateRawSync(raw) : raw).toString('utf8');
+    }
+    p += 46 + nameLen + extra + comment;
+  }
+  throw new Error('không thấy document.xml');
+}
+const text = xml => xml.replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+const NODE = {
+  bienSo: '47H16260', tenGara: 'Gara Tiên Phong',
+  thongTinVuTonThat: {
+    chuXe: 'NGUYỄN VĂN TÂN', laiXe: 'NGUYỄN ĐỨC THUẬN - 0943942992', ngayVTT: '30/11/2026 14:37:00', diaDiemVTT: 'Xã Krông Năng, Đắk Lắk',
+    nguyenNhan: 'Va quẹt xe khác', moTaTonThat: 'Bể đèn sau', vcx: 'Có BS01', hieuLuc: '19giờ 00 phút 13/5/2026 - 13/5/2027 (Số GCNBH: VCX2605/530337)', hangXe: 'VINFAST / Limo Green'
+  }
+};
+
+test('gộp thông tin vụ tổn thất vào dữ liệu thông báo', () => {
+  const d = load().buildData(NODE);
+  assert.equal(d.owner, 'NGUYỄN VĂN TÂN');
+  assert.equal(d.driver, 'NGUYỄN ĐỨC THUẬN');
+  assert.equal(d.driverPhone, '0943942992');
+  assert.equal(d.ngayGio, '14:37 ngày 30/11/2026');
+  assert.equal(d.dienBien, 'Va quẹt xe khác. Bể đèn sau');
+  assert.equal(d.bhTnSo, 'VCX2605/530337');
+  assert.equal(d.bhTnFrom, '13/05/2026');
+  assert.equal(d.loaiHinh.vcx, true);
+});
+
+test('OCR giấy tờ: cà vẹt, GPLX, đăng kiểm, GCN và ưu tiên chỉnh sửa tay', () => {
+  const api = load();
+  const docs = api.parseOcr('```json\n{"giay_to":[{"loai":"ca_vet","ho_ten":"TRẦN A","dia_chi":"Buôn Ma Thuột","bien_so":"47H-162.60","so_khung":"RLV123","nhan_hieu":"VINFAST","so_loai":"VF e34"},'
+    + '{"loai":"gplx","ho_ten":"LÊ B","so_giay":"480012345678","hang":"B2","tu_ngay":"1/2/2020","den_ngay":"2030-02-01"},'
+    + '{"loai":"dang_kiem","so_giay":"DK-99","den_ngay":"05/05/2027"},{"loai":"gcn_bao_hiem","so_giay":"BB1","loai_gcn":"bat_buoc","pham_vi":["TNDSBB"]}]}\n```');
+  const f = api.mapDocs(docs);
+  assert.equal(f.owner, 'TRẦN A'); assert.equal(f.hieuLoai, 'VINFAST / VF e34'); assert.equal(f.gplxFrom, '01/02/2020'); assert.equal(f.gplxTo, '01/02/2030');
+  assert.equal(f.dkTo, '05/05/2027'); assert.equal(f.bhBbSo, 'BB1'); assert.equal(f.loaiHinh.tndsbb, true);
+  const d = api.buildData({ ...NODE, thongTinGiayTo: { truong: f }, thongTinTaiNan: { owner: 'SỬA TAY' } });
+  assert.equal(d.owner, 'SỬA TAY'); assert.equal(d.plate, '47H-162.60'); assert.equal(d.driver, 'LÊ B');
+  assert.equal(api.parseOcr('không phải json').length, 0);
+});
+
+test('điền mẫu docx: nhãn, ngày hiệu lực, ô tích và thoát ký tự XML', () => {
+  const api = load(), xml = docXml();
+  const out = api.fillNoticeXml(xml, {
+    owner: 'A & B <C>', ownerPhone: '0900000001', driverPhone: '0900000002', plate: '47H16260', vin: 'RLV1', gplxSo: '4800', gplxHang: 'B2', gplxFrom: '01/02/2020', gplxTo: '01/02/2030',
+    bhBbSo: 'BB1', bhBbFrom: '01/01/2026', bhBbTo: '01/01/2027', bhTnSo: 'TN9', dkSo: 'DK-99', dkFrom: '01/03/2026', dkTo: '01/03/2027',
+    ngayGio: '14:37 ngày 30/11/2026', diaDiem: 'Krông Năng', dienBien: 'Va quẹt', deXuat: 'Sửa chữa tại: Gara X', loaiHinh: { tndsbb: true, vcx: true }
+  });
+  const t = text(out);
+  assert.match(t, /Tên Chủ xe:\s*A & B <C>/);
+  assert.match(t, /SĐT:\s*0900000001/); assert.match(t, /SĐT:\s*0900000002/);
+  assert.match(t, /Biển số xe\/ Số khung:\s*47H16260 \/ RLV1/);
+  assert.match(t, /GPLX số:\s*4800/); assert.match(t, /Hạng:\s*B2/);
+  assert.match(t, /Hiệu lực từ\s+01\/02\/2020\s+đến\s*01\/02\/2030/);
+  assert.match(t, /Hiệu lực từ\s+01\/03\/2026\s+đến\s*01\/03\/2027/);
+  assert.match(t, /GCN BH bắt buộc số:\s*BB1/); assert.match(t, /GCN BH tự nguyện số\s*TN9/);
+  assert.match(t, /Đăng kiểm số:\s*DK-99/); assert.match(t, /Địa điểm:\s*Krông Năng/); assert.match(t, /Diễn biến và Nguyên nhân:\s*Va quẹt/);
+  assert.match(t, /☑\s+TNDSBB\s+☑ VCX\s+□\s+TNDS TN\s+□ TNDS với HH/);
+  assert.match(t, /Sửa chữa tại: Gara X/);
+  assert.ok(out.includes('A &amp; B &lt;C&gt;'));
+  assert.equal((out.match(/<w:p[ >]/g) || []).length, (xml.match(/<w:p[ >]/g) || []).length);
+});
