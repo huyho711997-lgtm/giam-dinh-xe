@@ -425,10 +425,10 @@ function buildCollectionGuidePrintHtml(snapshot,documentEdits) {
     .section-row {break-after:avoid;page-break-after:avoid;} .signature {break-inside:avoid;page-break-inside:avoid;margin-top:4pt;}
     .signature td {border:0;vertical-align:top;} .signature p {text-align:center;}
     @media screen {
-      html {background:radial-gradient(circle at 20% 0,rgba(116,209,207,.10),transparent 38%),#111923;}
-      html.light-mode {background:radial-gradient(circle at 20% 0,rgba(46,64,146,.10),transparent 42%),#eae8e1;}
+      html {background:radial-gradient(circle at 20% 0,rgba(216,180,109,.10),transparent 38%),#111923;}
+      html.light-mode {background:radial-gradient(circle at 20% 0,rgba(179,140,67,.10),transparent 42%),#eae8e1;}
       body {background:transparent;padding:28px 24px;}
-      .guide-page {background:#fff;margin:0 auto 28px;border:1px solid rgba(116,209,207,.30);box-shadow:0 24px 70px rgba(0,0,0,.38),0 2px 8px rgba(0,0,0,.14);}
+      .guide-page {background:#fff;margin:0 auto 28px;border:1px solid rgba(216,180,109,.30);box-shadow:0 24px 70px rgba(0,0,0,.38),0 2px 8px rgba(0,0,0,.14);}
       html.light-mode .guide-page {box-shadow:0 24px 64px rgba(31,39,51,.20),0 2px 8px rgba(31,39,51,.10);}
     }
     </style></head><body>${collectionGuidePaginate(content)}</body></html>`;

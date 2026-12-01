@@ -492,7 +492,7 @@
                     `<b>GĐV tiếp nhận:</b> ${escapeHtmlOutput(existing.gdvTiepNhan)}<br>` +
                     `<b>Trạng thái:</b> ${PENDING_STATUS_MAP[existing.trangThai]?.label || existing.trangThai}`,
               confirmButtonText: 'Đã hiểu & Kiểm tra lại',
-              confirmButtonColor: '#74d1cf'
+              confirmButtonColor: '#d8b46d'
             });
           } else {
             triggerToast(`Cảnh báo: Mã VTT ${parsed.maVuTonThat} đã tồn tại (BSX: ${existing.bienSo})!`, 'error');

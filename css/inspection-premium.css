@@ -1,8 +1,8 @@
 /* Hồ sơ giám định: dùng cùng bề mặt và nhịp thị giác với các trang hồ sơ. */
 .inspection-page {
   --inspection-paper:#121e27; --inspection-ink:#f0f2eb; --inspection-muted:#a2afaf;
-  --inspection-line:#2a3840; --inspection-soft:#172730; --inspection-gold:#75d1cf;
-  --inspection-gold-bg:#28291f; --inspection-green:#80c4a6; --inspection-action:#7bd3d2;
+  --inspection-line:#2a3840; --inspection-soft:#172730; --inspection-gold:#d0ae76;
+  --inspection-gold-bg:#28291f; --inspection-green:#80c4a6; --inspection-action:#d0b47e;
   --inspection-action-text:#1e2d29; --inspection-shadow:0 10px 32px rgba(0,0,0,.12);
   --bg-soft:var(--inspection-paper); --surface:var(--inspection-paper); --surface-soft:var(--inspection-soft);
   --text-main:var(--inspection-ink); --text-soft:var(--inspection-muted); --text-muted:var(--inspection-muted);
@@ -10,10 +10,10 @@
   color:var(--inspection-ink);
 }
 body.light-mode .inspection-page {
-  --inspection-paper:#fcfcfe; --inspection-ink:#30332f; --inspection-muted:#77776d;
-  --inspection-line:#c9eded; --inspection-soft:#edeff7; --inspection-gold:#293a82;
-  --inspection-gold-bg:#eaecf6; --inspection-green:#28765e; --inspection-action:#23316f;
-  --inspection-action-text:#f2f4fd; --inspection-shadow:0 8px 30px rgba(17,24,55,.04);
+  --inspection-paper:#fffefb; --inspection-ink:#30332f; --inspection-muted:#77776d;
+  --inspection-line:#e7e3d9; --inspection-soft:#f7f4ed; --inspection-gold:#a17c3b;
+  --inspection-gold-bg:#f8f3e8; --inspection-green:#28765e; --inspection-action:#8a6a32;
+  --inspection-action-text:#fffaf0; --inspection-shadow:0 8px 30px rgba(62,51,31,.04);
   --border:var(--inspection-line);
 }
 .inspection-page .inspection-hero { margin-bottom:20px; padding:28px; border:1px solid var(--inspection-line); border-radius:18px; background:var(--inspection-paper); box-shadow:var(--inspection-shadow); backdrop-filter:none; }
@@ -28,7 +28,7 @@ body.light-mode .inspection-page {
 .inspection-page .inspection-metrics .claims-metric-card + .claims-metric-card { border-left:1px solid var(--inspection-line); }
 .inspection-page .inspection-metrics .claims-metric-card::before,.inspection-page .inspection-metrics .claims-metric-card::after { display:none; }
 .inspection-page .inspection-metrics .claims-metric-card:hover { border-color:var(--inspection-gold); background:var(--inspection-soft); box-shadow:none; transform:none; }
-.inspection-page .inspection-metrics .claims-metric-card[aria-pressed="true"] { border-color:var(--inspection-gold); background:var(--inspection-gold-bg); box-shadow:0 2px 8px rgba(41,58,130,.08); transform:none; }
+.inspection-page .inspection-metrics .claims-metric-card[aria-pressed="true"] { border-color:var(--inspection-gold); background:var(--inspection-gold-bg); box-shadow:0 2px 8px rgba(161,124,59,.08); transform:none; }
 .inspection-page .inspection-metrics .claims-metric-head { display:flex; align-items:center; justify-content:flex-start; flex-direction:row; gap:10px; }
 .inspection-page .inspection-metrics .claims-metric-label { color:var(--inspection-muted); font-size:10px; font-weight:750; letter-spacing:.055em; line-height:1.45; }
 .inspection-page .inspection-metrics .claims-metric-icon { width:32px; height:32px; flex:0 0 32px; border:1px solid var(--inspection-line); border-radius:10px; color:var(--inspection-gold); background:var(--inspection-gold-bg); box-shadow:none; }

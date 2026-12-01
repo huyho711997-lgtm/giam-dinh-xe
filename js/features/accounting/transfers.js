@@ -841,7 +841,7 @@
           <!-- FIXED HEADER WITH ACTION BUTTONS TOP RIGHT -->
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 18px 30px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: var(--surface); z-index: 10; gap: 16px;">
             <div style="display: flex; align-items: center; gap: 14px;">
-              <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, rgba(116,209,207,0.2) 0%, rgba(116,209,207,0.05) 100%); border: 1px solid rgba(116,209,207,0.4); color: var(--primary); display: grid; place-items: center; flex-shrink: 0;">
+              <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, rgba(216,180,109,0.2) 0%, rgba(216,180,109,0.05) 100%); border: 1px solid rgba(216,180,109,0.4); color: var(--primary); display: grid; place-items: center; flex-shrink: 0;">
                 ${ACC_SVGS.LIST}
               </div>
               <div>
@@ -863,7 +863,7 @@
               ` : ''}
 
               ${(isCreator || isAdmin) ? `
-                <button type="button" onclick="saveAccountingTransferBatchFromModal(event, '${editingTransferId || ''}', 'cho_xac_nhan')" style="padding: 8px 18px; border-radius: 10px; font-size: 12.5px; font-weight: 850; background: linear-gradient(135deg, var(--primary) 0%, #2f4295 100%); color: #111111; border: none; cursor: pointer; box-shadow: 0 4px 16px rgba(116,209,207,0.35); display: inline-flex; align-items: center; gap: 6px;">
+                <button type="button" onclick="saveAccountingTransferBatchFromModal(event, '${editingTransferId || ''}', 'cho_xac_nhan')" style="padding: 8px 18px; border-radius: 10px; font-size: 12.5px; font-weight: 850; background: linear-gradient(135deg, var(--primary) 0%, #b89243 100%); color: #111111; border: none; cursor: pointer; box-shadow: 0 4px 16px rgba(216,180,109,0.35); display: inline-flex; align-items: center; gap: 6px;">
                   ${ACC_SVGS.CHECK_CIRCLE}
                   <span>Bàn giao hồ sơ cho Kế toán</span>
                 </button>
@@ -919,7 +919,7 @@
                     
                     <div id="accGdvTriggerBtn" onclick="${isCreator ? 'toggleAccGdvCustomDropdown(event)' : `triggerToast('Không thể thay đổi người bàn giao của phiếu này!', 'warning')`}" style="height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); padding: 0 14px; cursor: ${isCreator ? 'pointer' : 'not-allowed'}; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-sm); transition: all 0.2s ease; ${isCreator ? '' : 'opacity: 0.75;' }">
                       <div style="display: flex; align-items: center; gap: 10px;">
-                        <div id="accSelectedUserAvatar" style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, rgba(116,209,207,0.3) 0%, rgba(116,209,207,0.1) 100%); border: 1px solid rgba(116,209,207,0.5); color: var(--primary); display: grid; place-items: center; font-size: 11px; font-weight: 850; flex-shrink: 0; ">
+                        <div id="accSelectedUserAvatar" style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, rgba(216,180,109,0.3) 0%, rgba(216,180,109,0.1) 100%); border: 1px solid rgba(216,180,109,0.5); color: var(--primary); display: grid; place-items: center; font-size: 11px; font-weight: 850; flex-shrink: 0; ">
                           ${getAccUserInitials(defaultGdvVal)}
                         </div>
                         <strong id="lblAccSelectedGdvName" style="font-size: 13.5px; color: var(--text-main); font-weight: 850;">${escapeHtmlOutput(defaultGdvVal)}</strong>
@@ -932,7 +932,7 @@
                       ${userOptionsList.map(uName => {
                         const isSel = uName === defaultGdvVal;
                         return `
-                          <div class="acc-gdv-user-item" data-value="${escapeAttributeData(uName)}" onclick="selectAccGdvUserOption('${escapeAttributeData(uName)}')" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 10px; cursor: pointer; transition: all 0.15s ease; ${isSel ? 'background: rgba(116,209,207,0.15); color: var(--primary);' : 'color: var(--text-main);'}">
+                          <div class="acc-gdv-user-item" data-value="${escapeAttributeData(uName)}" onclick="selectAccGdvUserOption('${escapeAttributeData(uName)}')" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 10px; cursor: pointer; transition: all 0.15s ease; ${isSel ? 'background: rgba(216,180,109,0.15); color: var(--primary);' : 'color: var(--text-main);'}">
                             <div style="display: flex; align-items: center; gap: 10px;">
                               <div style="width: 26px; height: 26px; border-radius: 50%; background: ${isSel ? 'var(--primary)' : 'var(--bg-soft)'}; color: ${isSel ? '#111111' : 'var(--text-soft)'}; display: grid; place-items: center; font-size: 10.5px; font-weight: 850; ">
                                 ${getAccUserInitials(uName)}
@@ -959,7 +959,7 @@
                       <span style="color: var(--primary);">${ACC_SVGS.SEARCH}</span>
                       <span>Tìm & Tích chọn Hồ sơ bồi thường:</span>
                     </label>
-                    <span id="lblAccClaimSearchCounter" style="font-size: 11.5px; color: var(--primary); font-weight: 850; background: rgba(116,209,207,0.15); padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(116,209,207,0.3);">
+                    <span id="lblAccClaimSearchCounter" style="font-size: 11.5px; color: var(--primary); font-weight: 850; background: rgba(216,180,109,0.15); padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(216,180,109,0.3);">
                       Đang tải...
                     </span>
                   </div>

@@ -32,7 +32,7 @@
     overflow: hidden;
     min-height: 78px;
     padding: 15px 16px;
-    background: linear-gradient(125deg, #0d1229 0%, #1d285b 54%, #2c3e8c 100%);
+    background: linear-gradient(125deg, #302515 0%, #765523 54%, #b48639 100%);
     color: white;
     display: flex;
     align-items: center;
@@ -52,7 +52,7 @@
     pointer-events: none;
   }
   .tasco-ai-brand { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; min-width: 0; }
-  .tasco-ai-brand__mark { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; color: #0d1228; border: 1px solid rgba(255,255,255,.35); border-radius: 13px; background: linear-gradient(145deg, #f6d98b, #44c1bf); box-shadow: 0 7px 18px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.65); }
+  .tasco-ai-brand__mark { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; color: #2f2414; border: 1px solid rgba(255,255,255,.35); border-radius: 13px; background: linear-gradient(145deg, #f6d98b, #c8953d); box-shadow: 0 7px 18px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.65); }
   .tasco-ai-brand__mark svg { width: 23px; height: 23px; }
   .tasco-ai-brand__text { min-width: 0; }
   .tasco-ai-brand__title { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 15px; font-weight: 900; letter-spacing: -.02em; }
@@ -72,23 +72,23 @@
     flex-direction: column;
     gap: 13px;
     background:
-      radial-gradient(circle at 88% 4%, rgba(116,209,207,.11), transparent 29%),
+      radial-gradient(circle at 88% 4%, rgba(216,180,109,.11), transparent 29%),
       linear-gradient(rgba(148,163,184,.055) 1px, transparent 1px),
       linear-gradient(90deg, rgba(148,163,184,.055) 1px, transparent 1px),
       var(--surface-strong);
     background-size: auto, 28px 28px, 28px 28px, auto;
   }
   .tasco-ai-welcome { position: relative; overflow: hidden; padding: 17px; border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border)); border-radius: 18px; background: var(--surface-strong); box-shadow: 0 10px 28px rgba(15,23,42,.07), inset 0 1px 0 rgba(255,255,255,.68); }
-  .tasco-ai-welcome::after { content: ''; position: absolute; width: 96px; height: 96px; right: -43px; top: -48px; border-radius: 50%; background: rgba(116,209,207,.1); }
+  .tasco-ai-welcome::after { content: ''; position: absolute; width: 96px; height: 96px; right: -43px; top: -48px; border-radius: 50%; background: rgba(216,180,109,.1); }
   .tasco-ai-welcome__head { display: flex; align-items: center; gap: 10px; }
-  .tasco-ai-welcome__avatar { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; color: #253374; border: 1px solid rgba(46,64,146,.22); border-radius: 11px; background: rgba(116,209,207,.1); }
+  .tasco-ai-welcome__avatar { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; color: #966f2d; border: 1px solid rgba(179,140,67,.22); border-radius: 11px; background: rgba(216,180,109,.1); }
   .tasco-ai-welcome__avatar svg { width: 19px; height: 19px; }
   .tasco-ai-welcome__head strong { display: block; color: var(--text-main); font-size: 13px; font-weight: 900; }
   .tasco-ai-welcome__head small { display: block; margin-top: 2px; color: var(--text-muted); font-size: 9.5px; font-weight: 700; }
   .tasco-ai-welcome p { margin: 12px 0 0; color: var(--text-soft); font-size: 11.5px; line-height: 1.62; }
   .tasco-ai-quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 13px; }
   .tasco-ai-quick-action { min-height: 34px; padding: 7px 9px; color: var(--text-soft); border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); font-family: inherit; font-size: 9.5px; font-weight: 750; text-align: left; cursor: pointer; transition: color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease; }
-  .tasco-ai-quick-action:hover { color: var(--primary); border-color: rgba(46,64,146,.3); background: rgba(116,209,207,.07); transform: translateY(-1px); }
+  .tasco-ai-quick-action:hover { color: var(--primary); border-color: rgba(179,140,67,.3); background: rgba(216,180,109,.07); transform: translateY(-1px); }
   .tasco-ai-key-note { display: flex; align-items: center; gap: 6px; margin-top: 11px; padding-top: 10px; color: var(--text-muted); border-top: 1px solid var(--border); font-size: 9.5px; line-height: 1.45; }
   .tasco-ai-key-note svg { width: 12px; height: 12px; flex: 0 0 12px; color: var(--primary); }
   .tasco-ai-footer {
@@ -97,7 +97,7 @@
     border-top: 1px solid var(--border);
   }
   .tasco-ai-composer { display: grid; grid-template-columns: 36px minmax(0,1fr) 43px; align-items: center; gap: 8px; padding: 5px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface-soft); box-shadow: inset 0 1px 0 rgba(255,255,255,.62); transition: border-color .2s ease, box-shadow .2s ease; }
-  .tasco-ai-composer:focus-within { border-color: rgba(46,64,146,.48); box-shadow: 0 0 0 3px rgba(116,209,207,.1), inset 0 1px 0 rgba(255,255,255,.7); }
+  .tasco-ai-composer:focus-within { border-color: rgba(179,140,67,.48); box-shadow: 0 0 0 3px rgba(216,180,109,.1), inset 0 1px 0 rgba(255,255,255,.7); }
   .tasco-ai-input {
     width: 100%;
     height: 39px;
@@ -118,15 +118,15 @@
     display: grid;
     place-items: center;
     padding: 0;
-    color: #060914;
-    border: 1px solid rgba(46,64,146,.36);
+    color: #17120a;
+    border: 1px solid rgba(179,140,67,.36);
     border-radius: 12px;
-    background: linear-gradient(145deg, #89d8d6, #2c3d8a);
-    box-shadow: 0 6px 14px rgba(46,64,146,.24), inset 0 1px 0 rgba(255,255,255,.5);
+    background: linear-gradient(145deg, #efca72, #b98530);
+    box-shadow: 0 6px 14px rgba(179,140,67,.24), inset 0 1px 0 rgba(255,255,255,.5);
     cursor: pointer;
     transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
   }
-  .tasco-ai-send:hover { transform: translateY(-1px) scale(1.025); box-shadow: 0 9px 19px rgba(46,64,146,.3), inset 0 1px 0 rgba(255,255,255,.55); filter: saturate(1.08); }
+  .tasco-ai-send:hover { transform: translateY(-1px) scale(1.025); box-shadow: 0 9px 19px rgba(179,140,67,.3), inset 0 1px 0 rgba(255,255,255,.55); filter: saturate(1.08); }
   .tasco-ai-send svg { width: 16px; height: 16px; }
   .tasco-ai-footer__note { margin-top: 7px; color: var(--text-muted); font-size: 8.5px; font-weight: 650; text-align: center; }
   .msg-bubble {
@@ -138,11 +138,11 @@
     word-wrap: break-word;
     box-shadow: 0 7px 20px rgba(15,23,42,.07);
   }
-  .msg-user { align-self: flex-end; color: #060914; border: 1px solid rgba(46,64,146,.25); border-bottom-right-radius: 5px; background: linear-gradient(145deg, #86d6d5, #2e4192); }
+  .msg-user { align-self: flex-end; color: #17120a; border: 1px solid rgba(179,140,67,.25); border-bottom-right-radius: 5px; background: linear-gradient(145deg, #edc86f, #c28e35); }
   .msg-ai { align-self: flex-start; color: var(--text-main); border: 1px solid var(--border); border-bottom-left-radius: 5px; background: var(--surface-strong); }
   .msg-ai::before, .msg-user::before { display: block; margin-bottom: 5px; font-size: 8px; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; opacity: .68; }
   .msg-ai::before { content: 'TASCO AI'; color: var(--primary); }
-  .msg-user::before { content: 'Bạn'; color: rgba(6,9,20,.7); }
+  .msg-user::before { content: 'Bạn'; color: rgba(23,18,10,.7); }
   .msg-ai p { margin: 0 0 8px 0; }
   .msg-ai p:last-child { margin: 0; }
   .typing-indicator { display: flex; gap: 5px; padding: 12px 15px; background: var(--surface-strong); border: 1px solid var(--border); border-radius: 15px; border-bottom-left-radius: 5px; align-self: flex-start; width: max-content; box-shadow: 0 7px 18px rgba(15,23,42,.06); }
@@ -152,7 +152,7 @@
   @keyframes typing { 0%, 80%, 100% { transform: scale(.45); opacity: .4; } 40% { transform: scale(1); opacity: 1; } }
   .tasco-ai-body::-webkit-scrollbar { width: 5px; }
   .tasco-ai-body::-webkit-scrollbar-track { background: transparent; }
-  .tasco-ai-body::-webkit-scrollbar-thumb { background: rgba(46,64,146,.28); border-radius: 99px; }
+  .tasco-ai-body::-webkit-scrollbar-thumb { background: rgba(179,140,67,.28); border-radius: 99px; }
   [data-theme="dark"] #tasco-ai-panel { box-shadow: 0 32px 85px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.055); }
   [data-theme="dark"] .tasco-ai-welcome, [data-theme="dark"] .tasco-ai-composer { box-shadow: inset 0 1px 0 rgba(255,255,255,.045); }
 
@@ -175,7 +175,7 @@
 .tasco-ai-edit span { display:grid; gap:3px; font-size:11.5px; line-height:1.5; overflow-wrap:anywhere; }
 .tasco-ai-edit del { color:#b91c1c; opacity:.85; }
 .tasco-ai-edit ins { color:#15803d; text-decoration:none; font-weight:650; }
-.tasco-ai-download { margin-top:6px; padding:8px 14px; border:0; border-radius:10px; background:linear-gradient(145deg,#86d6d5,#2e4192); color:#060914; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
+.tasco-ai-download { margin-top:6px; padding:8px 14px; border:0; border-radius:10px; background:linear-gradient(145deg,#edc86f,#c28e35); color:#17120a; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
 .tasco-ai-warn { color:#b45309; font-size:11.5px; }
 
 /* Biểu mẫu thiết lập khoá/mô hình ngay trong khung chat */
@@ -201,7 +201,7 @@
 .tasco-ai-settings__msg.is-ok { color:#15803d; }
 .tasco-ai-settings__actions { display:flex; gap:10px; margin-top:auto; }
 .tasco-ai-btn-primary,.tasco-ai-btn-ghost { min-height:40px; padding:0 16px; border-radius:11px; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
-.tasco-ai-btn-primary { flex:1; border:0; background:linear-gradient(145deg,#86d6d5,#2e4192); color:#060914; }
+.tasco-ai-btn-primary { flex:1; border:0; background:linear-gradient(145deg,#edc86f,#c28e35); color:#17120a; }
 .tasco-ai-btn-primary:disabled { opacity:.6; cursor:progress; }
 .tasco-ai-btn-ghost { border:1px solid var(--border); background:transparent; color:var(--text-main); }
 

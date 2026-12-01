@@ -24,7 +24,7 @@
       if (filesList.length > 16) {
         const remainderCounterBadge = document.createElement('div');
         remainderCounterBadge.className = 'preview-thumb';
-        remainderCounterBadge.style.cssText = `display:grid;place-items:center;color:var(--primary-2);background:rgba(116,209,207,.05);`;
+        remainderCounterBadge.style.cssText = `display:grid;place-items:center;color:var(--primary-2);background:rgba(216,180,109,.05);`;
         remainderCounterBadge.textContent = `+${filesList.length - 16}`;
         gridHolder.appendChild(remainderCounterBadge);
       }

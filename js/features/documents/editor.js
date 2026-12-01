@@ -187,7 +187,7 @@ function createCollectionDocumentEditor(snapshot) {
     const doc=frame.contentDocument;if(!doc?.querySelector('.guide-page'))return;
     ready=true;
     const style=doc.createElement('style');style.dataset.collectionDocumentEditor='true';
-    style.textContent='@media screen{.collection-document-edit-mode p[data-guide-edit-id]{cursor:text;min-height:1em;border-radius:2px;transition:background .15s,box-shadow .15s}.collection-document-edit-mode p[data-guide-edit-id]:hover{background:rgba(116,209,207,.08);box-shadow:0 0 0 1px rgba(46,64,146,.2)}.collection-document-edit-mode p[data-guide-edit-id]:focus{outline:none;background:rgba(116,209,207,.1);box-shadow:0 0 0 2px rgba(46,64,146,.45)}}';
+    style.textContent='@media screen{.collection-document-edit-mode p[data-guide-edit-id]{cursor:text;min-height:1em;border-radius:2px;transition:background .15s,box-shadow .15s}.collection-document-edit-mode p[data-guide-edit-id]:hover{background:rgba(216,180,109,.08);box-shadow:0 0 0 1px rgba(179,140,67,.2)}.collection-document-edit-mode p[data-guide-edit-id]:focus{outline:none;background:rgba(216,180,109,.1);box-shadow:0 0 0 2px rgba(179,140,67,.45)}}';
     doc.head.append(style);setEditable();updateStatus();
     doc.addEventListener('input',event=>{
       const p=event.target.closest?.('p[data-guide-edit-id]');if(!editing||!p)return;

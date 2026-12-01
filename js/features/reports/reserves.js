@@ -323,8 +323,8 @@ const fullList = getCarBrandLossData();
                   <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                   Tải ảnh
                 </button>
-                <button type="button" onclick="activeCarBrandChartType='bar'; renderGdvMonthlyReportPage();" style="padding: 6px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.2s ease; ${activeCarBrandChartType === 'bar' ? 'background: var(--primary); color: #111;' : 'background: rgba(116,209,207,0.15); color: var(--primary);'}">Biểu đồ Cột</button>
-                <button type="button" onclick="activeCarBrandChartType='pie'; renderGdvMonthlyReportPage();" style="padding: 6px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.2s ease; ${activeCarBrandChartType === 'pie' ? 'background: var(--primary); color: #111;' : 'background: rgba(116,209,207,0.15); color: var(--primary);'}">Biểu đồ Tròn</button>
+                <button type="button" onclick="activeCarBrandChartType='bar'; renderGdvMonthlyReportPage();" style="padding: 6px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.2s ease; ${activeCarBrandChartType === 'bar' ? 'background: var(--primary); color: #111;' : 'background: rgba(216,180,109,0.15); color: var(--primary);'}">Biểu đồ Cột</button>
+                <button type="button" onclick="activeCarBrandChartType='pie'; renderGdvMonthlyReportPage();" style="padding: 6px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.2s ease; ${activeCarBrandChartType === 'pie' ? 'background: var(--primary); color: #111;' : 'background: rgba(216,180,109,0.15); color: var(--primary);'}">Biểu đồ Tròn</button>
               </div>
             </div>
             <div id="carBrandLossCanvasWrap" style="position: relative; height: 400px; width: 100%; transition: height 0.3s ease;">
@@ -1926,16 +1926,16 @@ const fullList = getCarBrandLossData();
           </div>
 
           <!-- Card 4: Tiến độ cập nhật ghi chú -->
-          <div class="p-card stat-widget" style="padding: 20px; border-radius: 18px; border: 1px solid rgba(116,209,207,0.35); background: var(--surface); box-shadow: var(--shadow-sm); position: relative; overflow: hidden;">
+          <div class="p-card stat-widget" style="padding: 20px; border-radius: 18px; border: 1px solid rgba(216, 180, 109, 0.35); background: var(--surface); box-shadow: var(--shadow-sm); position: relative; overflow: hidden;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
               <span style="font-size: 13px; font-weight: 800; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.5px;">Tiến độ Ghi chú</span>
-              <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(116,209,207,0.15); display: flex; align-items: center; justify-content: center; color: var(--primary);">
+              <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(216, 180, 109, 0.15); display: flex; align-items: center; justify-content: center; color: var(--primary);">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
               </div>
             </div>
             <div style="display: flex; align-items: baseline; gap: 8px;">
               <div style="font-size: 32px; font-weight: 900; color: var(--primary); line-height: 1.1;">${hasNoteCount}<span style="font-size: 18px; color: var(--text-soft); font-weight: 700;">/${totalClaims}</span></div>
-              <span style="font-size: 12px; font-weight: 850; padding: 2px 8px; border-radius: 6px; background: rgba(116,209,207,0.2); color: var(--primary);">${notePercent}%</span>
+              <span style="font-size: 12px; font-weight: 850; padding: 2px 8px; border-radius: 6px; background: rgba(216,180,109,0.2); color: var(--primary);">${notePercent}%</span>
             </div>
             <div style="font-size: 12px; color: var(--text-soft); margin-top: 8px; font-weight: 700;">Hồ sơ đã được quản lý ghi chú</div>
           </div>
@@ -1964,7 +1964,7 @@ const fullList = getCarBrandLossData();
               </button>
 
               <!-- Ultra HD Image Export -->
-              <button type="button" onclick="downloadTndsTonReportImage()" style="padding: 0 16px; height: 38px; border-radius: 11px; background: rgba(116,209,207,0.15); color: var(--primary); border: 1px solid rgba(116,209,207,0.3); font-size: 12.5px; font-weight: 850; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(116,209,207,0.25)'" onmouseout="this.style.background='rgba(116,209,207,0.15)'">
+              <button type="button" onclick="downloadTndsTonReportImage()" style="padding: 0 16px; height: 38px; border-radius: 11px; background: rgba(216,180,109,0.15); color: var(--primary); border: 1px solid rgba(216,180,109,0.3); font-size: 12.5px; font-weight: 850; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;" onmouseover="this.style.background='rgba(216,180,109,0.25)'" onmouseout="this.style.background='rgba(216,180,109,0.15)'">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                 <span>Tải ảnh Ultra HD</span>
               </button>
@@ -2579,7 +2579,7 @@ const fullList = getCarBrandLossData();
               -webkit-backdrop-filter: none !important;
             }
             #${targetId} .mo-chip--gold {
-              border-color: ${isDark ? 'rgba(114,208,206,0.36)' : 'rgba(41,58,130,0.34)'} !important;
+              border-color: ${isDark ? 'rgba(230, 184, 92, 0.36)' : 'rgba(161, 124, 59, 0.34)'} !important;
             }
             #${targetId} .mo-panel-chips, #${targetId} .mo-panel-right, #${targetId} .hide-on-screenshot {
               display: none !important;
@@ -2879,7 +2879,7 @@ const fullList = getCarBrandLossData();
       const grid = style.getPropertyValue('--ton-line').trim() || (isDark ? '#2a3840' : '#e5e8e0');
       const paper = style.getPropertyValue('--ton-paper').trim() || (isDark ? '#121e27' : '#ffffff');
       const FONT = "'Plus Jakarta Sans', sans-serif";
-      const GOLD = isDark ? '#72d0ce' : '#293a82';
+      const GOLD = isDark ? '#e6b85c' : '#a17c3b';
       const APPROVED = isDark ? '#40cda5' : '#087f63';
       const isLine = activeMonthlyOpenedChartType === 'line';
       const COLORS = isDark ? { vcx: '#538df8', tnds: '#a78bfa' } : { vcx: '#2563eb', tnds: '#7c3aed' };
@@ -2999,10 +2999,10 @@ const fullList = getCarBrandLossData();
                 ctx.fillStyle = paper;
                 roundRect(ctx, rect.x1, rect.y1, w, h, 8);
                 ctx.fill();
-                ctx.fillStyle = approvedLine ? (isDark ? 'rgba(64,205,165,0.16)' : 'rgba(8,127,99,0.10)') : (isDark ? 'rgba(114,208,206,0.16)' : 'rgba(41,58,130,0.12)');
+                ctx.fillStyle = approvedLine ? (isDark ? 'rgba(64,205,165,0.16)' : 'rgba(8,127,99,0.10)') : (isDark ? 'rgba(230,184,92,0.16)' : 'rgba(161,124,59,0.12)');
                 roundRect(ctx, rect.x1, rect.y1, w, h, 8);
                 ctx.fill();
-                ctx.strokeStyle = approvedLine ? (isDark ? 'rgba(64,205,165,0.48)' : 'rgba(8,127,99,0.35)') : (isDark ? 'rgba(114,208,206,0.48)' : 'rgba(41,58,130,0.38)');
+                ctx.strokeStyle = approvedLine ? (isDark ? 'rgba(64,205,165,0.48)' : 'rgba(8,127,99,0.35)') : (isDark ? 'rgba(230,184,92,0.48)' : 'rgba(161,124,59,0.38)');
                 ctx.lineWidth = 1;
                 ctx.stroke();
 

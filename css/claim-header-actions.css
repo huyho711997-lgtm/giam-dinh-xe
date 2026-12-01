@@ -18,11 +18,11 @@
   --cha-danger-soft: #fef3f2;
   --cha-danger-line: #f3cbc6;
   --cha-warn: #a15c07;
-  --cha-warn-soft: #e9ecfb;
-  --cha-warn-line: #b0e4e4;
+  --cha-warn-soft: #fff6e5;
+  --cha-warn-line: #f0d6a4;
   --cha-highlight: rgba(255, 255, 255, .75);
-  --cha-shadow: 0 1px 2px rgba(13,19,43,.05);
-  --cha-shadow-hover: 0 6px 16px rgba(28,39,88,.10), 0 1px 2px rgba(13,19,43,.06);
+  --cha-shadow: 0 1px 2px rgba(48, 40, 24, .05);
+  --cha-shadow-hover: 0 6px 16px rgba(120, 86, 28, .10), 0 1px 2px rgba(48, 40, 24, .06);
 
   display: flex;
   flex: 0 0 auto;
@@ -36,8 +36,8 @@ body:not(.light-mode) #addPendingClaimModalOverlay .claim-editor-header-actions 
   --cha-danger-soft: #2f1f20;
   --cha-danger-line: #5a3030;
   --cha-warn: #f0c46e;
-  --cha-warn-soft: #0d1228;
-  --cha-warn-line: #17214a;
+  --cha-warn-soft: #2e2716;
+  --cha-warn-line: #5a4a23;
   --cha-highlight: rgba(255, 255, 255, .04);
   --cha-shadow: 0 1px 2px rgba(0, 0, 0, .25);
   --cha-shadow-hover: 0 6px 18px rgba(0, 0, 0, .30);

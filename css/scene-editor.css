@@ -10,9 +10,9 @@
 #sceneDrawingModalOverlay {
   --se-paper: var(--surface-strong); --se-soft: var(--surface-soft, var(--surface)); --se-line: var(--border);
   --se-ink: var(--text-main); --se-muted: var(--text-muted); --se-gold: var(--primary);
-  --se-gold-grad: linear-gradient(145deg,#6bcecc 0%,#27377d 100%); --se-gold-ink: #f2f4fd;
+  --se-gold-grad: linear-gradient(145deg,#d3ad66 0%,#a07733 100%); --se-gold-ink: #fffaf0;
 }
-body:not(.light-mode) #sceneDrawingModalOverlay { --se-gold-grad: linear-gradient(145deg,#9bdedc 0%,#50c5c3 100%); --se-gold-ink: #080c1a; }
+body:not(.light-mode) #sceneDrawingModalOverlay { --se-gold-grad: linear-gradient(145deg,#e9cd8f 0%,#c99b4c 100%); --se-gold-ink: #22180a; }
 
 /* ---- Header ---- */
 #sceneDrawingModalOverlay .scene-head {
@@ -24,7 +24,7 @@ body:not(.light-mode) #sceneDrawingModalOverlay { --se-gold-grad: linear-gradien
 #sceneDrawingModalOverlay .scene-head-icon {
   display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px;
   background: var(--se-gold-grad); color: var(--se-gold-ink);
-  box-shadow: 0 6px 16px -6px rgba(41,58,130,.6), inset 0 1px 0 rgba(255,255,255,.3);
+  box-shadow: 0 6px 16px -6px rgba(161,124,59,.6), inset 0 1px 0 rgba(255,255,255,.3);
 }
 #sceneDrawingModalOverlay .scene-head-copy { min-width: 0; }
 #sceneDrawingModalOverlay .scene-head-copy h2 { margin: 0; color: var(--se-ink); font-size: 15px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
@@ -77,13 +77,13 @@ body:not(.light-mode) #sceneDrawingModalOverlay { --se-gold-grad: linear-gradien
   display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px;
   border: 1px solid var(--se-line); border-radius: 10px; background: var(--se-paper); color: var(--se-ink);
   font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
-  box-shadow: 0 1px 2px rgba(13,19,43,.05); transition: border-color .14s ease, background .14s ease, filter .14s ease, transform .14s ease;
+  box-shadow: 0 1px 2px rgba(48,40,24,.05); transition: border-color .14s ease, background .14s ease, filter .14s ease, transform .14s ease;
 }
 #sceneDrawingModalOverlay .scene-head-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
 #sceneDrawingModalOverlay .scene-head-btn:hover { border-color: color-mix(in srgb,var(--se-gold) 50%,var(--se-line)); background: var(--se-soft); }
 #sceneDrawingModalOverlay .scene-head-btn--primary {
   border-color: transparent; background: var(--se-gold-grad); color: var(--se-gold-ink);
-  box-shadow: 0 8px 18px -10px rgba(41,58,130,.85), inset 0 1px 0 rgba(255,255,255,.25);
+  box-shadow: 0 8px 18px -10px rgba(161,124,59,.85), inset 0 1px 0 rgba(255,255,255,.25);
 }
 #sceneDrawingModalOverlay .scene-head-btn--primary:hover { border-color: transparent; background: var(--se-gold-grad); filter: brightness(1.05); transform: translateY(-1px); }
 #sceneDrawingModalOverlay .scene-head-btn:disabled { opacity: .6; cursor: progress; transform: none; }
@@ -99,13 +99,13 @@ body:not(.light-mode) #sceneDrawingModalOverlay { --se-gold-grad: linear-gradien
 
 /* ---- Vùng vẽ: lưới chấm mảnh + tờ giấy bóng đổ mềm (ghi đè style inline) ---- */
 #sceneDrawingModalOverlay #sceneCanvasViewport {
-  background-color: color-mix(in srgb,var(--bg, #e9ebf5) 92%,#000 0%) !important;
+  background-color: color-mix(in srgb,var(--bg, #f4f1ea) 92%,#000 0%) !important;
   background-image: radial-gradient(circle, color-mix(in srgb,var(--se-muted) 28%,transparent) 1px, transparent 1.2px) !important;
   background-size: 22px 22px !important;
 }
 #sceneDrawingModalOverlay #sceneDrawingCanvas {
   border-radius: 3px !important;
-  box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 18px 48px -18px rgba(8,11,25,.35), 0 0 0 1px rgba(0,0,0,.04) !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 18px 48px -18px rgba(30,24,12,.35), 0 0 0 1px rgba(0,0,0,.04) !important;
 }
 body:not(.light-mode) #sceneDrawingModalOverlay #sceneDrawingCanvas { box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 24px 60px -20px rgba(0,0,0,.8) !important; }
 
@@ -114,7 +114,7 @@ body:not(.light-mode) #sceneDrawingModalOverlay #sceneDrawingCanvas { box-shadow
   right: 20px !important; bottom: 20px !important; gap: 2px !important; padding: 4px !important;
   border: 1px solid var(--se-line) !important; border-radius: 12px !important;
   background: color-mix(in srgb,var(--se-paper) 92%,transparent) !important; backdrop-filter: blur(10px) !important;
-  box-shadow: 0 12px 30px -12px rgba(8,11,25,.35), 0 1px 2px rgba(0,0,0,.06) !important;
+  box-shadow: 0 12px 30px -12px rgba(30,24,12,.35), 0 1px 2px rgba(0,0,0,.06) !important;
 }
 #sceneDrawingModalOverlay #sceneZoomControls > button {
   width: 32px !important; height: 32px !important; border-radius: 8px !important; border: 0 !important;
@@ -141,7 +141,7 @@ body #sceneDrawingModalOverlay .scene-tool-rail:not(.expanded) .draw-tool-btn[da
   border: 1px solid var(--se-line); border-radius: 16px;
   background: color-mix(in srgb,var(--se-paper) 96%,transparent);
   color: var(--se-ink); font-size: 12px;
-  box-shadow: 0 24px 50px -24px rgba(8,11,25,.45), 0 2px 6px rgba(0,0,0,.06);
+  box-shadow: 0 24px 50px -24px rgba(30,24,12,.45), 0 2px 6px rgba(0,0,0,.06);
   backdrop-filter: blur(14px);
   scrollbar-color: color-mix(in srgb,var(--se-gold) 35%,transparent) transparent;
   animation: sceneInspectorSlide .18s ease-out;
@@ -293,21 +293,21 @@ body:not(.light-mode) #sceneDrawingModalOverlay #sceneSelectedBadge.scene-select
    Dùng #sceneToolRail (id) để thắng các quy tắc cũ "body:not(.light-mode) #sceneDrawingModalOverlay …".
    ========================================================================== */
 #sceneDrawingModalOverlay {
-  --st-bg: linear-gradient(180deg,#f9fafe 0%,#eceef7 100%);
-  --st-hover: rgba(18,25,56,.055);
-  --st-active-row: linear-gradient(90deg,rgba(41,58,130,.14) 0%,rgba(41,58,130,.03) 100%);
+  --st-bg: linear-gradient(180deg,#fffdf8 0%,#f8f4eb 100%);
+  --st-hover: rgba(70,56,24,.055);
+  --st-active-row: linear-gradient(90deg,rgba(161,124,59,.14) 0%,rgba(161,124,59,.03) 100%);
 }
 body:not(.light-mode) #sceneDrawingModalOverlay {
   --st-bg: linear-gradient(180deg,#151c25 0%,#10161d 100%);
   --st-hover: rgba(255,255,255,.05);
-  --st-active-row: linear-gradient(90deg,rgba(116,209,207,.17) 0%,rgba(116,209,207,.04) 100%);
+  --st-active-row: linear-gradient(90deg,rgba(216,180,109,.17) 0%,rgba(216,180,109,.04) 100%);
 }
 
 /* ---- Khung thanh công cụ ---- */
 #sceneDrawingModalOverlay #sceneToolRail {
   border: 1px solid var(--se-line) !important; border-radius: 18px !important;
   background: var(--st-bg) !important;
-  box-shadow: 0 14px 34px -18px rgba(8,11,25,.35), 0 1px 2px rgba(0,0,0,.04) !important;
+  box-shadow: 0 14px 34px -18px rgba(30,24,12,.35), 0 1px 2px rgba(0,0,0,.04) !important;
 }
 body:not(.light-mode) #sceneDrawingModalOverlay #sceneToolRail { box-shadow: 0 18px 40px -16px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.03) !important; }
 #sceneDrawingModalOverlay #sceneToolRail.expanded .scene-tool-rail-header {
@@ -317,7 +317,7 @@ body:not(.light-mode) #sceneDrawingModalOverlay #sceneToolRail { box-shadow: 0 1
 #sceneDrawingModalOverlay #sceneToolRail .rail-header-title-box { color: var(--se-ink) !important; font-size: 10.5px !important; font-weight: 800 !important; letter-spacing: .12em !important; }
 #sceneDrawingModalOverlay #sceneToolRail .rail-header-brand-icon {
   display: grid !important; place-items: center; width: 28px !important; height: 28px !important; border: 0 !important; border-radius: 8px !important;
-  background: var(--se-gold-grad) !important; color: var(--se-gold-ink) !important; box-shadow: 0 6px 14px -6px rgba(41,58,130,.7) !important;
+  background: var(--se-gold-grad) !important; color: var(--se-gold-ink) !important; box-shadow: 0 6px 14px -6px rgba(161,124,59,.7) !important;
 }
 
 /* Nhãn nhóm & vạch ngăn */
@@ -337,7 +337,7 @@ body:not(.light-mode) #sceneDrawingModalOverlay #sceneToolRail { box-shadow: 0 1
 /* Đang chọn – thu gọn: cả ô là "chip" vàng gradient như sidebar ứng dụng */
 #sceneDrawingModalOverlay #sceneToolRail:not(.expanded) .draw-tool-btn.active {
   border-color: transparent !important; background: var(--se-gold-grad) !important; color: var(--se-gold-ink) !important;
-  box-shadow: 0 8px 18px -8px rgba(41,58,130,.75), inset 0 1px 0 rgba(255,255,255,.3) !important;
+  box-shadow: 0 8px 18px -8px rgba(161,124,59,.75), inset 0 1px 0 rgba(255,255,255,.3) !important;
 }
 #sceneDrawingModalOverlay #sceneToolRail:not(.expanded) .draw-tool-btn.active svg { opacity: 1; }
 #sceneDrawingModalOverlay #sceneToolRail:not(.expanded) .draw-tool-btn.active .group-dropdown-caret { color: var(--se-gold-ink) !important; opacity: .7; }
@@ -390,7 +390,7 @@ body:not(.light-mode) #sceneDrawingModalOverlay #sceneToolRail { box-shadow: 0 1
 /* Nút mở/thu thanh công cụ & thanh cuộn */
 #sceneDrawingModalOverlay #btnRailToggle {
   border: 1px solid var(--se-line) !important; border-radius: 10px !important; background: var(--se-paper) !important;
-  color: var(--se-muted) !important; box-shadow: 0 6px 16px -10px rgba(8,11,25,.45) !important;
+  color: var(--se-muted) !important; box-shadow: 0 6px 16px -10px rgba(30,24,12,.45) !important;
 }
 #sceneDrawingModalOverlay #btnRailToggle:hover { color: var(--se-gold) !important; border-color: color-mix(in srgb,var(--se-gold) 45%,var(--se-line)) !important; }
 #sceneDrawingModalOverlay .scene-rail-scrollbar { width: 4px !important; background: transparent !important; box-shadow: none !important; }
@@ -399,7 +399,7 @@ body:not(.light-mode) #sceneDrawingModalOverlay #sceneToolRail { box-shadow: 0 1
 /* ---- Submenu chọn công cụ ---- */
 #sceneDrawingModalOverlay #toolSubmenuPopover {
   border: 1px solid var(--se-line) !important; border-radius: 16px !important; background: var(--se-paper) !important;
-  box-shadow: 0 24px 50px -22px rgba(8,11,25,.45), 0 2px 6px rgba(0,0,0,.05) !important; backdrop-filter: none !important;
+  box-shadow: 0 24px 50px -22px rgba(30,24,12,.45), 0 2px 6px rgba(0,0,0,.05) !important; backdrop-filter: none !important;
 }
 body:not(.light-mode) #sceneDrawingModalOverlay #toolSubmenuPopover { box-shadow: 0 24px 60px -18px rgba(0,0,0,.85) !important; }
 #sceneDrawingModalOverlay #toolSubmenuHeader { border-bottom: 1px solid var(--se-line) !important; }
@@ -414,7 +414,7 @@ body:not(.light-mode) #sceneDrawingModalOverlay #toolSubmenuPopover { box-shadow
 #sceneDrawingModalOverlay .tool-submenu-item .submenu-item-desc { color: var(--se-muted) !important; font-size: 11.5px !important; }
 #sceneDrawingModalOverlay .tool-submenu-item.active-item { background: var(--st-active-row) !important; border-color: transparent !important; }
 #sceneDrawingModalOverlay .tool-submenu-item.active-item .submenu-item-icon-box {
-  border-color: transparent; background: var(--se-gold-grad) !important; color: var(--se-gold-ink) !important; box-shadow: 0 6px 14px -6px rgba(41,58,130,.7);
+  border-color: transparent; background: var(--se-gold-grad) !important; color: var(--se-gold-ink) !important; box-shadow: 0 6px 14px -6px rgba(161,124,59,.7);
 }
 #sceneDrawingModalOverlay .tool-submenu-item.active-item .submenu-item-title { font-weight: 750 !important; }
 #sceneDrawingModalOverlay .tool-submenu-item.active-item > span:last-child { color: var(--se-gold) !important; }
@@ -422,7 +422,7 @@ body:not(.light-mode) #sceneDrawingModalOverlay #toolSubmenuPopover { box-shadow
 /* ---- Bảng độ dày nét & màu ---- */
 #sceneDrawingModalOverlay #strokeWidthPopover {
   border: 1px solid var(--se-line) !important; border-radius: 16px !important; background: var(--se-paper) !important; color: var(--se-ink) !important;
-  box-shadow: 0 24px 50px -22px rgba(8,11,25,.45), 0 2px 6px rgba(0,0,0,.05) !important; backdrop-filter: none !important;
+  box-shadow: 0 24px 50px -22px rgba(30,24,12,.45), 0 2px 6px rgba(0,0,0,.05) !important; backdrop-filter: none !important;
 }
 body:not(.light-mode) #sceneDrawingModalOverlay #strokeWidthPopover { box-shadow: 0 24px 60px -18px rgba(0,0,0,.85) !important; }
 #sceneDrawingModalOverlay #strokeWidthPopover > div:first-child > span:first-child { color: var(--se-ink) !important; font-size: 13px !important; }
@@ -434,7 +434,7 @@ body:not(.light-mode) #sceneDrawingModalOverlay #strokeWidthPopover { box-shadow
   color: var(--se-ink) !important; font-weight: 700 !important;
 }
 #sceneDrawingModalOverlay .stroke-preset-btn:hover { border-color: color-mix(in srgb,var(--se-gold) 45%,var(--se-line)) !important; }
-#sceneDrawingModalOverlay .stroke-preset-btn.active { border-color: transparent !important; background: var(--se-gold-grad) !important; color: var(--se-gold-ink) !important; box-shadow: 0 6px 14px -8px rgba(41,58,130,.8) !important; }
+#sceneDrawingModalOverlay .stroke-preset-btn.active { border-color: transparent !important; background: var(--se-gold-grad) !important; color: var(--se-gold-ink) !important; box-shadow: 0 6px 14px -8px rgba(161,124,59,.8) !important; }
 #sceneDrawingModalOverlay #popoverSlider { accent-color: var(--se-gold) !important; }
 #sceneDrawingModalOverlay #popoverSlider + div { color: var(--se-muted) !important; }
 #sceneDrawingModalOverlay #strokeWidthPopover > div:last-child { border-top: 1px solid var(--se-line) !important; }
@@ -453,7 +453,7 @@ body:not(.light-mode) #sceneDrawingModalOverlay #strokeWidthPopover { box-shadow
 .ssf-card header p { margin:0; max-width:680px; color:var(--text-muted); font-size:12px; line-height:1.6; }
 .ssf-x { flex:0 0 34px; height:34px; border:1px solid var(--border); border-radius:10px; background:transparent; color:var(--text-main); font-size:20px; line-height:1; cursor:pointer; }
 .ssf-body { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr); gap:20px; padding:20px 22px; overflow:auto; }
-.ssf-preview { display:grid; align-content:start; padding:10px; border:1px dashed var(--border); border-radius:12px; background:repeating-conic-gradient(#e6e9f5 0 25%,#f4f6fb 0 50%) 0 0/16px 16px; }
+.ssf-preview { display:grid; align-content:start; padding:10px; border:1px dashed var(--border); border-radius:12px; background:repeating-conic-gradient(#f3f0e8 0 25%,#fbf9f4 0 50%) 0 0/16px 16px; }
 .ssf-canvas { width:100%; height:auto; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.12); }
 .ssf-options { display:grid; gap:12px; align-content:start; }
 .ssf-templates { display:grid; gap:8px; margin:0; padding:0; border:0; min-width:0; }
@@ -471,7 +471,7 @@ body:not(.light-mode) #sceneDrawingModalOverlay #strokeWidthPopover { box-shadow
 .ssf-hint { margin:0; color:var(--text-muted); font-size:11.5px; line-height:1.6; }
 .ssf-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
 .ssf-btn { min-height:40px; padding:0 18px; border:1px solid var(--border); border-radius:11px; background:transparent; color:var(--text-main); font-size:13px; font-weight:700; cursor:pointer; }
-.ssf-primary { border-color:transparent; background:linear-gradient(145deg,#6bcecc 0%,#27377d 100%); color:#f2f4fd; }
+.ssf-primary { border-color:transparent; background:linear-gradient(145deg,#d3ad66 0%,#a07733 100%); color:#fffaf0; }
 @media (max-width:760px) { .ssf-body { grid-template-columns:1fr; } }
 
 /* Hình dạng vùng rừng/đồi cây */
@@ -503,18 +503,18 @@ body:not(.light-mode) #sceneDrawingModalOverlay #strokeWidthPopover { box-shadow
 .scene-direction-modal .sdm-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 6px; }
 .scene-direction-modal .sdm-field > span { font-size: 11.5px; font-weight: 700; color: var(--text-muted, #64748b); }
 .scene-direction-modal .sdm-field input:not([type="range"]) { padding: 9px 11px; border: 1px solid var(--border, #e2e8f0); border-radius: 9px; background: var(--surface-strong, #fff); color: inherit; font: inherit; font-size: 14px; }
-.scene-direction-modal .sdm-field input:focus-visible { outline: 2px solid var(--se-gold, #53c6c4); outline-offset: 1px; }
+.scene-direction-modal .sdm-field input:focus-visible { outline: 2px solid var(--se-gold, #c9a050); outline-offset: 1px; }
 .scene-direction-modal .sdm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
-.scene-direction-modal .sdm-chip { padding: 4px 10px; border: 1px dashed color-mix(in srgb, var(--se-gold, #53c6c4) 55%, transparent); border-radius: 999px; background: transparent; color: var(--text-soft, #334155); font: inherit; font-size: 12px; cursor: pointer; }
-.scene-direction-modal .sdm-chip:hover { border-style: solid; color: var(--se-gold, #2d3e8d); }
+.scene-direction-modal .sdm-chip { padding: 4px 10px; border: 1px dashed color-mix(in srgb, var(--se-gold, #c9a050) 55%, transparent); border-radius: 999px; background: transparent; color: var(--text-soft, #334155); font: inherit; font-size: 12px; cursor: pointer; }
+.scene-direction-modal .sdm-chip:hover { border-style: solid; color: var(--se-gold, #b08a3e); }
 .scene-direction-modal .sdm-row { display: flex; align-items: flex-end; gap: 14px; margin: 4px 0 16px; }
 .scene-direction-modal .sdm-size { flex: 1; margin: 0; }
-.scene-direction-modal .sdm-size input { accent-color: var(--se-gold, #53c6c4); }
+.scene-direction-modal .sdm-size input { accent-color: var(--se-gold, #c9a050); }
 .scene-direction-modal .sdm-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; padding-bottom: 4px; }
 .scene-direction-modal .sdm-foot { display: flex; justify-content: flex-end; gap: 10px; }
 .scene-direction-modal .sdm-btn { padding: 8px 16px; border: 1px solid var(--border, #e2e8f0); border-radius: 9px; background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .scene-direction-modal .sdm-ghost:hover { background: var(--surface-strong, #f1f5f9); }
-.scene-direction-modal .sdm-primary { border-color: transparent; background: linear-gradient(135deg, #92dbda, #53c6c4); color: #0a0d1e; }
+.scene-direction-modal .sdm-primary { border-color: transparent; background: linear-gradient(135deg, #e6c887, #c9a050); color: #2b1d08; }
 
 /* Ô nhập tên nhà / vùng trên thanh chọn */
 #sceneDrawingModalOverlay .scene-area-label { align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; }

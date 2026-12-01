@@ -6,7 +6,7 @@
       const activeThemeIcon = currentTheme === 'light' ? SVGS.MOON : SVGS.SUN;
       targetNode.innerHTML = `
         <div class="nav-user-zone">
-          <div style="width: 2px; height: 32px; background: linear-gradient(to bottom, transparent, rgba(116,209,207,0.35), transparent); margin-right: 4px; margin-left: 8px;"></div>
+          <div style="width: 2px; height: 32px; background: linear-gradient(to bottom, transparent, rgba(216, 180, 109, 0.35), transparent); margin-right: 4px; margin-left: 8px;"></div>
           
           <!-- TOP NOTIFICATION BELL COMPONENT -->
           <div style="position: relative;" id="navNotificationWrapper">
@@ -23,7 +23,7 @@
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--primary);"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                     <span>Thông báo</span>
                   </strong>
-                  <span id="lblNotifUnreadCount" style="font-size: 11px; background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850; padding: 3px 10px; border-radius: 99px; display: none;">0 mới</span>
+                  <span id="lblNotifUnreadCount" style="font-size: 11px; background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850; padding: 3px 10px; border-radius: 99px; display: none;">0 mới</span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 12px;">
                   <button type="button" id="btnNotifSoundToggle" onclick="toggleNotificationSound(event)" aria-label="Bật/tắt âm thanh thông báo" style="background: transparent; border: none; color: var(--primary); padding: 2px; cursor: pointer; display: inline-flex; align-items: center;"></button>

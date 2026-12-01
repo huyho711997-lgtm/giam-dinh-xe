@@ -2,18 +2,18 @@
    (thanh trên, cột hồ sơ bên trái, thẻ nội dung có tab). */
 .results-page {
   --rs-paper:#121e27; --rs-bg:#0e1820; --rs-ink:#f0f2eb; --rs-muted:#a2afaf; --rs-line:#2a3840; --rs-soft:#172730;
-  --rs-gold:#75d1cf; --rs-gold-bg:#28291f; --rs-green:#80c4a6; --rs-red:#e08b8b;
-  --rs-action:#7bd3d2; --rs-action-text:#1e2d29; --rs-shadow:0 10px 32px rgba(0,0,0,.12);
-  --rs-record:#19234f; --rs-record-ink:#edf0fc;
+  --rs-gold:#d0ae76; --rs-gold-bg:#28291f; --rs-green:#80c4a6; --rs-red:#e08b8b;
+  --rs-action:#d0b47e; --rs-action-text:#1e2d29; --rs-shadow:0 10px 32px rgba(0,0,0,.12);
+  --rs-record:#5f4a26; --rs-record-ink:#fff8ea;
   --surface:var(--rs-paper); --surface-soft:var(--rs-soft); --text-main:var(--rs-ink);
   --text-soft:var(--rs-muted); --text-muted:var(--rs-muted); --border:var(--rs-line); --primary:var(--rs-gold);
   color:var(--rs-ink);
 }
 body.light-mode .results-page {
-  --rs-paper:#fcfcfe; --rs-bg:#edeff7; --rs-ink:#30332f; --rs-muted:#77776d; --rs-line:#c9eded; --rs-soft:#edeff7;
-  --rs-gold:#293a82; --rs-gold-bg:#dfe4f9; --rs-green:#28765e; --rs-red:#b04a4a;
-  --rs-action:#23316f; --rs-action-text:#f2f4fd; --rs-shadow:0 8px 30px rgba(17,24,55,.04);
-  --rs-record:#293a82; --rs-record-ink:#f2f4fd;
+  --rs-paper:#fffefb; --rs-bg:#f7f4ed; --rs-ink:#30332f; --rs-muted:#77776d; --rs-line:#e7e3d9; --rs-soft:#f7f4ed;
+  --rs-gold:#a17c3b; --rs-gold-bg:#fff3d9; --rs-green:#28765e; --rs-red:#b04a4a;
+  --rs-action:#8a6a32; --rs-action-text:#fffaf0; --rs-shadow:0 8px 30px rgba(62,51,31,.04);
+  --rs-record:#a17c3b; --rs-record-ink:#fffaf0;
 }
 /* Toàn màn hình: phủ kín cửa sổ như form chỉnh sửa hồ sơ bồi thường. */
 body:has(.results-page) { overflow:hidden; }

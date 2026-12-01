@@ -8,7 +8,7 @@
         <div class="login-wrapper">
           <section class="login-visual">
             <div class="login-brand">
-              <div class="nav-logo" style="background: rgba(116,209,207,0.12); border: 1px solid rgba(116,209,207,0.3); border-radius: 12px; width: 42px; height: 42px; display: grid; place-items: center;">
+              <div class="nav-logo" style="background: rgba(216,180,109,0.12); border: 1px solid rgba(216,180,109,0.3); border-radius: 12px; width: 42px; height: 42px; display: grid; place-items: center;">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" style="color: var(--primary);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-5"/></svg>
               </div>
               <span>TASCO DLK</span>

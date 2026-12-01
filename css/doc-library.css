@@ -1,16 +1,16 @@
 /* Thư viện tài liệu nghiệp vụ (js/features/ai/library-ui.js): danh sách, nạp tài liệu, xem đoạn trích dẫn. */
 .dlib-overlay {
-  --dl-paper:#fcfcfe; --dl-soft:#edeff7; --dl-ink:#30332f; --dl-muted:#77776d; --dl-line:#c9eded; --dl-gold:#263578;
-  --dl-action:#23316f; --dl-action-hover:#1c285a; --dl-action-text:#f2f4fd; --dl-ok:#16804c; --dl-ok-soft:#ebf7f0; --dl-warn:#a15c07; --dl-warn-soft:#e9ecfb; --dl-bad:#b42318; --dl-bad-soft:#fef3f2;
-  position:fixed; inset:0; z-index:100020; display:grid; place-items:center; padding:20px; background:rgba(8,12,26,.46); backdrop-filter:blur(6px);
+  --dl-paper:#fffefb; --dl-soft:#f7f4ed; --dl-ink:#30332f; --dl-muted:#77776d; --dl-line:#e7e3d9; --dl-gold:#ad761d;
+  --dl-action:#8a6a32; --dl-action-hover:#725526; --dl-action-text:#fffaf0; --dl-ok:#16804c; --dl-ok-soft:#ebf7f0; --dl-warn:#a15c07; --dl-warn-soft:#fff6e5; --dl-bad:#b42318; --dl-bad-soft:#fef3f2;
+  position:fixed; inset:0; z-index:100020; display:grid; place-items:center; padding:20px; background:rgba(28,24,16,.46); backdrop-filter:blur(6px);
   color:var(--dl-ink); font-family:'Plus Jakarta Sans',system-ui,sans-serif;
 }
 body:not(.light-mode) .dlib-overlay {
-  --dl-paper:#121e27; --dl-soft:#172730; --dl-ink:#f0f2eb; --dl-muted:#a2afaf; --dl-line:#2a3d46; --dl-gold:#83d6d4;
-  --dl-action:#7bd3d2; --dl-action-hover:#94dbda; --dl-action-text:#1e2d29; --dl-ok:#86d9ad; --dl-ok-soft:#183428; --dl-warn:#f0c46e; --dl-warn-soft:#0d1228; --dl-bad:#f4a199; --dl-bad-soft:#2f1f20; background:rgba(4,10,14,.62);
+  --dl-paper:#121e27; --dl-soft:#172730; --dl-ink:#f0f2eb; --dl-muted:#a2afaf; --dl-line:#2a3d46; --dl-gold:#e0bb78;
+  --dl-action:#d0b47e; --dl-action-hover:#e1c78e; --dl-action-text:#1e2d29; --dl-ok:#86d9ad; --dl-ok-soft:#183428; --dl-warn:#f0c46e; --dl-warn-soft:#2e2716; --dl-bad:#f4a199; --dl-bad-soft:#2f1f20; background:rgba(4,10,14,.62);
 }
 .dlib-overlay * { box-sizing:border-box; }
-.dlib-panel { display:flex; flex-direction:column; width:min(920px,100%); max-height:min(860px,calc(100dvh - 40px)); overflow:hidden; border:1px solid var(--dl-line); border-radius:18px; background:var(--dl-paper); box-shadow:0 32px 80px rgba(7,10,23,.28); }
+.dlib-panel { display:flex; flex-direction:column; width:min(920px,100%); max-height:min(860px,calc(100dvh - 40px)); overflow:hidden; border:1px solid var(--dl-line); border-radius:18px; background:var(--dl-paper); box-shadow:0 32px 80px rgba(28,22,10,.28); }
 .dlib-panel--small { width:min(640px,100%); }
 .dlib-head { display:flex; align-items:flex-start; gap:12px; padding:16px 20px; border-bottom:1px solid var(--dl-line); }
 .dlib-head > div { flex:1; min-width:0; }

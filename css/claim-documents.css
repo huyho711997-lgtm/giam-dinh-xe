@@ -5,8 +5,8 @@
 .claim-documents {
   --cd-radius: 12px;
   --cd-danger: #b42318; --cd-danger-soft: #fef3f2; --cd-danger-line: #f3cbc6;
-  --cd-shadow: 0 1px 2px rgba(13,19,43,.05);
-  --cd-shadow-hover: 0 10px 26px rgba(19,26,59,.10), 0 2px 6px rgba(19,26,59,.05);
+  --cd-shadow: 0 1px 2px rgba(48,40,24,.05);
+  --cd-shadow-hover: 0 10px 26px rgba(76,58,24,.10), 0 2px 6px rgba(76,58,24,.05);
   --cd-shimmer: color-mix(in srgb, var(--ce-line) 55%, transparent);
   position: relative;
   background: var(--ce-paper);

@@ -6,8 +6,8 @@
 .cx-table .cx-actions, .cx-table th.cx-actions { text-align:center; width:92px; white-space:nowrap; }
 .cx-row { transition:background .15s; } .cx-row:hover { background:var(--ton-soft); }
 .cx-status { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:99px; font-size:10.5px; white-space:nowrap; }
-.cx-status--wait { --t:#253477; } .cx-status--done { --t:var(--ton-green); }
-body:not(.light-mode) .cx-status--wait { --t:#6ececd; }
+.cx-status--wait { --t:#a9821f; } .cx-status--done { --t:var(--ton-green); }
+body:not(.light-mode) .cx-status--wait { --t:#e0b25c; }
 .cx-plate { display:flex; align-items:center; gap:7px; color:var(--ton-gold); } .cx-plate b { color:var(--ton-ink); font-size:13px; font-weight:800; letter-spacing:.01em; }
 .cx-hsbt { display:flex; align-items:center; gap:6px; } .cx-code { margin-top:0; max-width:170px; }
 .cx-icon-btn { display:grid; place-items:center; width:26px; height:26px; border:1px solid var(--ton-line); border-radius:8px; background:var(--ton-paper); color:var(--ton-muted); cursor:pointer; transition:color .15s, border-color .15s; }
