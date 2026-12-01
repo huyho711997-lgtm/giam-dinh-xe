@@ -250,10 +250,12 @@
       return viaGemini(parts, signal);
     }
   }
+  let failedUrls = [];   // ảnh không mở được ở lần đọc gần nhất → không đánh dấu "đã đọc" để lần sau thử lại
   async function readDocuments(urls) {
     const parts = [{text: PROMPT}];
+    failedUrls = [];
     for (const [index, url] of urls.entries()) {
-      try { parts.push({text: 'Ảnh ' + (index + 1)}, {inlineData: {mimeType: 'image/jpeg', data: await loadImage(url)}}); } catch (_) { /* bỏ qua ảnh lỗi */ }
+      try { parts.push({text: 'Ảnh ' + (index + 1)}, {inlineData: {mimeType: 'image/jpeg', data: await loadImage(url)}}); } catch (_) { failedUrls.push(url); /* bỏ qua ảnh lỗi */ }
     }
     if (parts.length < 2) throw new Error('Không mở được ảnh giấy tờ để đọc.');
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 150000), pref = loadOcrPref();
@@ -273,6 +275,38 @@
     return docs;
   }
 
+  // ---- Đọc gia tăng: mỗi ảnh có khóa riêng; chỉ ảnh MỚI (chưa đọc) mới gửi cho AI, kết quả cũ được giữ nguyên ----
+  const urlKey = url => signature([url]);
+  const savedDocs = read => Array.isArray(read?.docs) ? read.docs : Object.values(read?.docs || {});
+  // Trả {mode: 'full' | 'partial' | 'none', fresh: [url cần đọc], kept: [doc giữ lại], srcs: [khóa ảnh đã đọc]}.
+  function planOcr(read, urls) {
+    const keys = urls.map(urlKey), docs = savedDocs(read);
+    if (!read || !(read.sig || Array.isArray(read.srcs))) return {mode: 'full', fresh: urls, kept: [], srcs: []};
+    let srcs = Array.isArray(read.srcs) ? read.srcs.slice() : null;
+    let withSrc = docs;
+    if (!srcs) {
+      // Dữ liệu cũ chưa có khóa ảnh: chỉ suy ra được khi tập ảnh không đổi; nếu đã đổi thì đọc lại một lần để chuẩn hóa.
+      if (read.sig !== signature(urls)) return {mode: 'full', fresh: urls, kept: [], srcs: []};
+      srcs = keys.slice();
+      withSrc = docs.map(doc => ({...doc, src: doc.src || (Number(doc.anh) > 0 ? keys[Number(doc.anh) - 1] : '')}));
+    }
+    const kept = withSrc.filter(doc => doc.src && keys.includes(doc.src));
+    const fresh = urls.filter((url, index) => !srcs.includes(keys[index]));
+    return {mode: fresh.length ? 'partial' : 'none', fresh, kept, srcs: srcs.filter(key => keys.includes(key))};
+  }
+  // Gộp doc mới đọc (anh = số thứ tự trong danh sách ảnh vừa gửi) với doc giữ lại; đánh lại số ảnh theo danh sách hiện tại.
+  function mergeOcrDocs(kept, fresh, freshUrls, urls) {
+    const keys = urls.map(urlKey);
+    const added = (fresh || []).map(doc => {
+      const src = Number(doc.anh) > 0 && freshUrls[Number(doc.anh) - 1] ? urlKey(freshUrls[Number(doc.anh) - 1]) : '';
+      return {...doc, src};
+    });
+    return [...kept, ...added].map(doc => {
+      const at = doc.src ? keys.indexOf(doc.src) : -1;
+      return {...doc, anh: at >= 0 ? at + 1 : Number(doc.anh) || 0};
+    }).sort((a, b) => (a.anh || 99) - (b.anh || 99));
+  }
+
   // ---- Kiểm tra thông tin OCR: ảnh giấy tờ bên trái, thông tin AI đọc được bên phải ----
   const DOC_TYPES = {cavet: 'Đăng ký xe (cà vẹt)', gplx: 'Giấy phép lái xe', cccd: 'CCCD', dangkiem: 'Đăng kiểm', gcnbaohiem: 'GCN bảo hiểm', khac: 'Giấy tờ khác'};
   const DOC_FIELDS = [['ho_ten', 'Họ tên'], ['dia_chi', 'Địa chỉ'], ['sdt', 'SĐT'], ['bien_so', 'Biển số'], ['so_khung', 'Số khung'], ['so_may', 'Số máy'], ['nhan_hieu', 'Nhãn hiệu'], ['so_loai', 'Số loại'], ['ten_xe', 'Tên xe'], ['loai_xe', 'Loại xe'], ['nam_sx', 'Năm SX'], ['so_cho', 'Số chỗ'], ['trong_tai', 'Trọng tải'],
@@ -282,6 +316,7 @@
   function slimDocs(docs) {
     return (docs || []).slice(0, 20).map(doc => {
       const out = {anh: Math.max(0, Math.min(99, parseInt(doc.anh, 10) || 0)), loai: clean(doc.loai)};
+      if (doc.src) out.src = String(doc.src).slice(0, 24); // khóa ảnh nguồn: để lần sau chỉ đọc ảnh mới
       DOC_FIELDS.forEach(([key]) => {
         if (key === 'pham_vi') { const list = (Array.isArray(doc.pham_vi) ? doc.pham_vi : []).map(clean).filter(Boolean).slice(0, 6); if (list.length) out.pham_vi = list; }
         else { const value = clean(doc[key]); if (value) out[key] = key === 'tu_ngay' || key === 'den_ngay' ? dateText(value) : value; }
@@ -552,14 +587,22 @@
     if (running || !ref || !urls.length) return;
     const node = caseNode();
     if (!force && (node.thongTinGiayTo?.sig === sig || attempted.has(sig))) return;
-    attempted.add(sig); running = true; setStatus('Đang đọc ' + urls.length + ' ảnh giấy tờ bằng AI (' + prefLabel(loadOcrPref(), ocrEntries()) + ')…', true);
+    const read = node.thongTinGiayTo, plan = force ? {mode: 'full', fresh: urls, kept: [], srcs: []} : planOcr(read, urls);
+    attempted.add(sig); running = true;
+    setStatus(plan.mode === 'none' ? 'Đang cập nhật danh sách giấy tờ…' : 'Đang đọc ' + plan.fresh.length + (plan.mode === 'partial' ? ' ảnh giấy tờ mới' : ' ảnh giấy tờ') + ' bằng AI (' + prefLabel(loadOcrPref(), ocrEntries()) + ')…', true);
     try {
-      const docs = await readDocuments(urls), fields = mapDocs(docs);
-      await ref.update({thongTinGiayTo: {sig, at: Date.now(), truong: fields, docs: slimDocs(docs), model: clean(usedModel)}});
+      let fresh = [], model = clean(read?.model);
+      if (plan.mode !== 'none') { fresh = await readDocuments(plan.fresh); model = clean(usedModel) || model; }
+      const failed = new Set(failedUrls.map(urlKey));
+      const merged = mergeOcrDocs(plan.kept, fresh, plan.fresh, urls), fields = mapDocs(merged);
+      const srcs = [...new Set([...plan.srcs, ...plan.fresh.map(urlKey).filter(key => !failed.has(key))])];
+      // Ảnh lỗi chưa đọc được → không ghi sig khớp để lần sau thử lại đúng các ảnh đó.
+      await ref.update({thongTinGiayTo: {sig: failed.size ? '' : sig, srcs, at: Date.now(), truong: fields, docs: slimDocs(merged), model}});
       if (force && node.thongTinTaiNan) { // đọc lại: giá trị mới của OCR thay cho chỉnh sửa tay cũ
         const saved = {...node.thongTinTaiNan}; KEYS.forEach(key => { if (fields[key]) delete saved[key]; });
         await ref.child('thongTinTaiNan').set(Object.keys(saved).length ? saved : null);
       }
+      if (failed.size) attempted.delete(sig);
       toast('Đã đọc giấy tờ và điền vào thông báo tai nạn.');
     } catch (error) {
       setStatus(error.message, false); toast(error.message, 'warning');
@@ -636,5 +679,5 @@
   function autoRun() { if (documentUrls().length) setTimeout(() => run(false), 300); }
 
   Object.assign(window, {accidentNoticeRun: run, accidentNoticeCheck: openCheck, accidentNoticeOcrSettings: openOcrSettings, accidentNoticeSave: () => save(false), accidentNoticeDownload: download, accidentNoticeTouch: touch});
-  window.AccidentNotice = {parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, checkEntries, applyOcrEdits, viewTransform, slimDocs, renderOcrSettings, normalizeOcrPref, prefLabel, autoRun, KEYS};
+  window.AccidentNotice = {planOcr, mergeOcrDocs, urlKey, parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, checkEntries, applyOcrEdits, viewTransform, slimDocs, renderOcrSettings, normalizeOcrPref, prefLabel, autoRun, KEYS};
 })();

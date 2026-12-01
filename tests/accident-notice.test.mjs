@@ -263,3 +263,43 @@ test('dữ liệu OCR cũ "HÃNG / MODEL" được tách lại, ưu tiên tên x
   const d = api.buildData(node); assert.equal(d.hieuLoai, 'VINFAST'); assert.equal(d.tenXe, 'LIMO GREEN N7TP01');
   const own = api.buildData({thongTinTaiNan: {hieuLoai: 'A / B', tenXe: 'Xe riêng'}}); assert.equal(own.hieuLoai, 'A / B'); assert.equal(own.tenXe, 'Xe riêng');
 });
+
+// ---- Đọc gia tăng: thêm/đổi một giấy tờ không được đọc lại toàn bộ ----
+test('OCR gia tăng: thêm 1 ảnh mới chỉ đọc ảnh đó, giữ kết quả cũ', () => {
+  const an = load();
+  const urls = ['u/cavet.jpg', 'u/gplx.jpg'];
+  const k = urls.map(an.urlKey);
+  const read = {sig: 'x', srcs: k, docs: [{anh: 1, loai: 'cavet', ho_ten: 'A', src: k[0]}, {anh: 2, loai: 'gplx', ho_ten: 'B', src: k[1]}]};
+  const next = [...urls, 'u/dangkiem.jpg'];
+  const plan = an.planOcr(read, next);
+  assert.equal(plan.mode, 'partial');
+  assert.deepEqual([...plan.fresh], ['u/dangkiem.jpg']);
+  assert.equal(plan.kept.length, 2);
+  const merged = an.mergeOcrDocs(plan.kept, [{anh: 1, loai: 'dangkiem', so_giay: 'XA1'}], plan.fresh, next);
+  assert.deepEqual(JSON.parse(JSON.stringify(merged.map(d => [d.loai, d.anh]))), [['cavet', 1], ['gplx', 2], ['dangkiem', 3]]);
+  assert.equal(merged[2].src, an.urlKey('u/dangkiem.jpg'));
+});
+
+test('OCR gia tăng: xóa ảnh thì bỏ kết quả của ảnh đó, không đọc lại; đổi thứ tự thì đánh lại số ảnh', () => {
+  const an = load(), urls = ['a', 'b', 'c'], k = urls.map(an.urlKey);
+  const read = {sig: 'x', srcs: k, docs: urls.map((u, i) => ({anh: i + 1, loai: 'khac', ho_ten: u, src: k[i]}))};
+  const removed = an.planOcr(read, ['a', 'c']);
+  assert.equal(removed.mode, 'none');
+  assert.deepEqual(removed.kept.map(d => d.ho_ten), ['a', 'c']);
+  const reordered = an.mergeOcrDocs(an.planOcr(read, ['c', 'a', 'b']).kept, [], [], ['c', 'a', 'b']);
+  assert.deepEqual(JSON.parse(JSON.stringify(reordered.map(d => [d.ho_ten, d.anh]))), [['c', 1], ['a', 2], ['b', 3]]);
+});
+
+test('OCR gia tăng: dữ liệu cũ chưa có khóa ảnh được suy ra khi tập ảnh không đổi, đổi thì đọc lại một lần', () => {
+  const an = load(), urls = ['a', 'b'];
+  const legacy = {sig: 'S', docs: [{anh: 1, loai: 'cavet'}, {anh: 2, loai: 'gplx'}]};
+  assert.equal(an.planOcr(legacy, urls).mode, 'full', 'sig không khớp tập ảnh hiện tại → đọc lại một lần');
+  assert.equal(an.planOcr(null, urls).mode, 'full');
+  assert.equal(an.planOcr({srcs: urls.map(an.urlKey), docs: []}, urls).mode, 'none');
+});
+
+test('OCR gia tăng: ảnh lỗi không được đánh dấu đã đọc (chỉ chứa trong srcs khi đọc thành công)', () => {
+  const src = fs.readFileSync('js/features/documents/accident-notice.js', 'utf8');
+  assert.match(src, /filter\(key => !failed\.has\(key\)\)/);
+  assert.match(src, /sig: failed\.size \? '' : sig/);
+});
