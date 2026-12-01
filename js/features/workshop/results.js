@@ -192,7 +192,7 @@
       const creatorName = node.nguoiTao?.tenHienThi || node.nguoiTao?.email || 'Hồ sơ trước phiên bản mới';
       const creatorMeta = [node.nguoiTao?.chucDanh, node.nguoiTao?.donVi].filter(Boolean).join(' · ');
       const createdAt = formatCaseTimestamp(node.createdAt);
-      const statusText = node.trangThai || STATUS_PENDING;
+      const statusText = node.trangThai === STATUS_COMPLETED ? 'Đã giám định' : 'Chờ giám định';
       const statusDone = node.trangThai === STATUS_COMPLETED;
       const fact = (label, value, extra = '') => `<div><dt>${label}</dt><dd>${value}${extra}</dd></div>`;
       const intake = node.thongTinVuTonThat || null;

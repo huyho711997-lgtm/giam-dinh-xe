@@ -31,9 +31,12 @@
         const shouldForceReadOnlyResultView = currentViewFlag === 'result';
         const isCaseLockedByGarageSubmission = localActiveCaseNode.trangThai === STATUS_COMPLETED;
 
-        if (shouldForceReadOnlyResultView || isCaseLockedByGarageSubmission) {
+        if (shouldForceReadOnlyResultView) {
           garagePortalMounted = false;
-          renderPortalResultReadOnlyView(shouldForceReadOnlyResultView ? 'result' : 'garage-locked');
+          renderPortalResultReadOnlyView('result');
+        } else if (isCaseLockedByGarageSubmission) {
+          garagePortalMounted = false;
+          renderErrorLayoutState('Hồ sơ đã hoàn thành. Liên kết chụp ảnh đã bị khóa; vui lòng liên hệ giám định viên nếu cần hỗ trợ.');
         } else if (garagePortalMounted && document.querySelector('[data-garage-portal="active"]')) {
           refreshGarageProgressUI();
           refreshAllEvidenceCardsFromState();

@@ -158,6 +158,13 @@ test('cổng gara (chưa đăng nhập) giữ nguyên hành vi hiện có', () =
   assert.equal(canWrite(null, 'users/gdv1/profile/role', 'Admin', DB), false);
 });
 
+test('garage chưa đăng nhập không thể sửa ảnh hoặc trạng thái sau khi hoàn thành', () => {
+  const db = {...DB, cases:{k1:{trangThai:'Đã điền',hinhAnh:['old'],hangMucYeuCauAnh:[{tenHangMuc:'A'}]}}};
+  assert.equal(canWrite(null, 'cases/k1/hinhAnh', ['new'], db), false);
+  assert.equal(canWrite(null, 'cases/k1/hangMucYeuCauAnh', [], db), false);
+  assert.equal(canWrite(null, 'cases/k1/trangThai', 'Chờ điền', db), false);
+});
+
 test('contact_directory: ghi theo quyền Thêm / Sửa / Xóa của từng người dùng', () => {
   const rec = {hoTen: 'Võ Hoàng Việt', maNv: 'TIC2125', sdt: '0981236966', email: 'viet.vh@baohiemtasco.vn', updatedAt: 1};
   const perm = contacts => profile('Giám định viên', {permissions: {contacts}});

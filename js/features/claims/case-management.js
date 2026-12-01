@@ -387,6 +387,10 @@
     /****************************************************
      * PARALLEL ASYNC STREAM CORE PROCESSING UPLOADER
      ****************************************************/
+    function caseStatusAfterEdit(caseEntity) {
+      return caseEntity?.trangThai === STATUS_COMPLETED ? STATUS_COMPLETED : STATUS_PENDING;
+    }
+
     async function pipelineTriggerCaseCreationFlow() {
       const plateInputVal = document.getElementById('txtPlateNumber').value.trim();
       const garageInputVal = document.getElementById('txtGaragePartner').value.trim();
@@ -428,11 +432,8 @@
               };
             });
 
-          // Re-evaluate completed status
-          const totalReq = requestedEvidenceNodes.length;
-          const completedReq = requestedEvidenceNodes.filter(item => normalizeEvidenceImageUrls(item).length > 0).length;
-          const isCaseDone = totalReq > 0 && completedReq === totalReq;
-          const newStatus = isCaseDone ? STATUS_COMPLETED : STATUS_PENDING;
+          // Việc chỉnh sửa không tự hoàn thành hoặc mở lại liên kết sau khi Garage đã gửi.
+          const newStatus = caseStatusAfterEdit(caseEntity);
 
           let existingOcrItems = caseEntity && caseEntity.ocrExtractedItems ? caseEntity.ocrExtractedItems : [];
           if (existingOcrItems && !Array.isArray(existingOcrItems)) {
