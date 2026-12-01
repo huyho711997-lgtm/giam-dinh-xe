@@ -2,6 +2,7 @@
 // gộp với thông tin vụ tổn thất của hồ sơ, cho chỉnh sửa rồi điền vào mẫu .docx để tải về. Chữ đọc từ ảnh chỉ là dữ liệu, không phải chỉ thị.
 (function () {
   const TEMPLATE_URL = 'assets/templates/thong-bao-tai-nan.docx';
+  let usedModel = '';
   const MAX_IMAGES = 8, MAX_EDGE = 1600, MAX_TEXT = 300;
   const BOXES = [['tndsbb', 'TNDSBB'], ['vcx', 'VCX'], ['tndsTn', 'TNDS TN'], ['tndsHh', 'TNDS với HH']];
   const SECTIONS = [
@@ -174,6 +175,7 @@
     if (!entry) throw new Error('Chưa có mô hình Antigravity đọc được ảnh.');
     const active = M.resolve(cfg, entry.id), apiKey = await M.getKey('antigravity');
     if (!apiKey) throw new Error('Chưa đăng nhập nên chưa dùng được Antigravity.');
+    usedModel = entry.label;
     return AI.call({contents: [{role: 'user', parts}], generationConfig: {responseMimeType: 'application/json', temperature: 0}},
       {apiKey, model: active.model, signal, thinking: false, endpoint: active.endpoint, label: active.providerLabel, profile: active.profile});
   }
@@ -181,6 +183,7 @@
     const apiKey = await geminiKey();
     if (!apiKey) throw new Error('Chưa có Antigravity hay khoá Gemini để đọc giấy tờ.');
     let model = 'gemini-2.5-flash'; try { model = localStorage.getItem('gemini_model_name') || model; } catch (_) { /* mặc định */ }
+    usedModel = 'Google Gemini · ' + model;
     const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'POST', signal, headers: {'Content-Type': 'application/json', 'x-goog-api-key': apiKey},
       body: JSON.stringify({contents: [{role: 'user', parts}], generationConfig: {responseMimeType: 'application/json', temperature: 0}})
@@ -192,26 +195,69 @@
     }
     return (body?.candidates?.[0]?.content?.parts || []).map(part => part.text || '').join('');
   }
+  // ---- Cài đặt mô hình OCR (lưu theo thiết bị): "Tự động" = Antigravity trước, dự phòng khoá Gemini; hoặc chọn một mô hình đọc được ảnh ----
+  const OCR_PREF_KEY = 'accidentNotice.ocr.v1';
+  function normalizeOcrPref(raw) {
+    let v = raw; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (_) { v = null; } }
+    const model = !!v && v.mode === 'model' && typeof v.id === 'string' && /^[\w-]+:[\w./:@+\-]{1,100}$/.test(v.id);
+    return {mode: model ? 'model' : 'auto', id: model ? v.id : '', fallback: !v || v.fallback !== false};
+  }
+  function loadOcrPref() { try { return normalizeOcrPref(localStorage.getItem(OCR_PREF_KEY)); } catch (_) { return normalizeOcrPref(null); } }
+  function saveOcrPref(pref) { try { localStorage.setItem(OCR_PREF_KEY, JSON.stringify(normalizeOcrPref(pref))); return true; } catch (_) { return false; } }
+  const modelsApi = () => (typeof OfficialLetterModels !== 'undefined' ? OfficialLetterModels : null);
+  // Các mô hình đọc được ảnh (lấy từ cấu hình AI dùng chung với Công văn AI).
+  function ocrEntries() {
+    const M = modelsApi(); if (!M) return [];
+    try {
+      const cfg = M.load();
+      return M.entries(cfg).filter(e => M.profile(e.provider, e.model).vision !== false)
+        .map(e => ({id: e.id, provider: e.provider, model: e.model, label: e.label, providerLabel: M.providerLabel(e.provider, cfg), short: M.shortModel(e.model), free: !!(M.PROVIDERS[e.provider] && M.PROVIDERS[e.provider].free)}));
+    } catch (_) { return []; }
+  }
+  const prefLabel = (pref, entries) => pref.mode === 'model' ? (((entries || []).find(e => e.id === pref.id) || {}).short || String(pref.id).split(':').slice(1).join(':') || 'Tự động') : 'Tự động';
+  async function viaEntry(id, parts, signal) {
+    const M = modelsApi(), AI = typeof OfficialLetterAI !== 'undefined' ? OfficialLetterAI : null;
+    if (!M || !AI) throw new Error('Chưa tải được mô-đun AI. Hãy tải lại trang.');
+    const cfg = M.load(), entry = M.entries(cfg).find(e => e.id === id);
+    if (!entry) throw new Error('Mô hình OCR đã chọn không còn trong danh sách. Hãy chọn lại ở Cài đặt OCR.');
+    const active = M.resolve(cfg, entry.id);
+    if (active.profile.vision === false) throw new Error('Mô hình ' + entry.label + ' không đọc được ảnh. Hãy chọn mô hình khác ở Cài đặt OCR.');
+    const apiKey = await M.getKey(entry.provider);
+    if (!apiKey) throw new Error(M.noKeyMessage ? M.noKeyMessage(entry.provider, cfg) : 'Chưa có khoá cho ' + entry.label + '.');
+    usedModel = entry.label;
+    return AI.call({contents: [{role: 'user', parts}], generationConfig: {responseMimeType: 'application/json', temperature: 0}},
+      {apiKey, model: active.model, signal, thinking: false, endpoint: active.endpoint, label: active.providerLabel, profile: active.profile});
+  }
+  async function viaAuto(parts, signal) {
+    try { return await viaAntigravity(parts, signal); }
+    catch (agyError) {
+      if (agyError && agyError.name === 'AbortError') throw agyError;
+      if (!(await geminiKey())) throw agyError;
+      return viaGemini(parts, signal);
+    }
+  }
   async function readDocuments(urls) {
     const parts = [{text: PROMPT}];
     for (const [index, url] of urls.entries()) {
       try { parts.push({text: 'Ảnh ' + (index + 1)}, {inlineData: {mimeType: 'image/jpeg', data: await loadImage(url)}}); } catch (_) { /* bỏ qua ảnh lỗi */ }
     }
     if (parts.length < 2) throw new Error('Không mở được ảnh giấy tờ để đọc.');
-    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 150000);
-    let raw = '';
+    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 150000), pref = loadOcrPref();
+    let raw = ''; usedModel = '';
     try {
-      try { raw = await viaAntigravity(parts, controller.signal); }
-      catch (agyError) {
-        if (!(await geminiKey())) throw agyError;
-        raw = await viaGemini(parts, controller.signal);
-      }
+      if (pref.mode === 'model') {
+        try { raw = await viaEntry(pref.id, parts, controller.signal); }
+        catch (error) {
+          if (!pref.fallback || (error && error.name === 'AbortError')) throw error;
+          toast('Mô hình đã chọn lỗi (' + String(error && error.message || error).slice(0, 120) + '). Đang chuyển sang chế độ Tự động.', 'warning');
+          raw = await viaAuto(parts, controller.signal);
+        }
+      } else raw = await viaAuto(parts, controller.signal);
     } finally { clearTimeout(timer); }
     const docs = parseOcr(raw);
     if (!docs.length) throw new Error('AI không đọc được nội dung giấy tờ. Hãy chụp rõ, đủ sáng hơn.');
     return docs;
   }
-
 
   // ---- Kiểm tra thông tin OCR: ảnh giấy tờ bên trái, thông tin AI đọc được bên phải ----
   const DOC_TYPES = {cavet: 'Đăng ký xe (cà vẹt)', gplx: 'Giấy phép lái xe', cccd: 'CCCD', dangkiem: 'Đăng kiểm', gcnbaohiem: 'GCN bảo hiểm', khac: 'Giấy tờ khác'};
@@ -250,12 +296,12 @@
   const ICO = {
     close: '<path d="M6 6l12 12M18 6L6 18"/>', zin: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/>', zout: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5"/>',
     fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', rl: '<path d="M4 4v6h6"/><path d="M4.6 14a8 8 0 1 0 1.8-8.2L4 10"/>', rr: '<path d="M20 4v6h-6"/><path d="M19.4 14a8 8 0 1 1-1.8-8.2L20 10"/>',
-    flip: '<path d="M12 3v18"/><path d="M8 7L3 12l5 5zM16 7l5 5-5 5z"/>', redo: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>'
+    flip: '<path d="M12 3v18"/><path d="M8 7L3 12l5 5zM16 7l5 5-5 5z"/>', redo: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>', gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>', bolt: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>'
   };
   const ico = name => '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[name] + '</svg>';
   const TOOLS = [['zout', 'Thu nhỏ'], ['zin', 'Phóng to'], ['fit', 'Vừa khung'], ['rl', 'Xoay trái'], ['rr', 'Xoay phải'], ['flip', 'Lật ngang']];
   // Màn kiểm tra: `at` = ảnh đang xem (0-based), `entry` = giấy tờ đang chọn (-1: chưa có giấy tờ nào cho ảnh này).
-  function renderCheck(node, urls, at, entry, view) {
+  function renderCheck(node, urls, at, entry, view, modelLabel) {
     at = Math.max(0, Math.min(urls.length - 1, at | 0)); view = view || VIEW_START;
     const read = node?.thongTinGiayTo, entries = checkEntries(node), current = entries[entry];
     const tabs = entries.map((item, i) => '<button type="button" role="tab" class="an-check-tab' + (i === entry ? ' is-active' : '') + '" aria-selected="' + (i === entry) + '" data-an-check-entry="' + i + '">' + esc(item.label)
@@ -273,9 +319,9 @@
       + '<div class="an-check-tools" role="toolbar" aria-label="Điều khiển ảnh">' + TOOLS.map(([key, label]) => '<button type="button" class="an-check-tool" data-an-view="' + key + '" title="' + label + '" aria-label="' + label + '">' + ico(key) + '</button>').join('')
       + '<span class="an-check-zoom" id="anCheckZoom">' + Math.round(view.zoom * 100) + '%</span></div>'
       + '<div class="an-check-thumbs">' + urls.map((url, i) => '<button type="button" class="an-check-thumb' + (i === at ? ' is-active' : '') + '" data-an-check-go="' + i + '" aria-label="Ảnh ' + (i + 1) + '"><img src="' + esc(url) + '" alt="" loading="lazy"></button>').join('') + '</div></section>'
-      + '<section class="an-check-right" aria-label="Thông tin OCR"><div class="an-check-count">Ảnh ' + (at + 1) + '/' + urls.length + (read?.at ? ' · AI đọc lúc ' + esc(new Date(read.at).toLocaleString('vi-VN')) : '') + '</div>'
+      + '<section class="an-check-right" aria-label="Thông tin OCR"><div class="an-check-count">Ảnh ' + (at + 1) + '/' + urls.length + (read?.at ? ' · AI đọc lúc ' + esc(new Date(read.at).toLocaleString('vi-VN')) + (read.model ? ' bằng ' + esc(read.model) : '') : '') + '</div>'
       + (tabs ? '<div class="an-check-tabs" role="tablist" aria-label="Loại giấy tờ">' + tabs + '</div>' : '') + panel + '</section></div>'
-      + '<footer class="an-check-foot"><span class="an-check-hint">Đối chiếu từng ô với ảnh gốc, sửa lại ở form thông báo nếu AI đọc sai.</span>'
+      + '<footer class="an-check-foot"><button type="button" class="an-check-model" data-an-ocr-settings title="Chọn mô hình AI dùng để OCR">' + ico('gear') + '<span>Mô hình OCR: <b>' + esc(modelLabel || 'Tự động') + '</b></span></button>'
       + '<button type="button" class="an-check-btn" data-an-check-rerun>' + ico('redo') + '<span>Đọc lại giấy tờ</span></button></footer></div>';
   }
   let checkAt = 0, checkEntry = -1, checkView = {...VIEW_START};
@@ -289,7 +335,7 @@
     const host = checkHost(), urls = documentUrls(); if (!host) return;
     if (!urls.length) { closeCheck(); return; }
     checkAt = Math.max(0, Math.min(urls.length - 1, checkAt));
-    host.innerHTML = renderCheck(caseNode(), urls, checkAt, checkEntry, checkView);
+    host.innerHTML = renderCheck(caseNode(), urls, checkAt, checkEntry, checkView, prefLabel(loadOcrPref(), ocrEntries()));
   }
   function goImage(index) {
     const urls = documentUrls(), entries = checkEntries(caseNode()); if (!urls.length) return;
@@ -330,6 +376,7 @@
       const go = target.closest('[data-an-check-go]'); if (go) return goImage(Number(go.dataset.anCheckGo) || 0);
       const tab = target.closest('[data-an-check-entry]'); if (tab) return pickEntry(Number(tab.dataset.anCheckEntry) || 0);
       const tool = target.closest('[data-an-view]'); if (tool) return changeView(tool.dataset.anView);
+      if (target.closest('[data-an-ocr-settings]')) return openOcrSettings();
       const rerun = target.closest('[data-an-check-rerun]'); if (rerun) { rerun.disabled = true; rerun.classList.add('is-busy'); rerun.querySelector('span').textContent = 'Đang đọc…'; run(true); }
     });
     host.addEventListener('wheel', event => {
@@ -350,6 +397,63 @@
     host.querySelector('[data-an-check-close]')?.focus({preventScroll: true});
   }
 
+
+  // ---- Hộp Cài đặt OCR: chọn mô hình AI đọc giấy tờ ----
+  function chipFor(status, provider) {
+    const ok = status && status[provider];
+    if (!status || ok === undefined) return '<i class="an-set-chip">Đang kiểm tra…</i>';
+    return ok ? '<i class="an-set-chip is-ok">Sẵn sàng</i>' : '<i class="an-set-chip is-warn">' + (provider === 'antigravity' ? 'Chưa đăng nhập' : 'Chưa có khoá') + '</i>';
+  }
+  // `entries`: mô hình đọc được ảnh; `status`: {provider: có khoá?} (có thể rỗng khi đang kiểm tra); `pref`: lựa chọn hiện tại. Thuần, dễ kiểm thử.
+  function renderOcrSettings(entries, status, pref) {
+    pref = normalizeOcrPref(pref);
+    const card = (value, title, sub, chip, checked, badge) => '<label class="an-set-card' + (checked ? ' is-on' : '') + '"><input type="radio" name="anOcrModel" value="' + esc(value) + '"' + (checked ? ' checked' : '') + '><span class="an-set-dot"></span>'
+      + '<span class="an-set-copy"><b>' + esc(title) + (badge ? '<em>' + esc(badge) + '</em>' : '') + '</b><small>' + esc(sub) + '</small></span>' + chip + '</label>';
+    const groups = [];
+    entries.forEach(entry => { let group = groups.find(g => g.provider === entry.provider); if (!group) groups.push(group = {provider: entry.provider, label: entry.providerLabel, items: []}); group.items.push(entry); });
+    groups.sort((a, b) => (b.provider === 'antigravity') - (a.provider === 'antigravity')); // Antigravity (mặc định của chế độ Tự động) lên đầu
+    const list = card('auto', 'Tự động', 'Thử Antigravity trên máy trước; nếu không được thì dùng khoá Gemini của bạn.', '', pref.mode === 'auto', 'Khuyên dùng')
+      + (groups.map(group => '<div class="an-set-group"><h5>' + esc(group.label) + '</h5>' + group.items.map(entry => card(entry.id, entry.short, entry.providerLabel + (entry.free ? ' · có gói miễn phí' : ''), chipFor(status, entry.provider), pref.mode === 'model' && pref.id === entry.id, '')).join('') + '</div>').join('')
+        || '<p class="an-check-note">Chưa tải được danh sách mô hình. Hãy tải lại trang hoặc mở Công văn AI để cấu hình mô hình.</p>');
+    return '<div class="an-set-box" role="dialog" aria-modal="true" aria-label="Cài đặt OCR">'
+      + '<header class="an-check-head"><div><span class="an-eyebrow">CÀI ĐẶT OCR</span><h3>Chọn mô hình AI đọc giấy tờ</h3></div><button type="button" class="an-check-x" data-an-set-close aria-label="Đóng">' + ico('close') + '</button></header>'
+      + '<div class="an-set-body"><p class="an-set-intro">Áp dụng cho lần đọc giấy tờ của Thông báo tai nạn trên thiết bị này. Khoá API được quản lý ở Công văn AI (biểu tượng ⚙).</p>'
+      + '<div class="an-set-list" role="radiogroup" aria-label="Mô hình OCR">' + list + '</div>'
+      + '<label class="an-set-switch"><input type="checkbox" id="anOcrFallback"' + (pref.fallback ? ' checked' : '') + '><span class="an-set-track"><i></i></span><span class="an-set-copy"><b>Tự chuyển sang “Tự động” khi mô hình đã chọn lỗi</b><small>Tránh phải đọc lại bằng tay khi mô hình quá tải hoặc thiếu khoá.</small></span></label></div>'
+      + '<footer class="an-check-foot"><button type="button" class="an-check-model" data-an-set-reset>Về mặc định</button><button type="button" class="an-check-btn" data-an-set-save>' + ico('bolt') + '<span>Lưu cài đặt</span></button></footer></div>';
+  }
+  const setHost = () => document.getElementById('anOcrSet');
+  function closeOcrSettings() { const host = setHost(); if (host) host.remove(); document.removeEventListener('keydown', onSetKey, true); }
+  function onSetKey(event) { if (event.key === 'Escape') { event.stopPropagation(); closeOcrSettings(); } }
+  function readSettingsForm(host) {
+    const picked = host.querySelector('input[name="anOcrModel"]:checked')?.value || 'auto';
+    return normalizeOcrPref({mode: picked === 'auto' ? 'auto' : 'model', id: picked === 'auto' ? '' : picked, fallback: !!host.querySelector('#anOcrFallback')?.checked});
+  }
+  function openOcrSettings() {
+    closeOcrSettings();
+    const entries = ocrEntries(), host = document.createElement('div'); host.id = 'anOcrSet'; host.className = 'results-page an-check an-set';
+    let status = null;
+    const paint = () => {
+      const keep = host.querySelector('input[name="anOcrModel"]:checked')?.value, fallback = host.querySelector('#anOcrFallback')?.checked;
+      const pref = host.firstChild ? normalizeOcrPref({mode: keep && keep !== 'auto' ? 'model' : 'auto', id: keep, fallback}) : loadOcrPref();
+      host.innerHTML = renderOcrSettings(entries, status, pref);
+    };
+    host.addEventListener('click', event => {
+      const target = event.target;
+      if (target === host || target.closest('[data-an-set-close]')) return closeOcrSettings();
+      if (target.closest('[data-an-set-reset]')) { saveOcrPref(null); toast('Đã đặt lại: OCR dùng chế độ Tự động.'); closeOcrSettings(); paintCheck(); return; }
+      if (target.closest('[data-an-set-save]')) {
+        const pref = readSettingsForm(host); saveOcrPref(pref);
+        toast('Đã lưu: OCR dùng ' + (pref.mode === 'model' ? prefLabel(pref, entries) : 'chế độ Tự động') + '.'); closeOcrSettings(); paintCheck();
+      }
+    });
+    host.addEventListener('change', event => { if (event.target.name === 'anOcrModel') host.querySelectorAll('.an-set-card').forEach(card => card.classList.toggle('is-on', !!card.querySelector('input:checked'))); });
+    document.body.appendChild(host); paint(); document.addEventListener('keydown', onSetKey, true);
+    host.querySelector('input:checked')?.focus({preventScroll: true});
+    const M = modelsApi();
+    if (M && M.keyStatus) M.keyStatus().then(result => { status = result; if (setHost() === host) paint(); }).catch(() => {});
+  }
+
   // ---- Giao diện & hành động ----
   const toast = (message, type) => { if (typeof triggerToast === 'function') triggerToast(message, type || 'success'); };
   const caseRef = () => window.activeResultsCaseKey && typeof dbNodeInstance !== 'undefined' && dbNodeInstance ? dbNodeInstance.ref('cases/' + window.activeResultsCaseKey) : null;
@@ -364,10 +468,10 @@
     if (running || !ref || !urls.length) return;
     const node = caseNode();
     if (!force && (node.thongTinGiayTo?.sig === sig || attempted.has(sig))) return;
-    attempted.add(sig); running = true; setStatus('Đang đọc ' + urls.length + ' ảnh giấy tờ bằng AI (Antigravity)…', true);
+    attempted.add(sig); running = true; setStatus('Đang đọc ' + urls.length + ' ảnh giấy tờ bằng AI (' + prefLabel(loadOcrPref(), ocrEntries()) + ')…', true);
     try {
       const docs = await readDocuments(urls), fields = mapDocs(docs);
-      await ref.update({thongTinGiayTo: {sig, at: Date.now(), truong: fields, docs: slimDocs(docs)}});
+      await ref.update({thongTinGiayTo: {sig, at: Date.now(), truong: fields, docs: slimDocs(docs), model: clean(usedModel)}});
       if (force && node.thongTinTaiNan) { // đọc lại: giá trị mới của OCR thay cho chỉnh sửa tay cũ
         const saved = {...node.thongTinTaiNan}; KEYS.forEach(key => { if (fields[key]) delete saved[key]; });
         await ref.child('thongTinTaiNan').set(Object.keys(saved).length ? saved : null);
@@ -428,6 +532,7 @@
   }
   function renderActions() {
     return '<div class="an-top-actions" aria-label="Thao tác thông báo tai nạn">'
+      + '<button type="button" class="rs-btn an-top-icon" id="anSetBtn" onclick="accidentNoticeOcrSettings()" title="Chọn mô hình AI dùng để OCR" aria-label="Cài đặt OCR">' + ico('gear') + '</button>'
       + (documentUrls().length ? '<button type="button" class="rs-btn" id="anCheckBtn" onclick="accidentNoticeCheck()">Kiểm tra TT</button><button type="button" class="rs-btn" id="anRun" onclick="accidentNoticeRun(true)">Đọc lại giấy tờ</button>' : '')
       + '<button type="button" class="rs-btn" onclick="accidentNoticeSave()">Lưu</button>'
       + '<button type="button" class="rs-btn rs-btn-primary" onclick="accidentNoticeDownload()">Tải thông báo (.docx)</button></div>';
@@ -442,6 +547,6 @@
   // Gọi sau mỗi lần vẽ lại trang kết quả: tự đọc giấy tờ nếu có ảnh mới chưa đọc.
   function autoRun() { if (documentUrls().length) setTimeout(() => run(false), 300); }
 
-  Object.assign(window, {accidentNoticeRun: run, accidentNoticeCheck: openCheck, accidentNoticeSave: () => save(false), accidentNoticeDownload: download, accidentNoticeTouch: touch});
-  window.AccidentNotice = {parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, checkEntries, viewTransform, slimDocs, autoRun, KEYS};
+  Object.assign(window, {accidentNoticeRun: run, accidentNoticeCheck: openCheck, accidentNoticeOcrSettings: openOcrSettings, accidentNoticeSave: () => save(false), accidentNoticeDownload: download, accidentNoticeTouch: touch});
+  window.AccidentNotice = {parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, checkEntries, viewTransform, slimDocs, renderOcrSettings, normalizeOcrPref, prefLabel, autoRun, KEYS};
 })();

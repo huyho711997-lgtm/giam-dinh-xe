@@ -15,6 +15,7 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 
 | Mã Task | Tiêu đề / Nhiệm vụ | Phân hệ / File ảnh hưởng | Agent phụ trách | Trạng thái | Cập nhật lần cuối |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **TASK-013** | Cài đặt chọn mô hình AI dùng để OCR giấy tờ (Tự động / mô hình đọc được ảnh) ở tab Thông báo tai nạn | `js/features/documents/accident-notice.js`, `css/workshop-results-premium.css`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 | **TASK-012** | Nút Kiểm tra TT: xem ảnh giấy tờ và thông tin OCR theo từng ảnh ở tab Thông báo tai nạn | `js/features/documents/accident-notice.js`, `css/workshop-results-premium.css`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 | **TASK-017** | Đặt tab Thông tin hồ sơ làm mặc định | `js/features/workshop/results.js`, `index.html`, `tests/garage-submission-lock.test.mjs`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |
 | **TASK-016** | Mở rộng địa điểm và dời nơi sửa chữa xuống dưới | `css/workshop-results-premium.css`, `js/features/documents/accident-notice.js`, `index.html`, `tests/accident-notice.test.mjs`, `TASKS.md` | `[Codex]` | `DONE` | 2026-12-01 |

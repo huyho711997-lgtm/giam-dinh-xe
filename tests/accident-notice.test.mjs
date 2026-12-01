@@ -174,3 +174,36 @@ test('màn kiểm tra: hồ sơ cũ gộp theo loại giấy tờ, escape HTML',
   assert.match(html, /đọc trước khi lưu chi tiết/); assert.match(html, /Tên chủ xe/); assert.doesNotMatch(html, /<img src=x/); assert.match(html, /&lt;img/);
   assert.equal(api.checkEntries({}).length, 0);
 });
+
+
+test('cài đặt OCR: lựa chọn lưu được chuẩn hóa, mặc định là Tự động và bật dự phòng', () => {
+  const api = load();
+  const j = value => JSON.parse(JSON.stringify(value));
+  assert.deepEqual(j(api.normalizeOcrPref(null)), {mode: 'auto', id: '', fallback: true});
+  assert.deepEqual(j(api.normalizeOcrPref('{"mode":"model","id":"gemini:gemini-3.8-flash","fallback":false}')), {mode: 'model', id: 'gemini:gemini-3.8-flash', fallback: false});
+  assert.deepEqual(j(api.normalizeOcrPref({mode: 'model', id: '<script>'})), {mode: 'auto', id: '', fallback: true});
+  assert.deepEqual(j(api.normalizeOcrPref('không phải json')), {mode: 'auto', id: '', fallback: true});
+});
+
+test('cài đặt OCR: hiện thẻ Tự động, nhóm theo nhà cung cấp, trạng thái khoá và công tắc dự phòng', () => {
+  const api = load(), entries = [
+    {id: 'antigravity:gemini-3-flash', provider: 'antigravity', model: 'gemini-3-flash', providerLabel: 'Antigravity trên máy này', short: 'gemini-3-flash', free: false},
+    {id: 'gemini:gemini-3.8-flash', provider: 'gemini', model: 'gemini-3.8-flash', providerLabel: 'Google Gemini', short: 'gemini-3.8-flash', free: true}];
+  const html = api.renderOcrSettings(entries, {antigravity: true, gemini: false}, {mode: 'model', id: 'gemini:gemini-3.8-flash', fallback: false});
+  assert.ok(html.indexOf('value="antigravity:gemini-3-flash"') < html.indexOf('value="gemini:gemini-3.8-flash"'));
+  assert.match(html, /value="auto"/); assert.match(html, /Khuyên dùng/); assert.match(html, /value="antigravity:gemini-3-flash"/);
+  assert.match(html, /value="gemini:gemini-3\.8-flash" checked/); assert.doesNotMatch(html, /value="auto" checked/);
+  assert.match(html, /is-ok">Sẵn sàng/); assert.match(html, /is-warn">Chưa có khoá/); assert.match(html, /có gói miễn phí/);
+  assert.doesNotMatch(html, /id="anOcrFallback" checked/); assert.match(api.renderOcrSettings(entries, null, null), /value="auto" checked[^]*id="anOcrFallback" checked/);
+  assert.match(api.renderOcrSettings(entries, null, null), /Đang kiểm tra/);
+  assert.match(api.renderOcrSettings([], null, null), /Chưa tải được danh sách mô hình/);
+});
+
+test('cài đặt OCR: nhãn mô hình hiện ở màn kiểm tra và nút ⚙ ở thanh đầu trang', () => {
+  const api = load(true);
+  assert.match(api.renderActions(), /id="anSetBtn"[^>]*onclick="accidentNoticeOcrSettings\(\)"/); assert.match(load().renderActions(), /id="anSetBtn"/);
+  assert.match(api.renderCheck({}, ['u'], 0, -1, null, 'gemini-3-flash'), /data-an-ocr-settings[^]*Mô hình OCR: <b>gemini-3-flash<\/b>/);
+  assert.match(api.renderCheck({}, ['u'], 0, -1), /Mô hình OCR: <b>Tự động<\/b>/);
+  assert.match(api.renderCheck({thongTinGiayTo: {at: 1, model: 'Google Gemini · x<y'}}, ['u'], 0, -1), /bằng Google Gemini · x&lt;y/);
+  assert.equal(api.prefLabel({mode: 'auto'}, []), 'Tự động'); assert.equal(api.prefLabel({mode: 'model', id: 'groq:llama-4-scout'}, []), 'llama-4-scout');
+});
