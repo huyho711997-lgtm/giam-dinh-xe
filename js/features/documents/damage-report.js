@@ -18,9 +18,9 @@
     ['Các bên tham gia', [['gdvName', 'Giám định viên BH Tasco'], ['gdvPhone', 'SĐT giám định viên'], ['ownerName', 'Chủ xe / lái xe'], ['ownerPhone', 'SĐT chủ xe / lái xe']]],
     ['Phương tiện bị thiệt hại', [['plate', 'Biển kiểm soát'], ['soKhungMay', 'Số khung / số máy', 'wide'], ['nhanHieu', 'Nhãn hiệu'], ['loaiXe', 'Loại xe'], ['trongTai', 'Trọng tải / Số chỗ'], ['namSx', 'Năm SX'], ['ngayTaiNan', 'Ngày tai nạn'], ['noiTaiNan', 'Nơi tai nạn', 'wide']]],
     ['Nhận xét & ý kiến', [['nguyenNhan', 'Nguyên nhân thiệt hại', 'area'], ['yKien', 'Ý kiến giải quyết', 'area']]],
-    ['Đơn vị sửa chữa', [['donViSc', 'Đơn vị sửa chữa'], ['sdtSc', 'SĐT liên hệ'], ['diaChiSc', 'Địa chỉ', 'wide'], ['soPhuLuc', 'Số phụ lục đính kèm']]]
+    ['Đơn vị sửa chữa', [['donViSc', 'Đơn vị sửa chữa'], ['sdtSc', 'SĐT liên hệ'], ['diaChiSc', 'Địa chỉ', 'wide']]]
   ];
-  const KEYS = [...SECTIONS.flatMap(section => section[1].map(field => field[0])), 'yKienKhac'];
+  const KEYS = [...SECTIONS.flatMap(section => section[1].map(field => field[0])), 'yKienKhac', 'soPhuLuc'];
   const LOAI_TT = [['vcx', 'Xe tham gia VCX tại BH Tasco'], ['tpb', 'Xe là tài sản bên thứ ba bị thiệt hại']];
   const Y_KIEN = [['dongY', 'Đồng ý'], ['khongDongY', 'Không đồng ý'], ['khac', 'Ý kiến khác']];
   const XU_LY = [['sua', 'Sửa chữa'], ['thay', 'Thay thế']], THU_HOI = [['co', 'Có'], ['khong', 'Không']];
@@ -40,7 +40,12 @@
     const set = (key, value) => { const t = oneLine(value); if (t) out[key] = t; };
     set('ngay', todayText()); set('place', node?.tenGara); set('donViSc', node?.tenGara);
     set('gdvName', v.gdht || v.canBoXuLy || node?.nguoiTao?.tenHienThi);
-    set('ownerName', notice.owner || read.owner || v.chuXe); set('ownerPhone', notice.ownerPhone || notice.driverPhone || read.ownerPhone);
+    // Ưu tiên lái xe đã khai báo; mẫu biên bản vẫn dùng ô Chủ xe / lái xe.
+    const driver = String(v.laiXe || ''), driverPhone = driver.match(/(?<!\d)0\d{9,10}(?!\d)/);
+    const driverName = driver.replace(driverPhone ? driverPhone[0] : '', '').replace(/[\s\-–:,]+$/, '').replace(/^[\s\-–:,]+/, '');
+    const selectedDriver = notice.driver || read.driver || driverName;
+    set('ownerName', selectedDriver || notice.owner || read.owner || v.chuXe);
+    set('ownerPhone', notice.driverPhone || read.driverPhone || driverPhone?.[0] || (!selectedDriver ? notice.ownerPhone || read.ownerPhone : ''));
     set('plate', notice.plate || read.plate || v.bienSo || node?.bienSo);
     set('soKhungMay', [notice.vin || read.vin, read.soMay].filter(Boolean).join('/ ')); set('nhanHieu', read.nhanHieu || v.hangXe); set('loaiXe', read.loaiXe);
     set('trongTai', read.soCho ? (read.trongTai || '0') + '/ ' + read.soCho : read.trongTai); set('namSx', read.namSx);
@@ -148,7 +153,7 @@
   }
   function readFormRaw() { return readForm(true); }
   function readForm(keepEmpty) {
-    const data = {};
+    const data = {soPhuLuc: clean(caseNode()?.thongTinBienBan?.soPhuLuc)};
     document.querySelectorAll('[data-bb]').forEach(el => { data[el.dataset.bb] = clean(el.value); });
     ['loaiTt', 'yKienKh'].forEach(name => { const on = document.querySelector('[data-bb-radio="' + name + '"]:checked'); data[name] = on ? on.value : ''; });
     data.items = [...document.querySelectorAll('#bbItems [data-bb-item]')].map(tr => {

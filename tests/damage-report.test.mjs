@@ -85,10 +85,30 @@ test('điền mẫu: không có hạng mục vẫn giữ một dòng trống, h�
 
 test('tab BB giám định: ô nhập, bảng hạng mục sửa được, nút lưu và tải; escape HTML', () => {
   const api = load(), html = api.renderPane({...NODE, thongTinVuTonThat: {...NODE.thongTinVuTonThat, nguyenNhan: '<img src=x onerror=1>'}}, DAMAGE);
-  ['gdvName', 'plate', 'nguyenNhan', 'yKien', 'donViSc', 'soPhuLuc'].forEach(key => assert.match(html, new RegExp('data-bb="' + key + '"')));
+  ['gdvName', 'plate', 'nguyenNhan', 'yKien', 'donViSc'].forEach(key => assert.match(html, new RegExp('data-bb="' + key + '"')));
+  assert.doesNotMatch(html, /data-bb="soPhuLuc"/);
   assert.match(html, /data-bb-radio="loaiTt" value="vcx" checked/); assert.match(html, /data-bb-radio="yKienKh" value="dongY"/);
   assert.equal((html.match(/data-bb-item/g) || []).length, 2); assert.match(html, /data-dd-open="xuLy" data-v="thay"/); assert.match(html, /data-combo="moTa"/); assert.doesNotMatch(html, /<select/);
   assert.match(html, /damageReportAddItem\(\)/); assert.doesNotMatch(html, /damageReportDownload/);
   const actions = api.renderActions(); assert.match(actions, /bb-top-actions/); assert.match(actions, /damageReportSave\(\)/); assert.match(actions, /damageReportDownload\(\)/);
   assert.doesNotMatch(html, /<img src=x/); assert.match(html, /&lt;img/);
+});
+
+
+test('ưu tiên tên và số điện thoại lái xe, giữ thông tin đã lưu', () => {
+  const api=load();
+  const node={...NODE, thongTinVuTonThat:{...NODE.thongTinVuTonThat, laiXe:'LÊ VĂN A - 0912345678'}, thongTinGiayTo:{truong:{owner:'Chủ xe'}}};
+  const data=api.buildData(node,[]); assert.equal(data.ownerName,'LÊ VĂN A'); assert.equal(data.ownerPhone,'0912345678');
+  const noDriverPhone=api.buildData({...node, thongTinVuTonThat:{...node.thongTinVuTonThat,laiXe:'LÊ VĂN A'}, thongTinGiayTo:{truong:{ownerPhone:'0909999999'}}},[]);
+  assert.equal(noDriverPhone.ownerPhone,'');
+  const manual=api.buildData({...node, thongTinBienBan:{ownerName:'Tên đã lưu',ownerPhone:'0900000000'}},[]);
+  assert.equal(manual.ownerName,'Tên đã lưu'); assert.equal(manual.ownerPhone,'0900000000');
+});
+
+
+test('ẩn ô phụ lục và giữ giá trị đã lưu khi lưu biên bản', async () => {
+  let saved; const c={window:{activeResultsCaseKey:'case1'},document:{getElementById:()=>null,querySelectorAll:()=>[],querySelector:()=>null},localStorage:{getItem:()=>null},localActiveCaseNode:{thongTinBienBan:{soPhuLuc:'PL-01'}},dbNodeInstance:{ref:()=>({child:()=>({set:async v=>{saved=v;}})})}};
+  vm.createContext(c);vm.runInContext(fs.readFileSync('js/features/documents/damage-report.js','utf8'),c);
+  assert.doesNotMatch(c.window.DamageReport.renderPane(c.localActiveCaseNode,[]),/data-bb="soPhuLuc"/);
+  await c.window.damageReportSave();assert.equal(saved.soPhuLuc,'PL-01');
 });
