@@ -247,7 +247,7 @@
       const fact = (label, value, extra = '') => `<div><dt>${label}</dt><dd>${value}${extra}</dd></div>`;
       const intake = node.thongTinVuTonThat || null;
       const linkPhones = text => escapeHtmlOutput(String(text)).replace(/(?<![\d])(0\d{9,10})(?![\d])/g, '<a class="rs-tel" href="tel:$1" onclick="event.stopPropagation()">$1</a>');
-      const infoRow = (label, value, wide) => value ? `<div class="rs-info-item${wide ? ' is-wide' : ''}"><dt>${label}</dt><dd>${linkPhones(value)}</dd></div>` : '';
+      const infoRow = (label, value, wide) => value ? `<div class="rs-info-item${wide ? ' is-wide' : ''}${wide === 2 ? ' is-full' : ''}"><dt>${label}</dt><dd>${linkPhones(value)}</dd></div>` : '';
       const infoIcons = {
         file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
         car: '<path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="18" r=".6"/><circle cx="16.5" cy="18" r=".6"/>',
@@ -258,7 +258,7 @@
       const infoPaneMarkup = (() => {
         const v = intake || {};
         const claim = ['maVuTonThat', 'hienTruong', 'diaDiemVTT', 'nguyenNhan', 'moTaTonThat', 'ngayThongBao', 'ngayVTT']
-          .map(key => infoRow(({ maVuTonThat: 'Mã số vụ tổn thất', hienTruong: 'Hiện trường', diaDiemVTT: 'Địa điểm VTT', nguyenNhan: 'Nguyên nhân', moTaTonThat: 'Mô tả tổn thất', ngayThongBao: 'Ngày thông báo', ngayVTT: 'Ngày tổn thất' })[key], v[key], ['diaDiemVTT', 'nguyenNhan', 'moTaTonThat'].includes(key))).join('');
+          .map(key => infoRow(({ maVuTonThat: 'Mã số vụ tổn thất', hienTruong: 'Hiện trường', diaDiemVTT: 'Địa điểm VTT', nguyenNhan: 'Nguyên nhân', moTaTonThat: 'Mô tả tổn thất', ngayThongBao: 'Ngày thông báo', ngayVTT: 'Ngày tổn thất' })[key], v[key], key === 'moTaTonThat' ? 2 : ['diaDiemVTT', 'nguyenNhan'].includes(key))).join('');
         const vehicle = [['Biển số xe', v.bienSo || node.bienSo], ['Chủ xe', v.chuXe], ['Hãng / hiệu xe', v.hangXe], ['VCX', v.vcx, 1], ['Hiệu lực', v.hieuLuc, 1], ['Đơn vị cấp đơn', v.donViCapDon]].map(([l, x, w]) => infoRow(l, x, w)).join('');
         const people = [['Lái xe', v.laiXe], ['Người liên hệ', v.nguoiLienHe], ['GĐHT', v.gdht], ['GĐCT', v.gdct], ['Cán bộ xử lý', v.canBoXuLy]].map(([l, x]) => infoRow(l, x)).join('');
         const empty = intake ? '' : `<div class="rs-empty-state rs-info-empty">Hồ sơ chưa có thông tin vụ tổn thất ban đầu.${typeof hasUserPermission === 'function' && hasUserPermission('list', 'edit') && node.idCa ? ` <button type="button" class="rs-btn" onclick="triggerEditCaseFlow(${escapeAttributeData(JSON.stringify(node.idCa))})">Bổ sung thông tin</button>` : ''}</div>`;
