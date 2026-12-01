@@ -219,32 +219,39 @@ export function parseSse(text) {
 }
 // Trường do chính worker/trang kết quả ghi — thay đổi ở đây không phải ảnh mới, bỏ qua để không tự kích hoạt lại.
 const OWN_FIELDS = new Set(['thongTinGiayTo', 'thongTinTaiNan']);
-// Từ một sự kiện put/patch, lấy danh sách mã hồ sơ có thay đổi liên quan. `initial`: sự kiện put đầu tiên (toàn bộ dữ liệu) → bỏ qua.
-export function changedCaseKeys(event, payload, {initial = false} = {}) {
+// Từ một sự kiện put/patch, lấy các hồ sơ có thay đổi liên quan: [{key, node}] — `node` là toàn bộ hồ sơ khi sự kiện mang đủ dữ liệu
+// (để khỏi phải đọc lại), ngược lại undefined. `initial`: sự kiện put đầu tiên (toàn bộ dữ liệu) → bỏ qua.
+export function changedCaseEntries(event, payload, {initial = false} = {}) {
   if (event !== 'put' && event !== 'patch') return [];
   let message; try { message = JSON.parse(payload); } catch (_) { return []; }
   const parts = String(message?.path || '/').split('/').filter(Boolean), data = message?.data;
   if (data === null || data === undefined) return [];   // xoá / hồ sơ rơi khỏi cửa sổ theo dõi
-  const relevant = (key, rest, value) => {
+  const relevant = (rest, value) => {
     if (rest.length) return !OWN_FIELDS.has(rest[0]);
     if (value && typeof value === 'object' && event === 'patch') return Object.keys(value).some(field => !OWN_FIELDS.has(field.split('/')[0]));
     return true;
   };
   if (!parts.length) {
     if (initial || typeof data !== 'object') return [];
-    const keys = new Set();
+    const out = new Map();
     for (const [path, value] of Object.entries(data)) {
       const [key, ...rest] = path.split('/').filter(Boolean);
-      if (key && value !== null && relevant(key, rest, value)) keys.add(key);
+      if (key && value !== null && relevant(rest, value)) out.set(key, rest.length ? undefined : (event === 'put' ? value : undefined));
     }
-    return [...keys];
+    return [...out].map(([key, node]) => ({key, node}));
   }
   const [key, ...rest] = parts;
-  return relevant(key, rest, data) ? [key] : [];
+  return relevant(rest, data) ? [{key, node: !rest.length && event === 'put' && data && typeof data === 'object' ? data : undefined}] : [];
+}
+export const changedCaseKeys = (event, payload, options) => changedCaseEntries(event, payload, options).map(entry => entry.key);
+// Hồ sơ (đã biết đủ dữ liệu) có cần đọc không: có ảnh giấy tờ chưa đọc / ảnh đã đổi, hoặc còn kết quả cũ trong khi không còn ảnh.
+export function needsWork(AN, node) {
+  const urls = documentUrlsFromCase(node), read = node?.thongTinGiayTo;
+  return urls.length ? read?.sig !== AN.signature(urls) : !!read;
 }
 // Gộp nhiều thay đổi liên tiếp của cùng hồ sơ (garage tải nhiều ảnh) rồi xử lý tuần tự từng hồ sơ một.
 // Chờ `debounceMs` sau thay đổi cuối, nhưng không quá `maxWaitMs` kể từ thay đổi đầu.
-export function createCaseQueue({run, debounceMs = 2500, maxWaitMs = 12000, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout}) {
+export function createCaseQueue({run, debounceMs = 1500, maxWaitMs = 8000, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout}) {
   const pending = new Map(), ready = new Set();
   let busy = false;
   async function pump() {
@@ -285,7 +292,7 @@ export function createRealtime({firebase, onCase, onConnect = () => {}, limit = 
         for (const item of parsed.events) {
           if (item.event === 'auth_revoked') { firebase.invalidate?.(); throw new Error('token hết hạn, làm mới'); }
           if (item.event === 'cancel') throw new Error('Firebase huỷ luồng: ' + item.data);
-          for (const key of changedCaseKeys(item.event, item.data, {initial})) onCase(key);
+          for (const entry of changedCaseEntries(item.event, item.data, {initial})) onCase(entry.key, entry.node);
           if (item.event === 'put') initial = false;
         }
       }
@@ -330,7 +337,7 @@ async function main() {
     return;
   }
   const startedAt = Date.now(), state = {failures: new Map(), touchedAt: new Map()}, once = process.argv.includes('--once');
-  let lastScanAt = 0, lastBeat = 0, totalUpdated = 0, lastScan = null, handledRequest = null, announced = '', lastRealtime = null;
+  let lastScanAt = 0, lastBeat = 0, totalUpdated = 0, lastScan = null, handledRequest = null, announced = '', lastRealtime = null, lastEvent = null;
   let current = effectiveConfig(config, null, AN), chain = Promise.resolve();
   // Mọi lần xử lý hồ sơ (realtime + quét dự phòng) đi qua một hàng đợi duy nhất → không bao giờ đọc cùng một hồ sơ hai lần song song.
   const exclusive = fn => { const result = chain.then(fn); chain = result.catch(() => {}); return result; };
@@ -343,7 +350,10 @@ async function main() {
       if (status === 'updated') { totalUpdated++; lastRealtime = {at: Date.now(), key, ms: Date.now() - started}; lastBeat = 0; }
     })});
     let firstConnect = true;
-    realtime = createRealtime({firebase, limit: config.streamLast, log, onCase: key => queue.touch(key), onConnect: () => {
+    realtime = createRealtime({firebase, limit: config.streamLast, log, onCase: (key, node) => {
+      if (node && !needsWork(AN, node)) return;   // đủ dữ liệu và không có gì mới (vd. chỉ là kết quả worker vừa ghi) → bỏ qua, khỏi tốn một lượt đọc
+      lastEvent = {at: Date.now(), key}; log('⚡ Hồ sơ ' + key + ' có thay đổi — đọc sau ~1,5 giây.'); queue.touch(key);
+    }, onConnect: () => {
       log('Realtime: đã kết nối — ảnh giấy tờ mới được đọc ngay khi garage tải lên.');
       if (!firstConnect) lastScanAt = 0;   // kết nối lại sau khi đứt → quét bù ngay những gì lỡ trong lúc mất kết nối
       firstConnect = false; lastBeat = 0;
@@ -369,7 +379,7 @@ async function main() {
     }
     if (Date.now() - lastBeat >= 30000 || once) {
       lastBeat = Date.now();
-      await firebase.writeStatus({at: Date.now(), startedAt, enabled: cfg.enabled, model: cfg.model, intervalSeconds: cfg.intervalSeconds, totalUpdated, realtime: !!realtime?.connected, ...(lastScan ? {lastScan} : {}), ...(lastRealtime ? {lastRealtime} : {})}).catch(() => {});
+      await firebase.writeStatus({at: Date.now(), startedAt, enabled: cfg.enabled, model: cfg.model, intervalSeconds: cfg.intervalSeconds, totalUpdated, realtime: !!realtime?.connected, ...(lastScan ? {lastScan} : {}), ...(lastRealtime ? {lastRealtime} : {}), ...(lastEvent ? {lastEvent} : {})}).catch(() => {});
     }
     if (once) return;
     await new Promise(resolve => setTimeout(resolve, 5000));

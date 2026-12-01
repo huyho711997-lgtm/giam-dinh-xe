@@ -7,8 +7,8 @@ realtime, tài khoản Firebase của worker, **Quét ngay**, xem nhật ký tr�
 Bảng chỉ nghe ở máy này (127.0.0.1), mật khẩu không hiển thị. Đổi mô hình/chu kỳ/bật-tắt áp dụng trong vài giây; đổi realtime/số hồ sơ/tài khoản thì tự khởi động lại worker.
 Đóng cửa sổ quản lý là dừng cả worker. Không chạy song song với `node scripts/ocr-worker.mjs` hoặc Task Scheduler cũ (sẽ đọc trùng).
 
-Worker **lắng nghe Firebase theo thời gian thực**: garage vừa tải ảnh giấy tờ là worker nhận sự kiện, chờ ~2,5 giây cho đợt tải xong
-(tối đa 12 giây nếu garage tải liên tục) rồi đọc ngay — không ai cần mở hồ sơ. Quét định kỳ vẫn chạy làm **lưới an toàn**
+Worker **lắng nghe Firebase theo thời gian thực**: garage vừa tải ảnh giấy tờ là worker nhận sự kiện, chờ ~1,5 giây cho đợt tải xong
+(tối đa 8 giây nếu garage tải liên tục) rồi đọc ngay — không ai cần mở hồ sơ. Quét định kỳ vẫn chạy làm **lưới an toàn**
 (khi mất mạng, khởi động lại; kết nối lại là quét bù ngay). Worker đọc ảnh giấy tờ garage đã tải lên bằng Antigravity (CLIProxyAPI cổng 18317 trên chính máy này)
 và ghi kết quả vào `cases/<id>/thongTinGiayTo` — cùng cấu trúc trang kết quả đang dùng. Chỉ đọc ảnh MỚI; kết quả cũ và phần đã sửa tay được giữ.
 Trình duyệt vẫn tự đọc như cũ nếu worker chưa kịp xử lý (không xung đột: cùng cấu trúc, cùng khóa ảnh).

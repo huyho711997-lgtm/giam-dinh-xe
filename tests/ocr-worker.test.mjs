@@ -225,3 +225,18 @@ test('createFirebase.writeReading gửi PATCH nhiều đường dẫn: kết qu�
   assert.match(sent[0][0], /\/cases\/K9\.json/); assert.equal(sent[0][1].method, 'PATCH');
   assert.deepEqual(JSON.parse(sent[0][1].body), {thongTinGiayTo: {sig: 's'}, 'thongTinTaiNan/dkSo': null, 'thongTinTaiNan/driver': null});
 });
+
+test('realtime: changedCaseEntries mang theo hồ sơ đầy đủ khi có; needsWork lọc bỏ sự kiện không có gì mới', async () => {
+  const AN = await W.loadAccidentNotice(), ev = (path, data) => JSON.stringify({path, data});
+  const item = {tenHangMuc: 'GPLX', hinhAnhGarage: ['https://a/gplx.jpg']};
+  const fresh = {hangMucYeuCauAnh: [item]}, done = {hangMucYeuCauAnh: [item], thongTinGiayTo: {sig: AN.signature(['https://a/gplx.jpg'])}};
+  assert.equal(W.needsWork(AN, fresh), true, 'có ảnh chưa đọc'); assert.equal(W.needsWork(AN, done), false, 'đã đọc đúng bộ ảnh');
+  assert.equal(W.needsWork(AN, {thongTinGiayTo: {sig: 'x'}}), true, 'hết ảnh mà còn kết quả cũ'); assert.equal(W.needsWork(AN, {}), false);
+  // Server gửi cả hồ sơ tại /KEY (put) → có node để lọc, khỏi đọc lại
+  const one = W.changedCaseEntries('put', ev('/K1', fresh)); assert.equal(one[0].key, 'K1'); assert.equal(JSON.stringify(one[0].node), JSON.stringify(fresh));
+  // Server gửi lại cả cửa sổ tại "/" → mỗi hồ sơ kèm node; hồ sơ đã đọc xong bị lọc bằng needsWork (không đọc 500 hồ sơ mỗi lần)
+  const all = W.changedCaseEntries('put', ev('/', {K1: fresh, K2: done}));
+  assert.deepEqual(all.map(e => e.key), ['K1', 'K2']); assert.deepEqual(all.filter(e => W.needsWork(AN, e.node)).map(e => e.key), ['K1']);
+  // Thay đổi con (một ảnh mới) không có node → vẫn kích hoạt đọc
+  const leaf = W.changedCaseEntries('put', ev('/K1/hangMucYeuCauAnh/0/hinhAnhGarage/1', 'https://a/x.jpg')); assert.equal(leaf[0].key, 'K1'); assert.equal(leaf[0].node, undefined);
+});
