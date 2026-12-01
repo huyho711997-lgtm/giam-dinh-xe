@@ -252,7 +252,7 @@
         if (lblRange) lblRange.innerText = '0–0';
         if (lblTotal) lblTotal.innerText = '0';
         if (pageControls) pageControls.innerHTML = '';
-        tableBody.innerHTML = `<tr><td colspan="5"><div class="transfer-register-empty"><div class="inspection-empty-icon">${SVGS.SEARCH}</div><strong>Không tìm thấy hồ sơ phù hợp</strong><p>Thử thay đổi từ khóa hoặc bộ lọc trạng thái.</p></div></td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="6"><div class="transfer-register-empty"><div class="inspection-empty-icon">${SVGS.SEARCH}</div><strong>Không tìm thấy hồ sơ phù hợp</strong><p>Thử thay đổi từ khóa hoặc bộ lọc trạng thái.</p></div></td></tr>`;
         return;
       }
       
