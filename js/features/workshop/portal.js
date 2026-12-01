@@ -278,22 +278,24 @@
       const confirmAction = await showConfirmModal('Xóa hạng mục', `Bạn có chắc muốn xóa hạng mục "${item.tenHangMuc}" khỏi danh sách?`);
       if (!confirmAction) return;
 
-      // Làm việc trên bản sao đã loại giá trị undefined (Firebase từ chối undefined); chỉ cập nhật local sau khi ghi thành công.
-      const nextItems = JSON.parse(JSON.stringify(localActiveRequestedItems.filter((_, idx) => idx !== itemIndex)));
-      nextItems.forEach((it, idx) => { it.thuTu = idx + 1; });
-
       try {
+        if (localActiveCaseNode?.trangThai === 'Đã điền') throw new Error('Hồ sơ đã hoàn thành và bị khóa chỉnh sửa.');
+        if (!localActiveCaseNode?.idCa || !dbNodeInstance) throw new Error('Thiếu thông tin hồ sơ hoặc kết nối dữ liệu.');
+        // Firebase không chấp nhận undefined; giữ local nguyên vẹn nếu chuẩn bị hoặc ghi thất bại.
+        const nextItems = JSON.parse(JSON.stringify(localActiveRequestedItems.filter((_, idx) => idx !== itemIndex)));
+        nextItems.forEach((it, idx) => { it.thuTu = idx + 1; });
         toggleUploadOverlay(true, 'Đang xóa hạng mục...', 'Đồng bộ dữ liệu...', 40);
         await dbNodeInstance.ref(`cases/${localActiveCaseNode.idCa}/hangMucYeuCauAnh`).set(nextItems);
         localActiveRequestedItems = nextItems;
         if (window.gaDamageOpen) window.gaDamageOpen = {};
         if (window.gaGalleryOpen) window.gaGalleryOpen = {};
         try { await dbNodeInstance.ref(`cases/${localActiveCaseNode.idCa}/soLuongHangMucYeuCauAnh`).set(nextItems.length); } catch (countErr) { console.warn(countErr); }
+        try { renderPortalGarageInteractiveInputView(); }
+        catch (renderErr) { console.error(renderErr); triggerToast('Đã xóa hạng mục nhưng chưa cập nhật được giao diện. Hãy tải lại trang.', 'warning'); return; }
         triggerToast('Đã xóa hạng mục thành công.', 'success');
-        renderPortalGarageInteractiveInputView();
       } catch (err) {
         console.error(err);
-        const reason = /permission/i.test(String(err && err.message)) ? 'Hồ sơ đã khóa hoặc không đủ quyền ghi.' : (err && err.message) || 'Không rõ nguyên nhân.';
+        const reason = /permission|PERMISSION_DENIED/i.test(String((err && err.code) || '') + ' ' + String((err && err.message) || '')) ? 'Không có quyền ghi; hồ sơ có thể đã khóa hoặc quyền truy cập đã thay đổi. Hãy tải lại trang và thử lại.' : (err && err.message) || 'Không rõ nguyên nhân.';
         triggerToast('Chưa xóa được hạng mục: ' + reason, 'error');
       } finally {
         toggleUploadOverlay(false);

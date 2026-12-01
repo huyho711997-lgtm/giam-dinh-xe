@@ -220,10 +220,17 @@ async function addWatermarkToImageFile(file,categoryName,options={}) {
         try {
           const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
           const ctx=canvas.getContext('2d');if(!ctx){resolve(file);return;}ctx.drawImage(img,0,0);
-          const w=canvas.width,h=canvas.height,padding=Math.max(8,Math.round(w/45)),fontSize=Math.max(8,Math.round(Math.min(Math.max(w,h)/70,w/32))),lineHeight=fontSize*1.35;
-          ctx.font='bold '+fontSize+'px sans-serif';ctx.fillStyle='#fff';ctx.textBaseline='bottom';ctx.textAlign='right';
+          const w=canvas.width,h=canvas.height,padding=Math.max(2,Math.min( Math.round(Math.min(w,h)/45), Math.floor(Math.min(w,h)/8)));
+          let fontSize=Math.max(1,Math.round(Math.min(Math.max(w,h)/70,w/32))),lines,lineHeight;
+          const texts=cameraWatermarkLines(location,metadata.capturedAt,metadata.source);
+          do {
+            ctx.font='bold '+fontSize+'px sans-serif';lineHeight=fontSize*1.35;
+            lines=texts.flatMap(line=>wrapCameraWatermarkText(ctx,line,Math.max(1,w-padding*2)));
+            if(lines.length*lineHeight<=h-padding*2||fontSize<=1)break;
+            fontSize--;
+          } while(true);
+          ctx.fillStyle='#fff';ctx.textBaseline='bottom';ctx.textAlign='right';
           ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=Math.max(2,Math.round(fontSize/7));ctx.shadowOffsetX=Math.max(1,Math.round(fontSize/12));ctx.shadowOffsetY=ctx.shadowOffsetX;
-          const lines=cameraWatermarkLines(location,metadata.capturedAt,metadata.source).flatMap(line=>wrapCameraWatermarkText(ctx,line,Math.max(20,w-padding*2)));
           let y=h-padding;
           for(let index=lines.length-1;index>=0;index--){ctx.fillText(lines[index],w-padding,y);y-=lineHeight;}
           canvas.toBlob(blob=>{if(!blob){resolve(file);return;}const stamped=new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:metadata.capturedAt});cameraPhotoMetadata.set(stamped,metadata);resolve(stamped);},'image/jpeg',.92);
@@ -421,7 +428,7 @@ function triggerCustomCameraCapture() {
     }
 
 
-    async function startCustomCameraStream() {
+    async function startCustomCameraStream(strictDevice = false) {
       stopCustomCameraStream();
       
       const video = document.getElementById('customCameraVideo');
@@ -442,6 +449,7 @@ function triggerCustomCameraCapture() {
 
       let stream = null;
       for (const option of constraintOptions) {
+        if (strictDevice && !option.video.deviceId) break;
         try {
           stream = await navigator.mediaDevices.getUserMedia(option);
           if (stream) break;
@@ -451,6 +459,7 @@ function triggerCustomCameraCapture() {
       }
 
       if (!stream) {
+        if (strictDevice) throw new Error('Không mở được ống kính đã chọn');
         triggerToast('Không thể kết nối camera. Chuyển sang trình chọn tệp mặc định!', 'warning');
         const fallbackRequestIndex=customCameraRequestIndex;
         closeCustomCameraModal(false);
@@ -467,7 +476,7 @@ function triggerCustomCameraCapture() {
       customCameraStream = stream;
       video.srcObject = stream;
       syncCameraViewport();
-      refreshCameraLensUI();
+      await refreshCameraLensUI();
 
       try {
         await video.play();
@@ -681,23 +690,31 @@ async function refreshCameraLensUI() {
 async function setCameraLens(level) {
   if(!customCameraStream||cameraUiState.captureBusy)return;
   level=Number(level);if(![0.5,1,2].includes(level)||level===cameraLens.level)return;
-  const caps=cameraLens.zoomCaps,hardware=value=>{
+  const hardware=value=>{
+    const caps=cameraLens.zoomCaps;
     const track=customCameraStream?.getVideoTracks?.()[0];
-    return track?track.applyConstraints({advanced:[{zoom:Math.max(caps.min,Math.min(caps.max,value))}]}).then(()=>true).catch(()=>false):Promise.resolve(false);
+    return track&&caps&&typeof track.applyConstraints==='function'?Promise.resolve().then(()=>track.applyConstraints({advanced:[{zoom:Math.max(caps.min,Math.min(caps.max,value))}]})).then(()=>true).catch(()=>false):Promise.resolve(false);
   };
-  const previous=cameraLens.level;cameraLens.level=level;cameraDigitalZoom=1;
+  const previous=cameraLens.level,previousDigitalZoom=cameraDigitalZoom;cameraLens.level=level;cameraDigitalZoom=1;
   try{
     if(level===0.5){
-      if(caps&&caps.min<=0.5){if(!await hardware(0.5))throw new Error('zoom');}
-      else if(cameraLens.ultraWideId){customCameraDeviceId=cameraLens.ultraWideId;await startCustomCameraStream();}
+      if(cameraLens.zoomCaps&&cameraLens.zoomCaps.min<=0.5){if(!await hardware(0.5))throw new Error('zoom');}
+      else if(cameraLens.ultraWideId){customCameraDeviceId=cameraLens.ultraWideId;await startCustomCameraStream(true);}
       else throw new Error('no-ultra');
     }else{
       if(customCameraDeviceId){customCameraDeviceId=null;await startCustomCameraStream();}
       const stream=cameraLens.zoomCaps;
-      if(level===2){if(stream&&stream.max>=2&&await hardware(2)){}else cameraDigitalZoom=2;}
-      else if(stream){await hardware(1);}
+      if(level===2){
+        if(stream&&stream.max>=2&&await hardware(2)){}
+        else {if(stream&&!await hardware(1))throw new Error('zoom');cameraDigitalZoom=2;}
+      }
+      else if(stream&&!await hardware(1))throw new Error('zoom');
     }
-  }catch(_){cameraLens.level=previous;cameraDigitalZoom=previous===2?2:1;triggerToast('Thiết bị chưa hỗ trợ ống kính này.','warning');}
+  }catch(_){
+    if(!customCameraStream&&customCameraDeviceId){customCameraDeviceId=null;await startCustomCameraStream();}
+    cameraLens.level=previous;cameraDigitalZoom=previousDigitalZoom;
+    triggerToast('Không thể chuyển ống kính trên thiết bị này.','warning');
+  }
   syncCameraViewport();syncCameraLensButtons();
 }
 
