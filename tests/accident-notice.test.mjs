@@ -239,9 +239,21 @@ test('cài đặt OCR: hiện thẻ Tự động, nhóm theo nhà cung cấp, tr
   assert.match(api.renderOcrSettings([], null, null), /Chưa tải được danh sách mô hình/);
 });
 
+test('cài đặt OCR: giao diện hai tab cho Admin, một tab cho người dùng thường, nút nằm ở danh sách hồ sơ', () => {
+  const api = load(), entries = [{id: 'antigravity:gemini-3-flash', provider: 'antigravity', model: 'gemini-3-flash', providerLabel: 'Antigravity trên máy này', short: 'gemini-3-flash', free: false}];
+  const user = api.renderOcrSettings(entries, null, null, null);
+  assert.doesNotMatch(user, /data-ocs-tab/); assert.doesNotMatch(user, /data-ocs-pane="worker"/); assert.match(user, /data-an-set-save/);
+  const worker = {loaded: true, status: null, settings: api.normalizeWorkerSettings(null)};
+  const admin = api.renderOcrSettings(entries, null, null, worker, 'worker');
+  assert.match(admin, /data-ocs-tab="model"/); assert.match(admin, /data-ocs-tab="worker"[^>]*aria-selected="true"/);
+  assert.match(admin, /data-ocs-pane="model" hidden/); assert.doesNotMatch(admin, /data-ocs-pane="worker" hidden/);
+  const src = fs.readFileSync(new URL('../js/features/claims/inspection-register.js', import.meta.url), 'utf8');
+  assert.match(src, /inspection-settings[^]*accidentNoticeOcrSettings/);
+});
+
 test('cài đặt OCR: nhãn mô hình hiện ở màn kiểm tra và nút ⚙ ở thanh đầu trang', () => {
   const api = load(true);
-  assert.match(api.renderActions(), /id="anSetBtn"[^>]*onclick="accidentNoticeOcrSettings\(\)"/); assert.match(load().renderActions(), /id="anSetBtn"/);
+  assert.doesNotMatch(api.renderActions(), /anSetBtn/);
   assert.match(api.renderCheck({}, ['u'], 0, -1, null, 'gemini-3-flash'), /data-an-ocr-settings[^]*Mô hình OCR: <b>gemini-3-flash<\/b>/);
   assert.match(api.renderCheck({}, ['u'], 0, -1), /Mô hình OCR: <b>Tự động<\/b>/);
   assert.match(api.renderCheck({thongTinGiayTo: {at: 1, model: 'Google Gemini · x<y'}}, ['u'], 0, -1), /bằng Google Gemini · x&lt;y/);

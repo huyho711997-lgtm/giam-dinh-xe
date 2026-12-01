@@ -520,8 +520,8 @@
   // ---- Hộp Cài đặt OCR: chọn mô hình AI đọc giấy tờ ----
   function chipFor(status, provider) {
     const ok = status && status[provider];
-    if (!status || ok === undefined) return '<i class="an-set-chip">Đang kiểm tra…</i>';
-    return ok ? '<i class="an-set-chip is-ok">Sẵn sàng</i>' : '<i class="an-set-chip is-warn">' + (provider === 'antigravity' ? 'Chưa đăng nhập' : 'Chưa có khoá') + '</i>';
+    if (!status || ok === undefined) return '<i class="ocs-chip">Đang kiểm tra…</i>';
+    return ok ? '<i class="ocs-chip is-ok">Sẵn sàng</i>' : '<i class="ocs-chip is-warn">' + (provider === 'antigravity' ? 'Chưa đăng nhập' : 'Chưa có khoá') + '</i>';
   }
   // `entries`: mô hình đọc được ảnh; `status`: {provider: có khoá?} (có thể rỗng khi đang kiểm tra); `pref`: lựa chọn hiện tại. Thuần, dễ kiểm thử.
   // ---- Worker OCR nền trên máy trung gian: cấu hình (Firebase settings/ocrWorker) + trạng thái (settings/ocrWorkerStatus) ----
@@ -543,40 +543,55 @@
   }
   const isAdminUser = () => typeof activeUserProfile !== 'undefined' && !!activeUserProfile && String(activeUserProfile.role || '').trim().toLowerCase() === 'admin';
   const workerRef = name => typeof dbNodeInstance !== 'undefined' && dbNodeInstance ? dbNodeInstance.ref('settings/' + name) : null;
+  const SVG_CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const SVG_CPU = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>';
+  const SVG_DEVICE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg>';
+  // Khối "Máy trung gian" (chỉ Admin): trạng thái, bật/tắt, mô hình, chu kỳ, quét ngay.
   function renderWorkerBox(worker, entries) {
     if (!worker) return '';
-    const state = workerState(worker.status), cfg = worker.settings, models = [...new Set((entries || []).filter(e => e.provider === 'antigravity').map(e => e.model))];
-    return '<section class="an-wk" aria-label="Máy trung gian đọc nền"><h4>Máy trung gian · tự đọc giấy tờ nền</h4>'
-      + '<p class="an-wk-state ' + (state.online ? 'is-on' : 'is-off') + '"><i></i>' + esc(worker.loaded ? state.label : 'Đang tải trạng thái…') + '</p>'
-      + '<label class="an-set-switch"><input type="checkbox" id="anWkEnabled"' + (cfg.enabled ? ' checked' : '') + '><span class="an-set-track"><i></i></span><span class="an-set-copy"><b>Cho phép worker tự đọc nền</b><small>Hồ sơ mới có ảnh giấy tờ được đọc ngay trên máy trung gian, không cần mở hồ sơ. Tắt để dừng.</small></span></label>'
-      + '<div class="an-wk-grid"><label><span>Mô hình (máy trung gian)</span><input id="anWkModel" list="anWkModels" autocomplete="off" spellcheck="false" maxlength="100" value="' + esc(cfg.model) + '" placeholder="Mặc định theo máy">'
-      + '<datalist id="anWkModels">' + models.map(model => '<option value="' + esc(model) + '"></option>').join('') + '</datalist></label>'
-      + '<label><span>Chu kỳ quét</span><select id="anWkInterval"><option value="0"' + (cfg.intervalSeconds ? '' : ' selected') + '>Mặc định theo máy</option>' + WORKER_INTERVALS.map(([value, label]) => '<option value="' + value + '"' + (cfg.intervalSeconds === value ? ' selected' : '') + '>' + label + '</option>').join('') + '</select></label></div>'
-      + '<div class="an-wk-actions"><button type="button" class="an-check-model" data-an-wk-scan>Quét ngay</button><small>Mô hình phải đọc được ảnh. Email/mật khẩu của worker chỉ cấu hình trên máy trung gian.</small></div></section>';
+    const state = workerState(worker.status), cfg = worker.settings, st = worker.status || {};
+    const models = [...new Set((entries || []).filter(e => e.provider === 'antigravity').map(e => e.model))];
+    const ago = at => { const sec = Math.max(0, Math.round((Date.now() - Number(at)) / 1000)); return sec < 60 ? sec + ' giây trước' : sec < 3600 ? Math.round(sec / 60) + ' phút trước' : Math.round(sec / 3600) + ' giờ trước'; };
+    const stat = (label, value) => '<div><small>' + esc(label) + '</small><b>' + esc(value) + '</b></div>';
+    const stats = worker.loaded && st.at ? '<div class="ocs-stats">' + stat('Mô hình đang dùng', st.model || '—') + stat('Lượt quét gần nhất', st.lastScan?.at ? ago(st.lastScan.at) : '—') + stat('Đã đọc từ lúc chạy', String(Number(st.totalUpdated) || 0) + ' hồ sơ') + '</div>' : '';
+    return '<div class="ocs-hero ' + (worker.loaded ? (state.online ? 'is-on' : 'is-off') : 'is-wait') + '"><span class="ocs-pulse"><i></i></span><div><b>' + esc(worker.loaded ? (state.online ? 'Worker đang hoạt động' : st.at ? 'Worker ngừng phản hồi' : 'Chưa có worker hoạt động') : 'Đang tải trạng thái…') + '</b>'
+      + '<small>' + esc(worker.loaded ? (st.at ? 'Tín hiệu cuối: ' + ago(st.at) + (st.enabled === false ? ' · đang tắt trên web' : '') : 'Chạy scripts/ocr-worker.mjs trên máy trung gian để bắt đầu.') : 'Vui lòng chờ…') + '</small></div></div>' + stats
+      + '<label class="ocs-switch"><input type="checkbox" id="anWkEnabled"' + (cfg.enabled ? ' checked' : '') + '><span class="ocs-track"><i></i></span><span class="ocs-copy"><b>Tự động đọc giấy tờ nền</b><small>Hồ sơ mới có ảnh giấy tờ được đọc ngay trên máy trung gian, không cần mở hồ sơ.</small></span></label>'
+      + '<div class="ocs-field"><label for="anWkModel">Mô hình trên máy trung gian</label><input id="anWkModel" autocomplete="off" spellcheck="false" maxlength="100" value="' + esc(cfg.model) + '" placeholder="Để trống = mặc định của máy (gemini-3-flash)">'
+      + (models.length ? '<div class="ocs-suggest" role="group" aria-label="Gợi ý mô hình">' + models.map(model => '<button type="button" data-ocs-model="' + esc(model) + '">' + esc(model) + '</button>').join('') + '</div>' : '') + '<small>Phải là mô hình đọc được ảnh.</small></div>'
+      + '<div class="ocs-field"><label>Chu kỳ quét</label><div class="ocs-seg" role="radiogroup" aria-label="Chu kỳ quét">'
+      + [[0, 'Theo máy']].concat(WORKER_INTERVALS).map(([value, label]) => '<label><input type="radio" name="anWkInterval" value="' + value + '"' + (cfg.intervalSeconds === value ? ' checked' : '') + '><span>' + esc(label) + '</span></label>').join('') + '</div></div>'
+      + '<div class="ocs-actions"><button type="button" class="ocs-btn ocs-btn-ghost" data-an-wk-scan>' + ico('redo') + '<span>Quét ngay</span></button><small>Email và mật khẩu của worker chỉ cấu hình trên máy trung gian.</small></div>';
   }
   function readWorkerForm(host) {
-    const box = host.querySelector('.an-wk'); if (!box) return null;
+    const box = host.querySelector('[data-ocs-pane="worker"]'); if (!box) return null;
     const model = clean(box.querySelector('#anWkModel')?.value);
-    return normalizeWorkerSettings({enabled: !!box.querySelector('#anWkEnabled')?.checked, model, intervalSeconds: Number(box.querySelector('#anWkInterval')?.value)});
+    return normalizeWorkerSettings({enabled: !!box.querySelector('#anWkEnabled')?.checked, model, intervalSeconds: Number(box.querySelector('input[name="anWkInterval"]:checked')?.value) || 0});
   }
-
-  function renderOcrSettings(entries, status, pref, worker) {
-    pref = normalizeOcrPref(pref);
-    const card = (value, title, sub, chip, checked, badge) => '<label class="an-set-card' + (checked ? ' is-on' : '') + '"><input type="radio" name="anOcrModel" value="' + esc(value) + '"' + (checked ? ' checked' : '') + '><span class="an-set-dot"></span>'
-      + '<span class="an-set-copy"><b>' + esc(title) + (badge ? '<em>' + esc(badge) + '</em>' : '') + '</b><small>' + esc(sub) + '</small></span>' + chip + '</label>';
+  // `entries`: mô hình đọc được ảnh; `status`: {provider: có khoá?}; `pref`: lựa chọn hiện tại; `worker`: null nếu không phải Admin; `tab`: 'model' | 'worker'. Thuần, dễ kiểm thử.
+  function renderOcrSettings(entries, status, pref, worker, tab) {
+    pref = normalizeOcrPref(pref); tab = worker && tab === 'worker' ? 'worker' : 'model';
+    const card = (value, title, sub, chip, checked, badge) => '<label class="ocs-card' + (checked ? ' is-on' : '') + '"><input type="radio" name="anOcrModel" value="' + esc(value) + '"' + (checked ? ' checked' : '') + '><span class="ocs-radio">' + SVG_CHECK + '</span>'
+      + '<span class="ocs-copy"><b>' + esc(title) + (badge ? '<em>' + esc(badge) + '</em>' : '') + '</b><small>' + esc(sub) + '</small></span>' + chip + '</label>';
     const groups = [];
     entries.forEach(entry => { let group = groups.find(g => g.provider === entry.provider); if (!group) groups.push(group = {provider: entry.provider, label: entry.providerLabel, items: []}); group.items.push(entry); });
     groups.sort((a, b) => (b.provider === 'antigravity') - (a.provider === 'antigravity')); // Antigravity (mặc định của chế độ Tự động) lên đầu
-    const list = card('auto', 'Tự động', 'Thử Antigravity trên máy trước; nếu không được thì dùng khoá Gemini của bạn.', '', pref.mode === 'auto', 'Khuyên dùng')
-      + (groups.map(group => '<div class="an-set-group"><h5>' + esc(group.label) + '</h5>' + group.items.map(entry => card(entry.id, entry.short, entry.providerLabel + (entry.free ? ' · có gói miễn phí' : ''), chipFor(status, entry.provider), pref.mode === 'model' && pref.id === entry.id, '')).join('') + '</div>').join('')
-        || '<p class="an-check-note">Chưa tải được danh sách mô hình. Hãy tải lại trang hoặc mở Công văn AI để cấu hình mô hình.</p>');
-    return '<div class="an-set-box" role="dialog" aria-modal="true" aria-label="Cài đặt OCR">'
-      + '<header class="an-check-head"><div><span class="an-eyebrow">CÀI ĐẶT OCR</span><h3>Chọn mô hình AI đọc giấy tờ</h3></div><button type="button" class="an-check-x" data-an-set-close aria-label="Đóng">' + ico('close') + '</button></header>'
-      + '<div class="an-set-body"><p class="an-set-intro">Áp dụng cho lần đọc giấy tờ của Thông báo tai nạn trên thiết bị này. Khoá API được quản lý ở Công văn AI (biểu tượng ⚙).</p>'
-      + '<div class="an-set-list" role="radiogroup" aria-label="Mô hình OCR">' + list + '</div>'
-      + '<label class="an-set-switch"><input type="checkbox" id="anOcrFallback"' + (pref.fallback ? ' checked' : '') + '><span class="an-set-track"><i></i></span><span class="an-set-copy"><b>Tự chuyển sang “Tự động” khi mô hình đã chọn lỗi</b><small>Tránh phải đọc lại bằng tay khi mô hình quá tải hoặc thiếu khoá.</small></span></label></div>'
-      + renderWorkerBox(worker, entries)
-      + '<footer class="an-check-foot"><button type="button" class="an-check-model" data-an-set-reset>Về mặc định</button><button type="button" class="an-check-btn" data-an-set-save>' + ico('bolt') + '<span>Lưu cài đặt</span></button></footer></div>';
+    const list = card('auto', 'Tự động', 'Thử Antigravity trên máy trước; không được thì dùng khoá Gemini của bạn.', '', pref.mode === 'auto', 'Khuyên dùng')
+      + (groups.map(group => '<div class="ocs-group"><h5>' + esc(group.label) + '</h5><div class="ocs-grid">' + group.items.map(entry => card(entry.id, entry.short, entry.providerLabel + (entry.free ? ' · có gói miễn phí' : ''), chipFor(status, entry.provider), pref.mode === 'model' && pref.id === entry.id, '')).join('') + '</div></div>').join('')
+        || '<p class="ocs-note">Chưa tải được danh sách mô hình. Hãy tải lại trang hoặc mở Công văn AI để cấu hình mô hình.</p>');
+    const tabBtn = (key, icon, title, sub, extra) => '<button type="button" role="tab" class="ocs-tab' + (tab === key ? ' is-active' : '') + '" data-ocs-tab="' + key + '" aria-selected="' + (tab === key) + '">' + icon + '<span><b>' + title + '</b><small>' + sub + '</small></span>' + (extra || '') + '</button>';
+    const dot = worker ? '<i class="ocs-dot ' + (!worker.loaded ? 'is-wait' : workerState(worker.status).online ? 'is-on' : 'is-off') + '"></i>' : '';
+    return '<div class="ocs-box" role="dialog" aria-modal="true" aria-label="Cài đặt OCR giấy tờ">'
+      + '<header class="ocs-head"><span class="ocs-mark">' + SVG_CPU + '</span><div><span class="ocs-eyebrow">CÀI ĐẶT</span><h3>OCR giấy tờ xe</h3><p>Chọn mô hình AI đọc giấy tờ' + (worker ? ' và quản lý worker đọc nền trên máy trung gian' : '') + '.</p></div><button type="button" class="ocs-x" data-an-set-close aria-label="Đóng">' + ico('close') + '</button></header>'
+      + '<div class="ocs-layout' + (worker ? ' has-tabs' : '') + '">'
+      + (worker ? '<nav class="ocs-nav" role="tablist" aria-label="Nhóm cài đặt">' + tabBtn('model', SVG_DEVICE, 'Mô hình', 'Áp dụng trên thiết bị này') + tabBtn('worker', SVG_CPU, 'Máy trung gian', 'Đọc nền cho mọi hồ sơ', dot) + '</nav>' : '')
+      + '<div class="ocs-panes">'
+      + '<section class="ocs-pane" role="tabpanel" data-ocs-pane="model"' + (tab === 'model' ? '' : ' hidden') + '><p class="ocs-intro">Áp dụng cho lần đọc giấy tờ của Thông báo tai nạn trên thiết bị này. Khoá API được quản lý ở Công văn AI (biểu tượng ⚙).</p>'
+      + '<div class="ocs-list" role="radiogroup" aria-label="Mô hình OCR">' + list + '</div>'
+      + '<label class="ocs-switch"><input type="checkbox" id="anOcrFallback"' + (pref.fallback ? ' checked' : '') + '><span class="ocs-track"><i></i></span><span class="ocs-copy"><b>Tự chuyển sang “Tự động” khi mô hình đã chọn lỗi</b><small>Giữ cho việc đọc giấy tờ không bị gián đoạn nếu mô hình đã chọn tạm hết hạn mức hoặc chưa đăng nhập.</small></span></label></section>'
+      + (worker ? '<section class="ocs-pane" role="tabpanel" data-ocs-pane="worker"' + (tab === 'worker' ? '' : ' hidden') + '>' + renderWorkerBox(worker, entries) + '</section>' : '')
+      + '</div></div>'
+      + '<footer class="ocs-foot"><button type="button" class="ocs-btn ocs-btn-text" data-an-set-reset>Về mặc định</button><span class="ocs-spacer"></span><button type="button" class="ocs-btn ocs-btn-ghost" data-an-set-close>Hủy</button><button type="button" class="ocs-btn ocs-btn-primary" data-an-set-save>' + SVG_CHECK + '<span>Lưu cài đặt</span></button></footer></div>';
   }
   const setHost = () => document.getElementById('anOcrSet');
   function closeOcrSettings() { const host = setHost(); if (host) host.remove(); document.removeEventListener('keydown', onSetKey, true); }
@@ -587,19 +602,24 @@
   }
   function openOcrSettings() {
     closeOcrSettings();
-    const entries = ocrEntries(), host = document.createElement('div'); host.id = 'anOcrSet'; host.className = 'results-page an-check an-set';
-    let status = null;
+    const entries = ocrEntries(), host = document.createElement('div'); host.id = 'anOcrSet'; host.className = 'ocs-overlay';
+    let status = null, tab = 'model';
     const worker = isAdminUser() && workerRef('ocrWorker') ? {loaded: false, status: null, settings: normalizeWorkerSettings(null)} : null;
     const paint = () => {
-      const keep = host.querySelector('input[name="anOcrModel"]:checked')?.value, fallback = host.querySelector('#anOcrFallback')?.checked;
+      const keep = host.querySelector('input[name="anOcrModel"]:checked')?.value, fallback = host.querySelector('#anOcrFallback')?.checked, scroll = host.querySelector('.ocs-panes')?.scrollTop || 0;
       const pref = host.firstChild ? normalizeOcrPref({mode: keep && keep !== 'auto' ? 'model' : 'auto', id: keep, fallback}) : loadOcrPref();
-      if (worker && host.querySelector('.an-wk') && worker.loaded) worker.settings = readWorkerForm(host) || worker.settings;   // giữ nội dung đang nhập khi vẽ lại
-      host.innerHTML = renderOcrSettings(entries, status, pref, worker);
+      if (worker && host.querySelector('[data-ocs-pane="worker"]') && worker.loaded) worker.settings = readWorkerForm(host) || worker.settings;   // giữ nội dung đang nhập khi vẽ lại
+      host.innerHTML = renderOcrSettings(entries, status, pref, worker, tab);
+      const panes = host.querySelector('.ocs-panes'); if (panes) panes.scrollTop = scroll;
     };
     host.addEventListener('click', event => {
       const target = event.target;
       if (target === host || target.closest('[data-an-set-close]')) return closeOcrSettings();
       if (target.closest('[data-an-set-reset]')) { saveOcrPref(null); toast('Đã đặt lại: OCR dùng chế độ Tự động.'); closeOcrSettings(); paintCheck(); return; }
+      const tabBtn = target.closest('[data-ocs-tab]');
+      if (tabBtn) { tab = tabBtn.dataset.ocsTab === 'worker' ? 'worker' : 'model'; if (worker && worker.loaded) worker.settings = readWorkerForm(host) || worker.settings; paint(); return; }
+      const chip = target.closest('[data-ocs-model]');
+      if (chip) { const input = host.querySelector('#anWkModel'); if (input) { input.value = chip.dataset.ocsModel; input.focus(); } return; }
       if (target.closest('[data-an-wk-scan]')) {
         const ref = workerRef('ocrWorker');
         if (ref) ref.update({scanRequestedAt: Date.now()}).then(() => toast('Đã yêu cầu worker quét ngay (trong vài giây).'), () => toast('Không gửi được yêu cầu quét.', 'warning'));
@@ -612,7 +632,7 @@
         toast('Đã lưu: OCR dùng ' + (pref.mode === 'model' ? prefLabel(pref, entries) : 'chế độ Tự động') + '.'); closeOcrSettings(); paintCheck();
       }
     });
-    host.addEventListener('change', event => { if (event.target.name === 'anOcrModel') host.querySelectorAll('.an-set-card').forEach(card => card.classList.toggle('is-on', !!card.querySelector('input:checked'))); });
+    host.addEventListener('change', event => { if (event.target.name === 'anOcrModel') host.querySelectorAll('.ocs-card').forEach(card => card.classList.toggle('is-on', !!card.querySelector('input:checked'))); });
     document.body.appendChild(host); paint(); document.addEventListener('keydown', onSetKey, true);
     host.querySelector('input:checked')?.focus({preventScroll: true});
     const M = modelsApi();
@@ -712,7 +732,7 @@
       + '<div class="an-action-group an-ocr-actions" role="group" aria-label="Công cụ giấy tờ">'
       + '<span class="an-action-label">Giấy tờ</span>'
       + (hasDocuments ? '<button type="button" class="rs-btn an-action-btn" id="anCheckBtn" onclick="accidentNoticeCheck()"><span>Kiểm tra TT</span></button><button type="button" class="rs-btn an-action-btn" id="anRun" onclick="accidentNoticeRun(true)">' + ico('redo') + '<span>Đọc lại</span></button>' : '')
-      + '<button type="button" class="rs-btn an-top-icon" id="anSetBtn" onclick="accidentNoticeOcrSettings()" title="Chọn mô hình AI dùng để OCR" aria-label="Cài đặt OCR">' + ico('gear') + '</button></div>'
+     + '</div>'
       + '<div class="an-action-group an-document-actions" role="group" aria-label="Thông báo tai nạn">'
       + '<button type="button" class="rs-btn an-action-btn an-save-btn" onclick="accidentNoticeSave()"><span>Lưu</span></button>'
       + '<button type="button" class="rs-btn rs-btn-primary an-download-btn" aria-label="Tải thông báo (.docx)" onclick="accidentNoticeDownload()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg><span>Tải thông báo</span><small>DOCX</small></button></div></div>';

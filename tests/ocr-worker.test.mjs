@@ -128,7 +128,7 @@ test('web app: trạng thái worker, form Admin và chuẩn hóa cấu hình', a
   assert.equal(AN.renderWorkerBox(null, []), '', 'không phải Admin thì không có khối worker');
   const html = AN.renderWorkerBox({loaded: true, status: {at: Date.now()}, settings: AN.normalizeWorkerSettings({enabled: false, model: 'gemini-3-pro-high', intervalSeconds: 120})}, [{provider: 'antigravity', model: 'gemini-3-flash'}, {provider: 'gemini', model: 'x'}]);
   assert.match(html, /id="anWkEnabled"(?![^>]*checked)/);
-  assert.match(html, /value="gemini-3-pro-high"/); assert.match(html, /<option value="120" selected>/);
-  assert.match(html, /<option value="gemini-3-flash">/); assert.doesNotMatch(html, /value="x"/);
+  assert.match(html, /value="gemini-3-pro-high"/); assert.match(html, /name="anWkInterval" value="120" checked/);
+  assert.match(html, /data-ocs-model="gemini-3-flash"/); assert.doesNotMatch(html, /value="x"/);
   assert.deepEqual({...AN.normalizeWorkerSettings({model: '<script>', intervalSeconds: 99999})}, {enabled: true, model: '', intervalSeconds: 3600});
 });

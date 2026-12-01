@@ -62,6 +62,14 @@ body.light-mode .inspection-page {
 .inspection-page .inspection-create svg { width:16px; height:16px; stroke-width:2.2; }
 .inspection-page .inspection-create:hover { filter:brightness(1.04); transform:translateY(-1px); box-shadow:0 12px 22px -10px color-mix(in srgb,var(--ip-cta) 80%,transparent); }
 .inspection-page .inspection-create:active { transform:none; }
+.inspection-page .inspection-settings {
+  display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px;
+  border:1px solid var(--ip-line,rgba(128,128,128,.28)); border-radius:12px; background:transparent; color:var(--ip-ink);
+  font-family:inherit; font-size:12.5px; font-weight:700; letter-spacing:-.01em; cursor:pointer; transition:border-color .18s,background .18s,transform .18s;
+}
+.inspection-page .inspection-settings svg { width:16px; height:16px; stroke-width:2; }
+.inspection-page .inspection-settings:hover { border-color:var(--ip-cta); background:color-mix(in srgb,var(--ip-cta) 8%,transparent); transform:translateY(-1px); }
+.inspection-page .inspection-settings:focus-visible { outline:2px solid var(--ip-cta); outline-offset:2px; }
 
 /* ---------- Thanh công cụ ---------- */
 .inspection-page .inspection-toolbar {
@@ -304,7 +312,7 @@ body.light-mode .inspection-page {
 }
 @media (max-width:720px) {
   .inspection-page .inspection-hero-actions { width:100%; }
-  .inspection-page .inspection-create { width:100%; justify-content:center; }
+  .inspection-page .inspection-create, .inspection-page .inspection-settings { flex:1; justify-content:center; }
   .inspection-page .inspection-plate { font-size:13px; }
   .inspection-page .inspection-evidence-ring { width:36px; height:36px; flex-basis:36px; }
   .inspection-page .inspection-toolbar .transfer-register-controls { flex-wrap:wrap; gap:8px; }

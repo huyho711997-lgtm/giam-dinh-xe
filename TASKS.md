@@ -50,4 +50,5 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 | **TASK-024** | Trang kết quả: lấy lại liên kết Garage/kết quả và trả lại trạng thái Chờ giám định | `js/features/workshop/results.js`, `css/workshop-results-premium.css`, `index.html`, `tests/results-links.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 
 | **TASK-026** | Worker OCR giấy tờ chạy nền trên máy trung gian (Antigravity) | `scripts/ocr-worker.mjs`, `scripts/OCR-WORKER.md`, `js/features/documents/accident-notice.js`, `tests/ocr-worker.test.mjs`, `index.html`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
+| **TASK-027** | Chuyển Cài đặt OCR ra trang Quản lý hồ sơ giám định và làm lại giao diện (hộp thoại 2 tab, premium) | `js/features/claims/inspection-register.js`, `js/features/documents/accident-notice.js`, `css/ocr-settings.css`, `css/inspection-premium.css`, `css/workshop-results-premium.css`, `index.html`, `tests/accident-notice.test.mjs`, `tests/ocr-worker.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 *(Thêm dòng mới vào bảng khi có yêu cầu hoặc ý tưởng phát triển mới)*

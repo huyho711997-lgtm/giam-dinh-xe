@@ -1,6 +1,7 @@
 function inspectionRegisterIcon(name) {
   const paths={
     plus:'<path d="M12 5v14M5 12h14"/>',
+    sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
     folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
     check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
@@ -19,7 +20,7 @@ function inspectionCreatorInitials(name) {
 
 function renderInspectionRegisterPage() {
   return `<section class="inspection-page">
-    <header class="inspection-hero"><div class="inspection-hero-copy"><span class="inspection-eyebrow">${inspectionRegisterIcon('folder')}Hồ sơ giám định</span><h1>Quản lý hồ sơ giám định</h1><p>Theo dõi tiến độ ảnh tổn thất từ Garage và kết quả giám định của từng hồ sơ.</p></div>${hasUserPermission('list','add')?`<div class="inspection-hero-actions"><button type="button" class="btn-premium inspection-create" onclick="navigateHeaderTab('create')">${inspectionRegisterIcon('plus')}<span>Tạo hồ sơ giám định</span></button></div>`:''}</header>
+    <header class="inspection-hero"><div class="inspection-hero-copy"><span class="inspection-eyebrow">${inspectionRegisterIcon('folder')}Hồ sơ giám định</span><h1>Quản lý hồ sơ giám định</h1><p>Theo dõi tiến độ ảnh tổn thất từ Garage và kết quả giám định của từng hồ sơ.</p></div><div class="inspection-hero-actions"><button type="button" class="inspection-settings" id="inspectionOcrSettings" onclick="window.accidentNoticeOcrSettings&&accidentNoticeOcrSettings()" title="Cài đặt OCR giấy tờ" aria-label="Cài đặt OCR giấy tờ">${inspectionRegisterIcon('sliders')}<span>Cài đặt OCR</span></button>${hasUserPermission('list','add')?`<button type="button" class="btn-premium inspection-create" onclick="navigateHeaderTab('create')">${inspectionRegisterIcon('plus')}<span>Tạo hồ sơ giám định</span></button>`:''}</div></header>
     <div class="inspection-register"><div class="transfer-register-toolbar inspection-toolbar">
       <div class="transfer-register-search">${transferRegisterIcon('search')}<input id="caseSearchInput" class="input-premium" type="search" aria-label="Tìm hồ sơ giám định" autocomplete="off" placeholder="Tìm biển số, Garage, người tạo…" oninput="debouncedExecuteUIRenderCasesTable()"><button type="button" class="transfer-search-clear" aria-label="Xóa tìm kiếm" hidden onclick="clearInspectionSearch()">${transferRegisterIcon('close')}</button></div>
       <select id="inspectionStatusFilter" data-premium-select class="input-premium" aria-label="Lọc trạng thái hồ sơ giám định" onchange="setInspectionFilter(this.value)"><option value="all">Tất cả trạng thái</option><option value="pending">Chờ giám định</option><option value="completed">Đã giám định</option></select>
