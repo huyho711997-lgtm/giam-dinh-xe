@@ -52,6 +52,53 @@
     }
     window.switchResultsTab = switchResultsTab;
 
+    // ── Liên kết Garage / kết quả & trả lại trạng thái ──────────────────────
+    function caseShareLinks(caseId) {
+      const base = `${getCleanOriginBaseUrl()}?idCa=${encodeURIComponent(caseId)}`;
+      return { garage: base, result: `${base}&view=result` };
+    }
+    function canManageCaseNode(node) {
+      const user = firebase.auth().currentUser;
+      const isAdmin = String(activeUserProfile?.role || '').trim().toLowerCase() === 'admin';
+      return !!user && (isAdmin || (node?.nguoiTao?.uid && node.nguoiTao.uid === user.uid));
+    }
+    function copyCaseShareLink(kind) {
+      const id = localActiveCaseNode?.idCa;
+      if (!id) return triggerToast('Không xác định được mã hồ sơ.', 'error');
+      const links = caseShareLinks(id);
+      executeTextCopyToClipboardRawString(links[kind] || links.garage, kind === 'result' ? 'Đã sao chép liên kết xem kết quả.' : 'Đã sao chép liên kết Garage.');
+    }
+    function openCaseShareLink(kind) {
+      const id = localActiveCaseNode?.idCa;
+      if (!id) return;
+      window.open(caseShareLinks(id)[kind] || caseShareLinks(id).garage, '_blank', 'noopener');
+    }
+    // Trả hồ sơ về "Chờ điền": mở khóa để Garage nộp lại ảnh, giữ nguyên ảnh/ghi chú đã có.
+    async function reopenCaseForGarage() {
+      const node = localActiveCaseNode;
+      if (!node?.idCa) return;
+      if (node.trangThai !== STATUS_COMPLETED) return triggerToast('Hồ sơ đang ở trạng thái Chờ giám định.', 'error');
+      if (!canManageCaseNode(node)) return triggerToast('Chỉ người tạo hồ sơ hoặc Admin mới được trả lại trạng thái.', 'error');
+      const ok = await showConfirmModal('Trả lại trạng thái', `Đưa hồ sơ ${node.bienSo || node.idCa} về "Chờ giám định" để Garage chỉnh sửa và gửi lại? Ảnh và ghi chú đã có được giữ nguyên, liên kết Garage sẽ mở lại.`, 'Trả lại');
+      if (!ok) return;
+      try {
+        await dbNodeInstance.ref(`cases/${node.idCa}`).update({
+          trangThai: STATUS_PENDING,
+          garageSubmittedAt: null,
+          reopenedAt: firebase.database.ServerValue.TIMESTAMP,
+          reopenedBy: firebase.auth().currentUser?.email || ''
+        });
+        logUserActivity('CASE_REOPEN', `Trả lại trạng thái Chờ giám định cho xe BKS: ${node.bienSo || 'N/A'}`, { idCa: node.idCa, bienSo: node.bienSo });
+        triggerToast('Đã trả hồ sơ về Chờ giám định. Gửi lại liên kết cho Garage.');
+      } catch (err) {
+        console.error(err);
+        triggerToast('Không trả lại được trạng thái: ' + err.message, 'error');
+      }
+    }
+    window.copyCaseShareLink = copyCaseShareLink;
+    window.openCaseShareLink = openCaseShareLink;
+    window.reopenCaseForGarage = reopenCaseForGarage;
+
     // Dựng HTML chi tiết hồ sơ giám định từ dữ liệu localActive*; dùng cho cả trang routed lẫn form (overlay).
     function buildResultDetailMarkup(backAction) {
       const completedItems = localActiveImageStack.filter(item => String(item.hangMucBaoGia || '').trim()).length;
@@ -200,7 +247,7 @@
       const fact = (label, value, extra = '') => `<div><dt>${label}</dt><dd>${value}${extra}</dd></div>`;
       const intake = node.thongTinVuTonThat || null;
       const linkPhones = text => escapeHtmlOutput(String(text)).replace(/(?<![\d])(0\d{9,10})(?![\d])/g, '<a class="rs-tel" href="tel:$1" onclick="event.stopPropagation()">$1</a>');
-      const infoRow = (label, value, wide) => value ? `<div class="rs-info-item${wide ? ' is-wide' : ''}"><dt>${label}</dt><dd>${linkPhones(value)}</dd></div>` : '';
+      const infoRow = (label, value, wide) => value ? `<div class="rs-info-item${wide ? ' is-wide' : ''}${wide === 2 ? ' is-full' : ''}"><dt>${label}</dt><dd>${linkPhones(value)}</dd></div>` : '';
       const infoIcons = {
         file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
         car: '<path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="18" r=".6"/><circle cx="16.5" cy="18" r=".6"/>',
@@ -211,7 +258,7 @@
       const infoPaneMarkup = (() => {
         const v = intake || {};
         const claim = ['maVuTonThat', 'hienTruong', 'diaDiemVTT', 'nguyenNhan', 'moTaTonThat', 'ngayThongBao', 'ngayVTT']
-          .map(key => infoRow(({ maVuTonThat: 'Mã số vụ tổn thất', hienTruong: 'Hiện trường', diaDiemVTT: 'Địa điểm VTT', nguyenNhan: 'Nguyên nhân', moTaTonThat: 'Mô tả tổn thất', ngayThongBao: 'Ngày thông báo', ngayVTT: 'Ngày tổn thất' })[key], v[key], ['diaDiemVTT', 'nguyenNhan', 'moTaTonThat'].includes(key))).join('');
+          .map(key => infoRow(({ maVuTonThat: 'Mã số vụ tổn thất', hienTruong: 'Hiện trường', diaDiemVTT: 'Địa điểm VTT', nguyenNhan: 'Nguyên nhân', moTaTonThat: 'Mô tả tổn thất', ngayThongBao: 'Ngày thông báo', ngayVTT: 'Ngày tổn thất' })[key], v[key], key === 'moTaTonThat' ? 2 : ['diaDiemVTT', 'nguyenNhan'].includes(key))).join('');
         const vehicle = [['Biển số xe', v.bienSo || node.bienSo], ['Chủ xe', v.chuXe], ['Hãng / hiệu xe', v.hangXe], ['VCX', v.vcx, 1], ['Hiệu lực', v.hieuLuc, 1], ['Đơn vị cấp đơn', v.donViCapDon]].map(([l, x, w]) => infoRow(l, x, w)).join('');
         const people = [['Lái xe', v.laiXe], ['Người liên hệ', v.nguoiLienHe], ['GĐHT', v.gdht], ['GĐCT', v.gdct], ['Cán bộ xử lý', v.canBoXuLy]].map(([l, x]) => infoRow(l, x)).join('');
         const empty = intake ? '' : `<div class="rs-empty-state rs-info-empty">Hồ sơ chưa có thông tin vụ tổn thất ban đầu.${typeof hasUserPermission === 'function' && hasUserPermission('list', 'edit') && node.idCa ? ` <button type="button" class="rs-btn" onclick="triggerEditCaseFlow(${escapeAttributeData(JSON.stringify(node.idCa))})">Bổ sung thông tin</button>` : ''}</div>`;
@@ -230,6 +277,7 @@
             </div>
             ${window.AccidentNotice ? window.AccidentNotice.renderActions() : ''}
             ${window.DamageReport ? window.DamageReport.renderActions() : ''}
+            ${statusDone && canManageCaseNode(node) ? `<button type="button" class="rs-btn rs-reopen-btn" title="Mở khóa để Garage bổ sung hoặc sửa ảnh rồi gửi lại. Dữ liệu cũ được giữ nguyên." onclick="reopenCaseForGarage()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/></svg><span>Trả lại trạng thái</span></button>` : ''}
             ${completedEvidenceItems > 0 ? `<button type="button" class="rs-btn rs-zip-btn" aria-label="Tải toàn bộ ảnh (.ZIP)" onclick="downloadAllCategoriesZip()">${ICON_DOWNLOAD}<span>Tải toàn bộ ảnh (.ZIP)</span></button>` : ''}
           </header>
           <div class="rs-layout">
@@ -250,6 +298,11 @@
                   ${fact('Hạng mục cần ảnh', `${Number(node.soLuongHangMucYeuCauAnh || totalItems)} hạng mục`)}
                 </dl>
               </section>
+              ${node.idCa ? `<section class="rs-side-card rs-links-card">
+                <h4>Liên kết &amp; trạng thái</h4>
+                <div class="rs-link-row"><div><b>Liên kết Garage</b><small>${statusDone ? 'Đang khóa vì Garage đã gửi hồ sơ' : 'Garage nhập hạng mục và tải ảnh'}</small></div><span><button type="button" class="rs-btn" onclick="copyCaseShareLink('garage')">Sao chép</button><button type="button" class="rs-btn rs-btn-icon" aria-label="Mở liên kết Garage" title="Mở liên kết Garage" onclick="openCaseShareLink('garage')">↗</button></span></div>
+                <div class="rs-link-row"><div><b>Liên kết kết quả</b><small>Giám định viên xem &amp; đối chiếu</small></div><span><button type="button" class="rs-btn" onclick="copyCaseShareLink('result')">Sao chép</button><button type="button" class="rs-btn rs-btn-icon" aria-label="Mở liên kết kết quả" title="Mở liên kết kết quả" onclick="openCaseShareLink('result')">↗</button></span></div>
+              </section>` : ''}
               <section class="rs-side-card">
                 <h4>Tiến độ bổ sung ảnh</h4>
                 <div class="rs-progress-stats">
