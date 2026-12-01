@@ -39,7 +39,9 @@ function setup({ claims = { '-Nabc_Def': { id: '-Nabc_Def', soHoSoBoiThuong: 'HS
     closeInspectionDetail() { sandbox.overlay = null; },
     switchResultsTab(trigger) { sandbox.activeResultsTab = trigger.dataset.tab; },
     document: {
-      getElementById: id => (id === 'inspectionDetailOverlay' && sandbox.overlay ? {} : null),
+      body: { classList: { add() {}, remove() {} }, appendChild(el) { sandbox.overlay = el.id; sandbox.placeholder = el; el.remove = () => { sandbox.overlay = null; sandbox.placeholder = null; }; } },
+      createElement: () => ({ dataset: {}, removeAttribute() {} }),
+      getElementById: id => (id === 'inspectionDetailOverlay' && sandbox.overlay ? (sandbox.placeholder || { dataset: {}, removeAttribute() {} }) : null),
       querySelector: () => (sandbox.overlay ? { dataset: { tab: sandbox.activeResultsTab } } : null)
     }
   };
@@ -200,4 +202,26 @@ test('Back từ trang chi tiết đóng trang và quay về danh sách', () => {
   assert.equal(env.hash, '#/ho-so-giam-dinh');
   env.forward();
   assert.equal(env.sandbox.overlay, 'K1');
+});
+
+
+test('F5: đặt đúng trang + dựng khung đang tải ngay khi nạp, trước khi đăng nhập/dữ liệu về', () => {
+  const tab = setup({ hash: '#/ho-so-boi-thuong' });
+  assert.equal(tab.sandbox.activeDashboardTab, 'pending', 'không nháy qua Trang chủ');
+  const admin = setup({ hash: '#/quan-tri/nhat-ky' });
+  assert.equal(admin.sandbox.activeDashboardTab, 'users');
+  assert.equal(admin.sandbox.activeSystemAdminSubTab, 'audit-logs');
+  const detail = setup({ hash: '#/ho-so-giam-dinh/K9?tab=bb' });
+  assert.equal(detail.sandbox.activeDashboardTab, 'list');
+  assert.ok(detail.sandbox.placeholder, 'có khung đang tải của trang chi tiết');
+  assert.equal(detail.sandbox.placeholder.dataset.routePlaceholder, '1');
+});
+
+test('khung đang tải được gỡ nếu chưa đăng nhập; mở thật sau đăng nhập', () => {
+  const out = setup({ hash: '#/ho-so-giam-dinh/K9' });
+  out.sandbox.evaluateViewRoutingState(null);
+  assert.equal(out.sandbox.placeholder, null);
+  const inn = setup({ hash: '#/ho-so-giam-dinh/K9' });
+  inn.sandbox.evaluateViewRoutingState({ uid: 'u' });
+  assert.equal(inn.sandbox.overlay, 'K9');
 });

@@ -196,6 +196,34 @@
     }
   }
 
+  // Dựng sẵn "khung đang tải" của trang chi tiết ngay khi script nạp (trước khi Firebase Auth / dữ liệu về),
+  // để F5 trên đường dẫn hồ sơ đi thẳng vào đúng phần, không nháy qua Trang chủ / danh sách.
+  function removeRoutePlaceholder() {
+    const el = document.getElementById('inspectionDetailOverlay');
+    if (!el || !el.dataset || !el.dataset.routePlaceholder) return;
+    el.remove();
+    document.body?.classList?.remove('inspection-detail-open');
+  }
+  function showRoutePlaceholder(route) {
+    if (!route || route.tab !== 'list' || !route.caseKey || isCaseUrl() || !document.body) return;
+    const el = document.createElement('div');
+    el.id = 'inspectionDetailOverlay';
+    el.dataset.routePlaceholder = '1';
+    el.innerHTML = '<div class="portal-shell results-page" role="status" aria-live="polite"><header class="rs-topbar"><div class="rs-topbar-copy"><span class="rs-eyebrow">Hồ sơ giám định · Xe cơ giới</span><h1>Đang tải hồ sơ…</h1></div></header></div>';
+    document.body.appendChild(el);
+    document.body.classList.add('inspection-detail-open');
+  }
+  // Vào thẳng đúng trang từ đường dẫn: đặt trang đang xem TRƯỚC lần vẽ đầu tiên (quyền kiểm lại sau khi đăng nhập).
+  function primeFromLocation() {
+    if (isCaseUrl()) return;
+    const route = readRoute();
+    if (!route || route.unknown) return;
+    activeDashboardTab = route.tab;
+    if (route.tab === 'gdv_report') activeGdvReportView = route.report || 'weekly_zone';
+    if (route.tab === 'users' && typeof activeSystemAdminSubTab !== 'undefined' && route.sub) activeSystemAdminSubTab = route.sub;
+    showRoutePlaceholder(route);
+  }
+
   const detailOverlayOpen = () => !!document.getElementById('inspectionDetailOverlay');
 
   // Đồng bộ trang chi tiết hồ sơ giám định ↔ đường dẫn (F5, Back/Forward, mở link chia sẻ).
@@ -207,6 +235,7 @@
       if (typeof window.openInspectionDetail !== 'function') return;
       syncingCase = true;
       try { window.openInspectionDetail(wanted, route.resultsTab); detailKey = detailOverlayOpen() ? wanted : null; } finally { syncingCase = false; }
+      document.getElementById('inspectionDetailOverlay')?.removeAttribute?.('data-route-placeholder');
     } else if (!wanted && (detailKey || detailOverlayOpen())) {
       syncingCase = true;
       try { if (typeof window.closeInspectionDetail === 'function') window.closeInspectionDetail(); detailKey = null; } finally { syncingCase = false; }
@@ -233,6 +262,7 @@
   // 1) Mỗi lần ứng dụng quyết định hiển thị gì (tải trang, đăng nhập, Back/Forward):
   //    nếu đường dẫn có trang (#/…) và đã đăng nhập → mở đúng trang đó.
   wrap('evaluateViewRoutingState', original => function (userInstance, ...rest) {
+    if (!userInstance) removeRoutePlaceholder();   // chưa đăng nhập → nhường chỗ cho màn hình đăng nhập
     if (userInstance && !isCaseUrl()) {
       const route = readRoute();
       if (route) applyRoute(route);
@@ -339,6 +369,8 @@
     if (detailKey && !syncingCase && !isCaseUrl()) writeRoute('replace');
     return result;
   });
+
+  try { primeFromLocation(); } catch (_) { /* không chặn khởi động */ }
 
   // Cho phần khác dùng (vd. sao chép đường dẫn trang hiện tại).
   window.AppRoute = { read: readRoute, hashFor: currentHash, slugs: { ...TAB_SLUGS }, onPendingClaimsLoaded };
