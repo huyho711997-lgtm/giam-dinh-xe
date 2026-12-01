@@ -230,62 +230,121 @@
     });
   }
   const docTypeLabel = doc => DOC_TYPES[norm(doc.loai).replace(/[^a-z]/g, '')] || DOC_TYPES.khac;
-  function checkRows(doc) {
-    return DOC_FIELDS.map(([key, label]) => {
-      const raw = doc[key], value = Array.isArray(raw) ? raw.join(', ') : raw;
-      return value ? '<div class="an-check-row"><dt>' + label + '</dt><dd>' + esc(value) + '</dd></div>' : '';
-    }).join('');
-  }
-  // Nội dung bên phải cho ảnh thứ `index` (0-based). Thuần, dễ kiểm thử.
-  function renderCheckInfo(node, index) {
+  // Các nhóm trường của kết quả đã gộp theo loại giấy tờ (dùng cho hồ sơ cũ chưa lưu chi tiết từng ảnh).
+  const MERGED_GROUPS = [['Đăng ký xe (cà vẹt)', ['owner', 'ownerAddress', 'plate', 'vin', 'hieuLoai', 'tenXe']], ['Giấy phép lái xe', ['driver', 'gplxSo', 'gplxHang', 'gplxFrom', 'gplxTo']],
+    ['Đăng kiểm', ['dkSo', 'dkFrom', 'dkTo']], ['GCN bảo hiểm bắt buộc', ['bhBbSo', 'bhBbFrom', 'bhBbTo']], ['GCN bảo hiểm tự nguyện', ['bhTnSo', 'bhTnFrom', 'bhTnTo']]];
+  // Danh sách "giấy tờ" để bấm xem: mỗi mục có nhãn, ảnh chứa nó (0-based, null nếu chưa biết) và các dòng thông tin. Thuần, dễ kiểm thử.
+  function checkEntries(node) {
     const read = node?.thongTinGiayTo || {}, docs = Array.isArray(read.docs) ? read.docs : Object.values(read.docs || {});
     if (docs.length) {
-      const perImage = docs.some(doc => doc.anh);
-      const list = perImage ? docs.filter(doc => Number(doc.anh) === index + 1) : docs;
-      const note = perImage ? '' : '<p class="an-check-note">AI không ghi rõ giấy tờ thuộc ảnh nào nên hiển thị toàn bộ giấy tờ đã đọc.</p>';
-      if (!list.length) return '<p class="an-check-empty">AI không nhận ra giấy tờ nào trong ảnh này. Hãy xem ảnh có rõ nét, đủ sáng không rồi bấm “Đọc lại giấy tờ”.</p>';
-      return note + list.map(doc => '<article class="an-check-doc"><span class="an-check-type">' + esc(docTypeLabel(doc)) + '</span><dl>' + (checkRows(doc) || '<p class="an-check-empty">Không đọc được trường nào.</p>') + '</dl></article>').join('');
+      return docs.map(doc => ({label: docTypeLabel(doc), image: Number(doc.anh) > 0 ? Number(doc.anh) - 1 : null, merged: false,
+        rows: DOC_FIELDS.map(([key, label]) => [label, Array.isArray(doc[key]) ? doc[key].join(', ') : doc[key]]).filter(row => row[1])}));
     }
-    const merged = read.truong || {}, keys = Object.keys(FIELD_LABEL).filter(key => merged[key]);
-    if (!keys.length) return '<p class="an-check-empty">Chưa có kết quả OCR. Bấm “Đọc lại giấy tờ” để AI đọc các ảnh này.</p>';
-    return '<p class="an-check-note">Hồ sơ này được đọc trước khi lưu chi tiết theo từng ảnh nên chỉ hiển thị kết quả đã gộp. Bấm “Đọc lại giấy tờ” để xem theo từng ảnh.</p>'
-      + '<article class="an-check-doc"><span class="an-check-type">Kết quả đã gộp</span><dl>' + keys.map(key => '<div class="an-check-row"><dt>' + esc(FIELD_LABEL[key]) + '</dt><dd>' + esc(merged[key]) + '</dd></div>').join('') + '</dl></article>';
+    const merged = read.truong || {};
+    return MERGED_GROUPS.map(([label, keys]) => ({label, image: null, merged: true, rows: keys.map(key => [FIELD_LABEL[key], merged[key]]).filter(row => row[1])})).filter(entry => entry.rows.length);
   }
-  let checkIndex = 0;
-  function renderCheck(node, urls, index) {
-    const at = Math.max(0, Math.min(urls.length - 1, index | 0)), read = node?.thongTinGiayTo;
+  const entryForImage = (entries, image) => entries.findIndex(entry => entry.image === image);
+  const VIEW_START = {zoom: 1, rot: 0, flip: false, x: 0, y: 0};
+  const clampZoom = value => Math.max(0.5, Math.min(6, Math.round(value * 100) / 100));
+  const viewTransform = view => 'translate(' + Math.round(view.x) + 'px,' + Math.round(view.y) + 'px) rotate(' + view.rot + 'deg) scale(' + (view.flip ? -view.zoom : view.zoom) + ',' + view.zoom + ')';
+  const ICO = {
+    close: '<path d="M6 6l12 12M18 6L6 18"/>', zin: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/>', zout: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5"/>',
+    fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', rl: '<path d="M4 4v6h6"/><path d="M4.6 14a8 8 0 1 0 1.8-8.2L4 10"/>', rr: '<path d="M20 4v6h-6"/><path d="M19.4 14a8 8 0 1 1-1.8-8.2L20 10"/>',
+    flip: '<path d="M12 3v18"/><path d="M8 7L3 12l5 5zM16 7l5 5-5 5z"/>', redo: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>'
+  };
+  const ico = name => '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[name] + '</svg>';
+  const TOOLS = [['zout', 'Thu nhỏ'], ['zin', 'Phóng to'], ['fit', 'Vừa khung'], ['rl', 'Xoay trái'], ['rr', 'Xoay phải'], ['flip', 'Lật ngang']];
+  // Màn kiểm tra: `at` = ảnh đang xem (0-based), `entry` = giấy tờ đang chọn (-1: chưa có giấy tờ nào cho ảnh này).
+  function renderCheck(node, urls, at, entry, view) {
+    at = Math.max(0, Math.min(urls.length - 1, at | 0)); view = view || VIEW_START;
+    const read = node?.thongTinGiayTo, entries = checkEntries(node), current = entries[entry];
+    const tabs = entries.map((item, i) => '<button type="button" role="tab" class="an-check-tab' + (i === entry ? ' is-active' : '') + '" aria-selected="' + (i === entry) + '" data-an-check-entry="' + i + '">' + esc(item.label)
+      + (item.image !== null ? '<em>Ảnh ' + (item.image + 1) + '</em>' : '') + '</button>').join('');
+    let panel;
+    if (!entries.length) panel = '<p class="an-check-empty">Chưa có kết quả OCR. Bấm “Đọc lại giấy tờ” để AI đọc các ảnh này.</p>';
+    else if (!current) panel = '<p class="an-check-empty">AI không nhận ra giấy tờ nào trong ảnh này. Hãy xem ảnh có rõ nét, đủ sáng không, hoặc chọn một loại giấy tờ ở trên.</p>';
+    else panel = (current.merged ? '<p class="an-check-note">Hồ sơ này được đọc trước khi lưu chi tiết theo từng ảnh nên hiển thị kết quả đã gộp theo loại giấy tờ. Bấm “Đọc lại giấy tờ” để gắn từng giấy tờ với ảnh gốc.</p>' : '')
+      + '<article class="an-check-doc"><span class="an-check-type">' + esc(current.label) + '</span><dl>'
+      + (current.rows.map(([label, value]) => '<div class="an-check-row"><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>').join('') || '<p class="an-check-empty">Không đọc được trường nào.</p>') + '</dl></article>';
     return '<div class="an-check-box" role="dialog" aria-modal="true" aria-label="Kiểm tra thông tin OCR">'
       + '<header class="an-check-head"><div><span class="an-eyebrow">KIỂM TRA THÔNG TIN OCR</span><h3>Đối chiếu ảnh giấy tờ với thông tin AI đọc</h3></div>'
-      + '<button type="button" class="rs-btn" data-an-check-close>Đóng</button></header>'
-      + '<div class="an-check-body"><section class="an-check-left" aria-label="Ảnh giấy tờ"><div class="an-check-view"><img src="' + esc(urls[at]) + '" alt="Ảnh giấy tờ ' + (at + 1) + '"></div>'
+      + '<button type="button" class="an-check-x" data-an-check-close aria-label="Đóng">' + ico('close') + '</button></header>'
+      + '<div class="an-check-body"><section class="an-check-left" aria-label="Ảnh giấy tờ"><div class="an-check-view" id="anCheckView"><img src="' + esc(urls[at]) + '" alt="Ảnh giấy tờ ' + (at + 1) + '" draggable="false" style="transform:' + viewTransform(view) + '"></div>'
+      + '<div class="an-check-tools" role="toolbar" aria-label="Điều khiển ảnh">' + TOOLS.map(([key, label]) => '<button type="button" class="an-check-tool" data-an-view="' + key + '" title="' + label + '" aria-label="' + label + '">' + ico(key) + '</button>').join('')
+      + '<span class="an-check-zoom" id="anCheckZoom">' + Math.round(view.zoom * 100) + '%</span></div>'
       + '<div class="an-check-thumbs">' + urls.map((url, i) => '<button type="button" class="an-check-thumb' + (i === at ? ' is-active' : '') + '" data-an-check-go="' + i + '" aria-label="Ảnh ' + (i + 1) + '"><img src="' + esc(url) + '" alt="" loading="lazy"></button>').join('') + '</div></section>'
-      + '<section class="an-check-right" aria-label="Thông tin OCR"><div class="an-check-count">Ảnh ' + (at + 1) + '/' + urls.length + (read?.at ? ' · AI đọc lúc ' + esc(new Date(read.at).toLocaleString('vi-VN')) : '') + '</div>' + renderCheckInfo(node, at) + '</section></div>'
-      + '<footer class="an-check-foot"><button type="button" class="rs-btn" data-an-check-rerun>Đọc lại giấy tờ</button></footer></div>';
+      + '<section class="an-check-right" aria-label="Thông tin OCR"><div class="an-check-count">Ảnh ' + (at + 1) + '/' + urls.length + (read?.at ? ' · AI đọc lúc ' + esc(new Date(read.at).toLocaleString('vi-VN')) : '') + '</div>'
+      + (tabs ? '<div class="an-check-tabs" role="tablist" aria-label="Loại giấy tờ">' + tabs + '</div>' : '') + panel + '</section></div>'
+      + '<footer class="an-check-foot"><span class="an-check-hint">Đối chiếu từng ô với ảnh gốc, sửa lại ở form thông báo nếu AI đọc sai.</span>'
+      + '<button type="button" class="an-check-btn" data-an-check-rerun>' + ico('redo') + '<span>Đọc lại giấy tờ</span></button></footer></div>';
   }
-  function checkHost() { return document.getElementById('anCheck'); }
+  let checkAt = 0, checkEntry = -1, checkView = {...VIEW_START};
+  const checkHost = () => document.getElementById('anCheck');
+  function applyView() {
+    const host = checkHost(), img = host?.querySelector('.an-check-view img'); if (!img) return;
+    img.style.transform = viewTransform(checkView);
+    const label = host.querySelector('#anCheckZoom'); if (label) label.textContent = Math.round(checkView.zoom * 100) + '%';
+  }
   function paintCheck() {
     const host = checkHost(), urls = documentUrls(); if (!host) return;
     if (!urls.length) { closeCheck(); return; }
-    checkIndex = Math.max(0, Math.min(urls.length - 1, checkIndex));
-    host.innerHTML = renderCheck(caseNode(), urls, checkIndex);
+    checkAt = Math.max(0, Math.min(urls.length - 1, checkAt));
+    host.innerHTML = renderCheck(caseNode(), urls, checkAt, checkEntry, checkView);
+  }
+  function goImage(index) {
+    const urls = documentUrls(), entries = checkEntries(caseNode()); if (!urls.length) return;
+    checkAt = Math.max(0, Math.min(urls.length - 1, index)); checkView = {...VIEW_START};
+    if (!entries.length || !entries[0].merged) checkEntry = entryForImage(entries, checkAt);
+    paintCheck();
+  }
+  function pickEntry(index) {
+    const entries = checkEntries(caseNode()), entry = entries[index]; if (!entry) return;
+    checkEntry = index;
+    if (entry.image !== null && entry.image !== checkAt && entry.image < documentUrls().length) { checkAt = entry.image; checkView = {...VIEW_START}; }
+    paintCheck();
+  }
+  function changeView(action) {
+    const v = checkView;
+    if (action === 'zin') v.zoom = clampZoom(v.zoom * 1.25); else if (action === 'zout') v.zoom = clampZoom(v.zoom / 1.25);
+    else if (action === 'fit') checkView = {...VIEW_START}; else if (action === 'rl') v.rot = (v.rot + 270) % 360; else if (action === 'rr') v.rot = (v.rot + 90) % 360; else if (action === 'flip') v.flip = !v.flip;
+    if (checkView.zoom <= 1) { checkView.x = 0; checkView.y = 0; }
+    applyView();
   }
   function closeCheck() { const host = checkHost(); if (host) host.remove(); document.removeEventListener('keydown', onCheckKey, true); }
   function onCheckKey(event) {
-    const count = documentUrls().length;
     if (event.key === 'Escape') { event.stopPropagation(); closeCheck(); }
-    else if (event.key === 'ArrowLeft' && checkIndex > 0) { checkIndex--; paintCheck(); }
-    else if (event.key === 'ArrowRight' && checkIndex < count - 1) { checkIndex++; paintCheck(); }
+    else if (event.key === 'ArrowLeft' && checkAt > 0) goImage(checkAt - 1);
+    else if (event.key === 'ArrowRight' && checkAt < documentUrls().length - 1) goImage(checkAt + 1);
+    else if (event.key === '+' || event.key === '=') changeView('zin'); else if (event.key === '-') changeView('zout'); else if (event.key === '0') changeView('fit');
   }
   function openCheck() {
     if (!documentUrls().length) { toast('Hồ sơ chưa có ảnh giấy tờ để kiểm tra.', 'warning'); return; }
-    closeCheck(); checkIndex = 0;
-    const host = document.createElement('div'); host.id = 'anCheck'; host.className = 'an-check';
+    closeCheck(); checkAt = 0; checkView = {...VIEW_START};
+    const entries = checkEntries(caseNode()); checkEntry = !entries.length ? -1 : entries[0].merged ? 0 : entryForImage(entries, 0);
+    // Gắn class results-page để dùng đúng màu sáng/tối và kiểu nút của trang kết quả; nằm ngoài vùng vẽ lại của trang nên không mất khi dữ liệu đổi.
+    const host = document.createElement('div'); host.id = 'anCheck'; host.className = 'results-page an-check';
+    let drag = null;
     host.addEventListener('click', event => {
       const target = event.target;
       if (target === host || target.closest('[data-an-check-close]')) return closeCheck();
-      const go = target.closest('[data-an-check-go]'); if (go) { checkIndex = Number(go.dataset.anCheckGo) || 0; return paintCheck(); }
-      const rerun = target.closest('[data-an-check-rerun]'); if (rerun) { rerun.disabled = true; rerun.textContent = 'Đang đọc…'; run(true); }
+      const go = target.closest('[data-an-check-go]'); if (go) return goImage(Number(go.dataset.anCheckGo) || 0);
+      const tab = target.closest('[data-an-check-entry]'); if (tab) return pickEntry(Number(tab.dataset.anCheckEntry) || 0);
+      const tool = target.closest('[data-an-view]'); if (tool) return changeView(tool.dataset.anView);
+      const rerun = target.closest('[data-an-check-rerun]'); if (rerun) { rerun.disabled = true; rerun.classList.add('is-busy'); rerun.querySelector('span').textContent = 'Đang đọc…'; run(true); }
     });
+    host.addEventListener('wheel', event => {
+      if (!event.target.closest('.an-check-view')) return;
+      event.preventDefault(); checkView.zoom = clampZoom(checkView.zoom * (event.deltaY < 0 ? 1.12 : 1 / 1.12));
+      if (checkView.zoom <= 1) { checkView.x = 0; checkView.y = 0; } applyView();
+    }, {passive: false});
+    host.addEventListener('dblclick', event => { if (!event.target.closest('.an-check-view')) return; checkView = checkView.zoom > 1 ? {...VIEW_START, rot: checkView.rot, flip: checkView.flip} : {...checkView, zoom: 2}; applyView(); });
+    host.addEventListener('pointerdown', event => {
+      const view = event.target.closest('.an-check-view'); if (!view || event.button) return;
+      drag = {id: event.pointerId, x: event.clientX - checkView.x, y: event.clientY - checkView.y}; view.setPointerCapture?.(event.pointerId); view.classList.add('is-drag');
+    });
+    host.addEventListener('pointermove', event => { if (!drag || drag.id !== event.pointerId) return; checkView.x = event.clientX - drag.x; checkView.y = event.clientY - drag.y; applyView(); });
+    const endDrag = event => { if (!drag || drag.id !== event.pointerId) return; drag = null; host.querySelector('.an-check-view')?.classList.remove('is-drag'); };
+    host.addEventListener('pointerup', endDrag); host.addEventListener('pointercancel', endDrag);
     document.body.appendChild(host); paintCheck();
     document.addEventListener('keydown', onCheckKey, true);
     host.querySelector('[data-an-check-close]')?.focus({preventScroll: true});
@@ -384,5 +443,5 @@
   function autoRun() { if (documentUrls().length) setTimeout(() => run(false), 300); }
 
   Object.assign(window, {accidentNoticeRun: run, accidentNoticeCheck: openCheck, accidentNoticeSave: () => save(false), accidentNoticeDownload: download, accidentNoticeTouch: touch});
-  window.AccidentNotice = {parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, renderCheckInfo, slimDocs, autoRun, KEYS};
+  window.AccidentNotice = {parseOcr, mapDocs, buildData, baseFromNode, fillNoticeXml, buildNoticeBlob, renderPane, renderActions, renderCheck, checkEntries, viewTransform, slimDocs, autoRun, KEYS};
 })();
