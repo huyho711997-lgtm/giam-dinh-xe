@@ -35,6 +35,11 @@
   }
   const normItem = item => ({ten: oneLine(item?.ten), moTa: oneLine(item?.moTa), xuLy: normPlan(item?.xuLy) || 'sua', thuHoi: item?.thuHoi === 'co' ? 'co' : 'khong', vu: oneLine(item?.vu) || 'Vụ 1'});
 
+  // "VINFAST / Hiệu xe: LIMO GREEN N7TP01" -> hãng xe và tên xe (mẫu tin nhắn tiếp nhận vụ tổn thất).
+  function splitMake(text) {
+    const m = String(text || '').match(/^\s*(.*?)\s*(?:\/\s*)?(?:Hiệu\s*xe\s*:\s*(.*))?$/i);
+    return {brand: oneLine(m ? m[1] : text), model: oneLine(m && m[2])};
+  }
   function baseFromNode(node) {
     const v = node?.thongTinVuTonThat || {}, read = node?.thongTinGiayTo?.truong || {}, notice = node?.thongTinTaiNan || {}, out = {};
     const set = (key, value) => { const t = oneLine(value); if (t) out[key] = t; };
@@ -47,7 +52,7 @@
     set('ownerName', selectedDriver || notice.owner || read.owner || v.chuXe);
     set('ownerPhone', notice.driverPhone || read.driverPhone || driverPhone?.[0] || (!selectedDriver ? notice.ownerPhone || read.ownerPhone : ''));
     set('plate', notice.plate || read.plate || v.bienSo || node?.bienSo);
-    set('soKhungMay', [notice.vin || read.vin, read.soMay].filter(Boolean).join('/ ')); set('nhanHieu', read.nhanHieu || v.hangXe); set('loaiXe', read.loaiXe);
+    set('soKhungMay', [notice.vin || read.vin, read.soMay].filter(Boolean).join('/ ')); set('nhanHieu', read.nhanHieu || splitMake(v.hangXe).brand); set('loaiXe', read.loaiXe);
     set('trongTai', read.soCho ? (read.trongTai || '0') + '/ ' + read.soCho : read.trongTai); set('namSx', read.namSx);
     const when = String(v.ngayVTT || '').match(/\d{1,2}\/\d{1,2}\/\d{4}/); set('ngayTaiNan', when ? when[0] : ''); set('noiTaiNan', notice.diaDiem || v.diaDiemVTT);
     set('nguyenNhan', notice.dienBien || v.nguyenNhan);
@@ -59,6 +64,8 @@
   function buildData(node, damageItems) {
     const saved = node?.thongTinBienBan || {}, base = baseFromNode(node), data = {};
     KEYS.forEach(key => { data[key] = saved[key] !== undefined ? clean(saved[key]) : base[key] || ''; });
+    // Bản đã lưu trước đây chép nguyên chuỗi "HÃNG / Hiệu xe: TÊN" vào ô Nhãn hiệu: dùng lại giá trị đã tách.
+    if (saved.nhanHieu !== undefined && oneLine(saved.nhanHieu) === oneLine(node?.thongTinVuTonThat?.hangXe) && base.nhanHieu) data.nhanHieu = base.nhanHieu;
     data.loaiTt = saved.loaiTt !== undefined ? saved.loaiTt : base.loaiTt || '';
     data.yKienKh = saved.yKienKh || '';
     const savedItems = saved.itemsSaved ? (Array.isArray(saved.items) ? saved.items : Object.values(saved.items || {})) : null;

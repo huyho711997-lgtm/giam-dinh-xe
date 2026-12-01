@@ -76,7 +76,7 @@
   function baseFromNode(node) {
     const v = node?.thongTinVuTonThat || {}, out = {loaiHinh: {}};
     const set = (key, value) => { const t = clean(value); if (t) out[key] = t; };
-    set('owner', v.chuXe); set('plate', v.bienSo || node?.bienSo); set('hieuLoai', v.hangXe);
+    set('owner', v.chuXe); set('plate', v.bienSo || node?.bienSo); { const make = String(v.hangXe || '').match(/^\s*(.*?)\s*(?:\/\s*)?(?:Hiệu\s*xe\s*:\s*(.*))?$/i); set('hieuLoai', make ? make[1] : v.hangXe); if (make && make[2]) set('tenXe', make[2]); }
     const driver = String(v.laiXe || v.nguoiLienHe || ''), phone = driver.match(/(?<!\d)0\d{9,10}(?!\d)/);
     set('driver', driver.replace(phone ? phone[0] : '', '').replace(/[\s\-–:,]+$/, '').replace(/^[\s\-–:,]+/, '')); if (phone) out.driverPhone = phone[0];
     const when = String(v.ngayVTT || ''); set('ngayGio', when.replace(/^(\d{1,2}\/\d{1,2}\/\d{4})\s+(\d{1,2}:\d{2})(?::\d{2})?$/, '$2 ngày $1'));
@@ -94,6 +94,9 @@
       KEYS.forEach(key => { if (layer[key] !== undefined && (index === 2 || clean(layer[key]))) data[key] = clean(layer[key]); });
       Object.entries(layer.loaiHinh || {}).forEach(([key, on]) => { if (index === 2 || on) data.loaiHinh[key] = !!on; });
     });
+    // Bản đã lưu trước đây chép nguyên chuỗi "HÃNG / Hiệu xe: TÊN" vào ô Hiệu/loại xe: dùng lại giá trị đã tách.
+    const rawMake = clean(node?.thongTinVuTonThat?.hangXe), split = baseFromNode(node);
+    if (rawMake && node?.thongTinTaiNan?.hieuLoai !== undefined && clean(node.thongTinTaiNan.hieuLoai) === rawMake && split.hieuLoai && split.hieuLoai !== rawMake) { data.hieuLoai = split.hieuLoai; if (!data.tenXe && split.tenXe) data.tenXe = split.tenXe; }
     KEYS.forEach(key => { if (data[key] === undefined) data[key] = ''; });
     return data;
   }

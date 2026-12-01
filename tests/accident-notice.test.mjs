@@ -247,3 +247,8 @@ test('cài đặt OCR: nhãn mô hình hiện ở màn kiểm tra và nút ⚙ �
   assert.match(api.renderCheck({thongTinGiayTo: {at: 1, model: 'Google Gemini · x<y'}}, ['u'], 0, -1), /bằng Google Gemini · x&lt;y/);
   assert.equal(api.prefLabel({mode: 'auto'}, []), 'Tự động'); assert.equal(api.prefLabel({mode: 'model', id: 'groq:llama-4-scout'}, []), 'llama-4-scout');
 });
+
+test('baseFromNode tách hãng xe và tên xe từ mẫu "HÃNG / Hiệu xe: TÊN"', () => {
+  const base = load().baseFromNode({thongTinVuTonThat: {hangXe: 'VINFAST / Hiệu xe: LIMO GREEN N7TP01'}});
+  assert.equal(base.hieuLoai, 'VINFAST'); assert.equal(base.tenXe, 'LIMO GREEN N7TP01');
+});

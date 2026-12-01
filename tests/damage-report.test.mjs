@@ -112,3 +112,15 @@ test('ẩn ô phụ lục và giữ giá trị đã lưu khi lưu biên bản', 
   assert.doesNotMatch(c.window.DamageReport.renderPane(c.localActiveCaseNode,[]),/data-bb="soPhuLuc"/);
   await c.window.damageReportSave();assert.equal(saved.soPhuLuc,'PL-01');
 });
+
+test('hãng xe dạng "HÃNG / Hiệu xe: TÊN" chỉ lấy hãng cho ô Nhãn hiệu', () => {
+  const api = load(), node = {...NODE, thongTinGiayTo: null, thongTinVuTonThat: {hangXe: 'VINFAST / Hiệu xe: LIMO GREEN N7TP01'}};
+  assert.equal(api.buildData(node, []).nhanHieu, 'VINFAST');
+  assert.equal(api.buildData({...node, thongTinVuTonThat: {hangXe: 'TOYOTA'}}, []).nhanHieu, 'TOYOTA');
+});
+
+test('bản BB đã lưu với chuỗi hãng xe nguyên bản được sửa lại thành hãng xe', () => {
+  const raw = 'VINFAST / Hiệu xe: LIMO GREEN N7TP01', api = load();
+  assert.equal(api.buildData({thongTinVuTonThat: {hangXe: raw}, thongTinBienBan: {nhanHieu: raw}}, []).nhanHieu, 'VINFAST');
+  assert.equal(api.buildData({thongTinVuTonThat: {hangXe: raw}, thongTinBienBan: {nhanHieu: 'HYUNDAI'}}, []).nhanHieu, 'HYUNDAI');
+});
