@@ -20,10 +20,10 @@
     display: grid;
     place-items: center;
     padding: 0;
-    color: #98702c;
-    border: 1px solid rgba(179,140,67,.24);
+    color: #253374;
+    border: 1px solid rgba(46,64,146,.24);
     border-radius: 15px;
-    background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(216,180,109,.12));
+    background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(116,209,207,.12));
     box-shadow: 0 5px 13px rgba(15,23,42,.07), inset 0 1px 0 rgba(255,255,255,.92);
     cursor: pointer;
     transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s cubic-bezier(.2,.75,.25,1);
@@ -32,7 +32,7 @@
     content: '';
     position: absolute;
     inset: 4px;
-    border: 1px solid rgba(179,140,67,.09);
+    border: 1px solid rgba(46,64,146,.09);
     border-radius: 11px;
     pointer-events: none;
   }
@@ -59,18 +59,18 @@
   }
   .tasco-floating-action:hover {
     color: #fff;
-    border-color: rgba(179,140,67,.58);
-    background: linear-gradient(145deg, #e7be64, #b5812d);
-    box-shadow: 0 10px 22px rgba(179,140,67,.28), inset 0 1px 0 rgba(255,255,255,.42);
+    border-color: rgba(46,64,146,.58);
+    background: linear-gradient(145deg, #79d2d1, #2a3b86);
+    box-shadow: 0 10px 22px rgba(46,64,146,.28), inset 0 1px 0 rgba(255,255,255,.42);
     transform: translateX(-2px);
   }
   .tasco-floating-action:hover::after, .tasco-floating-action:focus-visible::after { opacity: 1; transform: translate(0,-50%); }
-  .tasco-floating-action:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(216,180,109,.18), 0 10px 22px rgba(179,140,67,.2); }
+  .tasco-floating-action:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(116,209,207,.18), 0 10px 22px rgba(46,64,146,.2); }
   .tasco-floating-action svg { position: relative; z-index: 1; width: 19px; height: 19px; }
   .tasco-floating-action .tasco-ai-icon { width: 22px; height: 22px; }
-  #tasco-ai-btn.is-active { color: #17120a; border-color: transparent; background: linear-gradient(145deg, #f0cd79, #bd8730); box-shadow: 0 10px 24px rgba(179,140,67,.3), inset 0 1px 0 rgba(255,255,255,.55); }
+  #tasco-ai-btn.is-active { color: #060914; border-color: transparent; background: linear-gradient(145deg, #8fdad9, #2c3e8c); box-shadow: 0 10px 24px rgba(46,64,146,.3), inset 0 1px 0 rgba(255,255,255,.55); }
   [data-theme="dark"] #tasco-floating-dock { box-shadow: 0 20px 46px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.055); }
-  [data-theme="dark"] .tasco-floating-action { color: #e5c27a; background: linear-gradient(145deg, rgba(216,180,109,.14), rgba(255,255,255,.025)); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+  [data-theme="dark"] .tasco-floating-action { color: #88d7d6; background: linear-gradient(145deg, rgba(116,209,207,.14), rgba(255,255,255,.025)); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
   #scrollToTopBtn {
     display: none;
   }

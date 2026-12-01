@@ -434,9 +434,9 @@ function tndsAdvancePageStyles() {
     .tnds-footer{position:absolute;left:25mm;right:20mm;bottom:5mm;font-size:10pt;color:#999;font-style:italic}
     .tnds-footer p{white-space:normal}
     @media screen{
-      html{background:radial-gradient(circle at 20% 0,rgba(216,180,109,.10),transparent 38%),#111923}
-      html.light-mode{background:radial-gradient(circle at 20% 0,rgba(179,140,67,.10),transparent 42%),#eae8e1}
-      body{background:transparent;padding:28px 24px}.tnds-page{background:#fff;margin:0 auto 28px;border:1px solid rgba(216,180,109,.30);box-shadow:0 24px 70px rgba(0,0,0,.38),0 2px 8px rgba(0,0,0,.14)}
+      html{background:radial-gradient(circle at 20% 0,rgba(116,209,207,.10),transparent 38%),#111923}
+      html.light-mode{background:radial-gradient(circle at 20% 0,rgba(46,64,146,.10),transparent 42%),#eae8e1}
+      body{background:transparent;padding:28px 24px}.tnds-page{background:#fff;margin:0 auto 28px;border:1px solid rgba(116,209,207,.30);box-shadow:0 24px 70px rgba(0,0,0,.38),0 2px 8px rgba(0,0,0,.14)}
       html.light-mode .tnds-page{box-shadow:0 24px 64px rgba(31,39,51,.20),0 2px 8px rgba(31,39,51,.10)}
     }`;
 }

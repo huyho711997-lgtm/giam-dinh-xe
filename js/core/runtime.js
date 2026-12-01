@@ -282,8 +282,8 @@ let pendingNotesPerPage = 20;
         code: 'MỤC 03',
         subtitle: 'Chi tiết vị trí va chạm, linh kiện & phụ tùng hư hỏng',
         color: 'var(--primary)',
-        bg: 'rgba(216,180,109,0.12)',
-        border: 'rgba(216,180,109,0.3)',
+        bg: 'rgba(116,209,207,0.12)',
+        border: 'rgba(116,209,207,0.3)',
         svg: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>`
       },
       overall: {
@@ -886,7 +886,7 @@ const renderGdvReportPage = function(targetContainer) { return renderGdvMonthlyR
       }
 
       const gridColor = reportStyle.getPropertyValue('--ton-line').trim() || (isDark ? '#2a3840' : '#e5e8e0');
-      const surfaceColor = reportStyle.getPropertyValue('--ton-paper').trim() || (isDark ? '#121e27' : '#fffefb');
+      const surfaceColor = reportStyle.getPropertyValue('--ton-paper').trim() || (isDark ? '#121e27' : '#fcfcfe');
       const compactChart = canvasWrap.clientWidth < 640;
       
       const labels = list.map(item => item.brand);
@@ -993,7 +993,7 @@ const renderGdvReportPage = function(targetContainer) { return renderGdvMonthlyR
             ctx.moveTo(startX, startY);
             ctx.lineTo(breakX, targetY);
             ctx.lineTo(fixedX, targetY);
-            const surfaceColor = reportStyle.getPropertyValue('--ton-paper').trim() || (isDark ? '#121e27' : '#fffefb');
+            const surfaceColor = reportStyle.getPropertyValue('--ton-paper').trim() || (isDark ? '#121e27' : '#fcfcfe');
             ctx.strokeStyle = dataset.borderColor[index] === surfaceColor ? dataset.backgroundColor[index] : dataset.borderColor[index];
             ctx.lineWidth = 1.5;
             ctx.stroke();
@@ -1262,7 +1262,7 @@ const renderGdvReportPage = function(targetContainer) { return renderGdvMonthlyR
       const reportStyle = getComputedStyle(canvas.closest('.gdv-report-premium-shell') || canvas);
       const textColor = reportStyle.getPropertyValue('--ton-ink').trim() || (isDark ? '#f0f2eb' : '#283b36');
       const gridColor = reportStyle.getPropertyValue('--ton-line').trim() || (isDark ? '#2a3840' : '#e5e8e0');
-      const surfaceColor = reportStyle.getPropertyValue('--ton-paper').trim() || (isDark ? '#121e27' : '#fffefb');
+      const surfaceColor = reportStyle.getPropertyValue('--ton-paper').trim() || (isDark ? '#121e27' : '#fcfcfe');
 
       const canvasWrap = document.getElementById('gdvKpiCanvasWrap') || canvas.parentElement;
       const compactChart = canvasWrap.clientWidth < 640;
@@ -1286,9 +1286,9 @@ const renderGdvReportPage = function(targetContainer) { return renderGdvMonthlyR
             type: 'bar',
             label: 'Số HS tiếp nhận',
             data: openData,
-            backgroundColor: 'rgba(216, 180, 109, 0.85)',
-            hoverBackgroundColor: 'rgba(216, 180, 109, 1)',
-            borderColor: '#b88935',
+            backgroundColor: 'rgba(116,209,207,0.85)',
+            hoverBackgroundColor: 'rgba(116,209,207,1)',
+            borderColor: '#2c3e8c',
             borderWidth: 1.5,
             borderRadius: { topLeft: 7, topRight: 7, bottomLeft: 0, bottomRight: 0 },
             barPercentage: 0.65,
@@ -1338,8 +1338,8 @@ const renderGdvReportPage = function(targetContainer) { return renderGdvMonthlyR
       } else if (actualType === 'line') {
         const openGradient = (function() {
           const g = ctx.createLinearGradient(0, 30, 0, 360);
-          g.addColorStop(0, 'rgba(184, 137, 53, 0.13)');
-          g.addColorStop(1, isDark ? 'rgba(216, 180, 109, 0.01)' : 'rgba(216, 180, 109, 0.01)');
+          g.addColorStop(0, 'rgba(44,62,140,0.13)');
+          g.addColorStop(1, isDark ? 'rgba(116,209,207,0.01)' : 'rgba(116,209,207,0.01)');
           return g;
         })();
 
@@ -1355,16 +1355,16 @@ const renderGdvReportPage = function(targetContainer) { return renderGdvMonthlyR
             type: 'line',
             label: 'Số HS tiếp nhận',
             data: openData,
-            borderColor: '#b88935',
+            borderColor: '#2c3e8c',
             backgroundColor: openGradient,
             borderWidth: 2.5,
             tension: 0.38,
             pointBackgroundColor: surfaceColor,
-            pointBorderColor: '#b88935',
+            pointBorderColor: '#2c3e8c',
             pointBorderWidth: 3,
             pointRadius: 4,
             pointHoverRadius: 6,
-            pointHoverBackgroundColor: '#b88935',
+            pointHoverBackgroundColor: '#2c3e8c',
             pointHoverBorderColor: '#ffffff',
             pointHoverBorderWidth: 3,
             fill: true
@@ -1621,7 +1621,7 @@ const renderGdvReportPage = function(targetContainer) { return renderGdvMonthlyR
               if (duyetBadgeY > maxAllowedY) duyetBadgeY = duyetEl.y - 20;
 
               // Draw Open Badge (Gold)
-              drawFloatingPillBadge(c, openEl.x, openBadgeY, openVal + ' ca', '#b88935', isDarkTheme);
+              drawFloatingPillBadge(c, openEl.x, openBadgeY, openVal + ' ca', '#2c3e8c', isDarkTheme);
 
               // Draw Duyet Badge (Green)
               drawFloatingPillBadge(c, duyetEl.x, duyetBadgeY, duyetVal + ' ca', '#10b981', isDarkTheme);
@@ -1636,7 +1636,7 @@ const renderGdvReportPage = function(targetContainer) { return renderGdvMonthlyR
                 const val = ds.data[idx];
                 if (val === undefined || val === null) return;
                 
-                const dotColor = dsIdx === 0 ? '#b88935' : '#10b981';
+                const dotColor = dsIdx === 0 ? '#2c3e8c' : '#10b981';
                 drawFloatingPillBadge(c, el.x, el.y - 14, val + ' ca', dotColor, isDarkTheme);
               });
             });
@@ -1668,7 +1668,7 @@ const renderGdvReportPage = function(targetContainer) { return renderGdvMonthlyR
           if (compactChart) c.font = "750 10px 'Plus Jakarta Sans', sans-serif";
           c.fillText(compactChart ? 'TỔNG HỒ SƠ' : 'TỔNG HỒ SƠ TRONG THÁNG', centerX, centerY - 14);
 
-          c.fillStyle = isDarkTheme ? '#b88935' : '#b89347';
+          c.fillStyle = isDarkTheme ? '#2c3e8c' : '#40bfbd';
           c.font = "900 28px 'Plus Jakarta Sans', sans-serif";
           c.fillText(Math.round(total) + ' ca', centerX, centerY + 16);
           c.restore();
@@ -1911,7 +1911,7 @@ const renderGdvReportPage = function(targetContainer) { return renderGdvMonthlyR
       }
 
       const gridColor = reportStyle.getPropertyValue('--ton-line').trim() || (isDark ? '#2a3840' : '#e5e8e0');
-      const surfaceColor = reportStyle.getPropertyValue('--ton-paper').trim() || (isDark ? '#121e27' : '#fffefb');
+      const surfaceColor = reportStyle.getPropertyValue('--ton-paper').trim() || (isDark ? '#121e27' : '#fcfcfe');
       const compactChart = canvasWrap.clientWidth < 640;
       
       const labels = list.map(item => item.name);
@@ -2018,7 +2018,7 @@ const renderGdvReportPage = function(targetContainer) { return renderGdvMonthlyR
             ctx.moveTo(startX, startY);
             ctx.lineTo(breakX, targetY);
             ctx.lineTo(fixedX, targetY);
-            const surfaceColor = reportStyle.getPropertyValue('--ton-paper').trim() || (isDark ? '#121e27' : '#fffefb');
+            const surfaceColor = reportStyle.getPropertyValue('--ton-paper').trim() || (isDark ? '#121e27' : '#fcfcfe');
             ctx.strokeStyle = dataset.borderColor[index] === surfaceColor ? dataset.backgroundColor[index] : dataset.borderColor[index];
             ctx.lineWidth = 1.5;
             ctx.stroke();

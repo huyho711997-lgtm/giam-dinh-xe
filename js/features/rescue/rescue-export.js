@@ -3,7 +3,7 @@
 const RescueExport = (() => {
   const W = 880, PAD = 40, SCALE = 2;
   const FONT = "'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
-  const C = {bg:'#fbf8f2',paper:'#ffffff',ink:'#2b2418',muted:'#7a6f5d',line:'#e6dcc8',gold:'#8a6a32',goldBg:'#f6ecd8',warn:'#fdf1d9',warnLine:'#e3c27a'};
+  const C = {bg:'#f3f4fa',paper:'#ffffff',ink:'#0d1228',muted:'#7a6f5d',line:'#c3ebea',gold:'#23316f',goldBg:'#dce0f2',warn:'#dee3f8',warnLine:'#86d7d5'};
 
   function wrap(ctx, text, maxWidth) {
     const out = [];

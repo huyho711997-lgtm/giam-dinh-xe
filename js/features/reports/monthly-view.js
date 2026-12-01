@@ -588,8 +588,8 @@
           }
           .gara-premium-card:hover {
             transform: translateY(-2.5px) !important;
-            border-color: rgba(216,180,109,0.5) !important;
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(216,180,109,0.05) !important;
+            border-color: rgba(116,209,207,0.5) !important;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(116,209,207,0.05) !important;
           }
           .gdv-micro-card {
             background: var(--bg-soft) !important;
@@ -640,24 +640,24 @@
           .report-picker__trigger:hover,
           .report-picker__trigger:focus-visible,
           .report-picker__trigger.is-open {
-            border-color: rgba(201, 154, 67, .58) !important;
-            box-shadow: 0 8px 22px rgba(15, 23, 42, .08), 0 0 0 3px rgba(201, 154, 67, .08) !important;
+            border-color: rgba(74,194,192,.58) !important;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, .08), 0 0 0 3px rgba(74,194,192,.08) !important;
             transform: translateY(-1px);
             outline: none;
           }
           .report-picker__trigger.is-open { transform: none; }
           body:not(.light-mode) .report-picker__trigger:not(:hover):not(:focus-visible):not(.is-open) {
-            border-color: rgba(216, 180, 109, .22) !important;
+            border-color: rgba(116,209,207,.22) !important;
             box-shadow: 0 4px 14px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
           }
           body:not(.light-mode) .report-picker__trigger-icon,
           body:not(.light-mode) .report-picker__item-icon { color: var(--primary); }
           body:not(.light-mode) .report-picker__item-badge {
-            color: #e7c684;
-            border-color: rgba(216, 180, 109, .22);
-            background: rgba(216, 180, 109, .12);
+            color: #91dad9;
+            border-color: rgba(116,209,207,.22);
+            background: rgba(116,209,207,.12);
           }
-          body:not(.light-mode) .report-picker__item-badge.is-new { color: #4a3409; }
+          body:not(.light-mode) .report-picker__item-badge.is-new { color: #101631; }
           .report-picker__trigger-main { display: flex; align-items: center; gap: 9px; min-width: 0; }
           .report-picker__trigger-icon {
             width: 30px;
@@ -665,10 +665,10 @@
             flex: 0 0 30px;
             display: grid;
             place-items: center;
-            color: #a97928;
-            border: 1px solid rgba(201, 154, 67, .22);
+            color: #27377c;
+            border: 1px solid rgba(74,194,192,.22);
             border-radius: 9px;
-            background: rgba(201, 154, 67, .10);
+            background: rgba(74,194,192,.10);
           }
           .report-picker__trigger-label {
             min-width: 0;
@@ -683,9 +683,9 @@
             flex: 0 0 auto;
             padding: 2px 6px;
             color: #6f4a0c;
-            border: 1px solid rgba(179, 140, 67, .28);
+            border: 1px solid rgba(46,64,146,.28);
             border-radius: 999px;
-            background: linear-gradient(135deg, #f7dfa8, #e8bf72);
+            background: linear-gradient(135deg, #f7dfa8, #84d6d5);
             font-size: 9px;
             font-weight: 900;
             letter-spacing: .04em;
@@ -707,7 +707,7 @@
             width: min(392px, calc(100vw - 24px));
             overflow: hidden;
             padding: 0;
-            border: 1px solid rgba(201, 154, 67, .30);
+            border: 1px solid rgba(74,194,192,.30);
             border-radius: 18px;
             background: var(--surface-strong) !important;
             box-shadow: 0 18px 44px rgba(15, 23, 42, .16), 0 2px 8px rgba(15, 23, 42, .05), inset 0 1px 0 rgba(255, 255, 255, .74);
@@ -715,7 +715,7 @@
             animation: reportPickerIn .17s cubic-bezier(.2, .8, .2, 1);
           }
           body:not(.light-mode) .report-picker__menu {
-            border-color: rgba(216, 180, 109, .28);
+            border-color: rgba(116,209,207,.28);
             box-shadow: 0 28px 70px rgba(0, 0, 0, .55), 0 3px 10px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .05);
           }
           @keyframes reportPickerIn {
@@ -732,7 +732,7 @@
 
           .report-picker__head { padding: 13px 14px !important; }
           body:not(.light-mode) .report-picker__head {
-            background: linear-gradient(135deg, rgba(216, 180, 109, .14), rgba(216, 180, 109, .02));
+            background: linear-gradient(135deg, rgba(116,209,207,.14), rgba(116,209,207,.02));
           }
           .report-picker__head .report-filter-menu-head__title { font-size: 10.5px; letter-spacing: .075em; }
           .report-picker__head .report-filter-menu-head__meta { font-size: 10px; }
@@ -741,17 +741,17 @@
             flex: 0 0 auto;
             margin-left: auto;
             padding: 4px 8px;
-            color: #92651d;
-            border: 1px solid rgba(201, 154, 67, .18);
+            color: #212e68;
+            border: 1px solid rgba(74,194,192,.18);
             border-radius: 999px;
-            background: rgba(201, 154, 67, .12);
+            background: rgba(74,194,192,.12);
             font-size: 9.5px;
             font-weight: 900;
             letter-spacing: .06em;
             text-transform: uppercase;
             white-space: nowrap;
           }
-          body:not(.light-mode) .report-picker__count { color: #e7c684; }
+          body:not(.light-mode) .report-picker__count { color: #91dad9; }
 
           .report-picker__body {
             max-height: 378px;
@@ -760,12 +760,12 @@
             overscroll-behavior: contain;
             padding: 7px;
             scrollbar-width: thin;
-            scrollbar-color: rgba(201, 154, 67, .42) transparent;
+            scrollbar-color: rgba(74,194,192,.42) transparent;
           }
           .report-picker__body::-webkit-scrollbar { width: 6px; }
           .report-picker__body::-webkit-scrollbar-track { background: transparent; }
-          .report-picker__body::-webkit-scrollbar-thumb { background: rgba(201, 154, 67, .38); border-radius: 99px; }
-          .report-picker__body::-webkit-scrollbar-thumb:hover { background: rgba(201, 154, 67, .60); }
+          .report-picker__body::-webkit-scrollbar-thumb { background: rgba(74,194,192,.38); border-radius: 99px; }
+          .report-picker__body::-webkit-scrollbar-thumb:hover { background: rgba(74,194,192,.60); }
 
           .report-picker__item {
             display: grid;
@@ -789,8 +789,8 @@
             outline: none;
           }
           .report-picker__item.is-active {
-            border-color: rgba(201, 154, 67, .38);
-            background: linear-gradient(105deg, rgba(201, 154, 67, .18), rgba(201, 154, 67, .05));
+            border-color: rgba(74,194,192,.38);
+            background: linear-gradient(105deg, rgba(74,194,192,.18), rgba(74,194,192,.05));
             box-shadow: inset 3px 0 0 var(--primary);
           }
           .report-picker__item.is-active:hover { transform: none; }
@@ -802,37 +802,37 @@
             flex: 0 0 34px;
             display: grid;
             place-items: center;
-            color: #a97928;
-            border: 1px solid rgba(201, 154, 67, .18);
+            color: #27377c;
+            border: 1px solid rgba(74,194,192,.18);
             border-radius: 9px;
-            background: rgba(201, 154, 67, .08);
+            background: rgba(74,194,192,.08);
           }
           .report-picker__item.is-active .report-picker__item-icon {
-            color: #171209;
+            color: #060813;
             border-color: transparent;
             background: var(--primary-gradient);
-            box-shadow: 0 5px 12px rgba(201, 154, 67, .22);
+            box-shadow: 0 5px 12px rgba(74,194,192,.22);
           }
           .report-picker__item-copy { min-width: 0; padding-top: 1px; }
           .report-picker__item-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
           .report-picker__item-title { color: var(--text-main); font-size: 12.5px; font-weight: 800; line-height: 1.35; }
-          .report-picker__item.is-active .report-picker__item-title { color: #8a5f18; }
-          body:not(.light-mode) .report-picker__item.is-active .report-picker__item-title { color: #e7c684; }
+          .report-picker__item.is-active .report-picker__item-title { color: #1e2a60; }
+          body:not(.light-mode) .report-picker__item.is-active .report-picker__item-title { color: #91dad9; }
           .report-picker__item-badge {
             flex: 0 0 auto;
             padding: 1px 6px;
-            color: #92651d;
-            border: 1px solid rgba(201, 154, 67, .16);
+            color: #212e68;
+            border: 1px solid rgba(74,194,192,.16);
             border-radius: 999px;
-            background: rgba(201, 154, 67, .12);
+            background: rgba(74,194,192,.12);
             font-size: 9px;
             font-weight: 900;
             line-height: 1.5;
           }
           .report-picker__item-badge.is-new {
-            color: #4a3409;
-            border-color: rgba(179, 140, 67, .38);
-            background: linear-gradient(135deg, #f6d98d, #e8b955);
+            color: #101631;
+            border-color: rgba(46,64,146,.38);
+            background: linear-gradient(135deg, #f6d98d, #6ecfcd);
           }
           .report-picker__item-desc {
             margin-top: 2px;
@@ -851,10 +851,10 @@
             display: grid;
             place-items: center;
             justify-self: center;
-            color: #171209;
+            color: #060813;
             border-radius: 50%;
             background: var(--primary);
-            box-shadow: 0 3px 9px rgba(201, 154, 67, .25);
+            box-shadow: 0 3px 9px rgba(74,194,192,.25);
           }
           @media (max-width: 600px) {
             #accReportViewSelectorWrapper { flex: 1 1 100%; width: 100%; }
@@ -884,8 +884,8 @@
 
           /* Premium executive report system */
           .gdv-report-premium-shell {
-            --report-gold: #c99a43;
-            --report-gold-soft: rgba(201,154,67,.13);
+            --report-gold: #4ac2c0;
+            --report-gold-soft: rgba(74,194,192,.13);
             --report-navy: #111827;
             position: relative;
           }
@@ -897,10 +897,10 @@
           .gdv-report-command-center {
             position: relative;
             margin-bottom: 24px;
-            border: 1px solid rgba(184,137,53,.40);
+            border: 1px solid rgba(44,62,140,.40);
             border-radius: 26px;
             background: var(--surface-strong);
-            box-shadow: 0 7px 20px rgba(92,66,25,.045), inset 0 1px 0 rgba(255,255,255,.76);
+            box-shadow: 0 7px 20px rgba(22,31,69,.045), inset 0 1px 0 rgba(255,255,255,.76);
           }
           .gdv-report-command-center::after {
             content: '';
@@ -910,7 +910,7 @@
             bottom: -1px;
             height: 2px;
             border-radius: 99px;
-            background: linear-gradient(90deg, transparent, rgba(201,154,67,.58), transparent);
+            background: linear-gradient(90deg, transparent, rgba(74,194,192,.58), transparent);
             pointer-events: none;
           }
 
@@ -921,10 +921,10 @@
             border: 0 !important;
             border-radius: 25px 25px 0 0 !important;
             background:
-              radial-gradient(circle at 7% -10%, rgba(201,154,67,.18), transparent 35%),
-              radial-gradient(circle at 82% 0%, rgba(216,180,109,.14), transparent 28%),
-              linear-gradient(125deg, #fffdf8 0%, #fbf7ef 52%, #f5eee1 100%) !important;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(201,154,67,.10) !important;
+              radial-gradient(circle at 7% -10%, rgba(74,194,192,.18), transparent 35%),
+              radial-gradient(circle at 82% 0%, rgba(116,209,207,.14), transparent 28%),
+              linear-gradient(125deg, #f9fafe 0%, #f1f2f9 52%, #e3e6f3 100%) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(74,194,192,.10) !important;
           }
           .gdv-report-hero-premium::after {
             content: '';
@@ -933,43 +933,43 @@
             right: 30px;
             bottom: 0;
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(184,137,53,.62), transparent);
+            background: linear-gradient(90deg, transparent, rgba(44,62,140,.62), transparent);
             pointer-events: none;
           }
           .gdv-report-hero-premium h1 { color: #20242c !important; font-size: 30px !important; letter-spacing: -.035em !important; }
           .gdv-report-hero-premium p { color: #677084 !important; }
-          .gdv-report-hero-premium p strong { color: #a97928 !important; }
+          .gdv-report-hero-premium p strong { color: #27377c !important; }
           .gdv-report-hero-premium > div > div:first-child > div:first-child {
-            color: #a97928 !important;
-            border-color: rgba(184,137,53,.30) !important;
-            background: rgba(201,154,67,.095) !important;
+            color: #27377c !important;
+            border-color: rgba(44,62,140,.30) !important;
+            background: rgba(74,194,192,.095) !important;
             box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
           }
           .gdv-report-hero-premium .btn-premium:not([style*="#10b981"]) {
             color: #303640 !important;
-            border-color: rgba(184,137,53,.26) !important;
+            border-color: rgba(44,62,140,.26) !important;
             background: rgba(255,255,255,.72) !important;
-            box-shadow: 0 5px 16px rgba(92,66,25,.065), inset 0 1px 0 rgba(255,255,255,.90) !important;
+            box-shadow: 0 5px 16px rgba(22,31,69,.065), inset 0 1px 0 rgba(255,255,255,.90) !important;
           }
           .gdv-report-hero-premium .btn-premium:not([style*="#10b981"]):hover {
-            border-color: rgba(169,121,40,.52) !important;
-            background: rgba(201,154,67,.12) !important;
-            box-shadow: 0 8px 20px rgba(92,66,25,.10), 0 0 0 3px rgba(201,154,67,.07) !important;
+            border-color: rgba(39,55,124,.52) !important;
+            background: rgba(74,194,192,.12) !important;
+            box-shadow: 0 8px 20px rgba(22,31,69,.10), 0 0 0 3px rgba(74,194,192,.07) !important;
             transform: translateY(-1px);
           }
           .gdv-report-hero-premium .btn-premium span { color: inherit !important; }
           [data-theme="dark"] .gdv-report-hero-premium {
             background:
-              radial-gradient(circle at 8% -10%, rgba(216,180,109,.17), transparent 35%),
-              radial-gradient(circle at 84% 0%, rgba(201,154,67,.12), transparent 28%),
-              linear-gradient(125deg, #241f17 0%, #1d1c19 54%, #17191d 100%) !important;
+              radial-gradient(circle at 8% -10%, rgba(116,209,207,.17), transparent 35%),
+              radial-gradient(circle at 84% 0%, rgba(74,194,192,.12), transparent 28%),
+              linear-gradient(125deg, #0b0f23 0%, #1d1c19 54%, #17191d 100%) !important;
           }
           [data-theme="dark"] .gdv-report-hero-premium h1 { color: #f8fafc !important; }
           [data-theme="dark"] .gdv-report-hero-premium p { color: #aeb6c5 !important; }
-          [data-theme="dark"] .gdv-report-hero-premium p strong { color: #e4bd6d !important; }
+          [data-theme="dark"] .gdv-report-hero-premium p strong { color: #7dd4d2 !important; }
           [data-theme="dark"] .gdv-report-hero-premium .btn-premium:not([style*="#10b981"]) {
             color: #f1f5f9 !important;
-            border-color: rgba(216,180,109,.24) !important;
+            border-color: rgba(116,209,207,.24) !important;
             background: rgba(255,255,255,.055) !important;
             box-shadow: inset 0 1px 0 rgba(255,255,255,.07) !important;
           }
@@ -1001,7 +1001,7 @@
             margin-bottom: 0 !important;
             padding: 17px 18px !important;
             border: 0 !important;
-            border-top: 1px solid rgba(201,154,67,.22) !important;
+            border-top: 1px solid rgba(74,194,192,.22) !important;
             border-radius: 0 0 25px 25px !important;
             background: linear-gradient(180deg, var(--surface-strong), var(--surface)) !important;
             box-shadow: inset 0 1px 0 rgba(255,255,255,.62) !important;
@@ -1027,7 +1027,7 @@
             gap: 8px;
             padding: 0 11px;
             color: var(--text-main);
-            border: 1px solid rgba(201,154,67,.28);
+            border: 1px solid rgba(74,194,192,.28);
             border-radius: 12px;
             background: linear-gradient(180deg, var(--surface-strong), var(--surface));
             box-shadow: 0 5px 16px rgba(15,23,42,.05), inset 0 1px 0 rgba(255,255,255,.72);
@@ -1036,8 +1036,8 @@
           }
           .report-date-trigger:hover,
           .report-date-trigger.is-open {
-            border-color: rgba(201,154,67,.60);
-            box-shadow: 0 8px 22px rgba(15,23,42,.09), 0 0 0 3px rgba(201,154,67,.075);
+            border-color: rgba(74,194,192,.60);
+            box-shadow: 0 8px 22px rgba(15,23,42,.09), 0 0 0 3px rgba(74,194,192,.075);
             transform: translateY(-1px);
           }
           .report-date-trigger__icon {
@@ -1046,10 +1046,10 @@
             display: grid;
             place-items: center;
             flex: 0 0 28px;
-            color: #a97928;
-            border: 1px solid rgba(201,154,67,.22);
+            color: #27377c;
+            border: 1px solid rgba(74,194,192,.22);
             border-radius: 8px;
-            background: rgba(201,154,67,.09);
+            background: rgba(74,194,192,.09);
           }
           .report-date-trigger__content { min-width: 0; flex: 1; text-align: left; }
           .report-date-trigger__label { display: block; color: var(--text-muted); font-size: 9px; font-weight: 850; letter-spacing: .055em; text-transform: uppercase; }
@@ -1061,7 +1061,7 @@
             z-index: 10020;
             width: 390px;
             overflow: hidden;
-            border: 1px solid rgba(201,154,67,.32);
+            border: 1px solid rgba(74,194,192,.32);
             border-radius: 20px;
             background: var(--surface-strong);
             box-shadow: 0 28px 70px rgba(15,23,42,.25), inset 0 1px 0 rgba(255,255,255,.76);
@@ -1072,7 +1072,7 @@
             background: radial-gradient(circle at 92% 0%, rgba(59,130,246,.20), transparent 35%), linear-gradient(125deg, #101827, #1b263b);
           }
           .report-date-picker__title { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
-          .report-date-picker__title-icon { width: 31px; height: 31px; display: grid; place-items: center; color: #f1ce82; border: 1px solid rgba(241,206,130,.28); border-radius: 9px; background: rgba(241,206,130,.09); }
+          .report-date-picker__title-icon { width: 31px; height: 31px; display: grid; place-items: center; color: #97dcdb; border: 1px solid rgba(151,220,219,.28); border-radius: 9px; background: rgba(151,220,219,.09); }
           .report-date-picker__summary { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 13px; }
           .report-date-summary {
             min-width: 0;
@@ -1084,14 +1084,14 @@
             background: rgba(255,255,255,.065);
             cursor: pointer;
           }
-          .report-date-summary.is-active { color: #f1ce82; border-color: rgba(241,206,130,.42); background: rgba(241,206,130,.11); }
+          .report-date-summary.is-active { color: #97dcdb; border-color: rgba(151,220,219,.42); background: rgba(151,220,219,.11); }
           .report-date-summary small { display: block; color: #9ba8ba; font-size: 8.5px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
           .report-date-summary strong { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
           .report-date-picker__arrow { color: #738198; }
           .report-date-picker__body { padding: 14px 16px 12px; }
           .report-date-picker__nav { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; gap: 8px; }
           .report-date-picker__nav-btn { width: 36px; height: 34px; display: grid; place-items: center; color: var(--text-main); border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); cursor: pointer; }
-          .report-date-picker__nav-btn:hover { color: #a97928; border-color: rgba(201,154,67,.42); background: rgba(201,154,67,.09); }
+          .report-date-picker__nav-btn:hover { color: #27377c; border-color: rgba(74,194,192,.42); background: rgba(74,194,192,.09); }
           .report-date-picker__month { text-align: center; color: var(--text-main); font-size: 13px; font-weight: 900; text-transform: capitalize; }
           .report-date-picker__weekdays,
           .report-date-picker__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -1110,14 +1110,14 @@
             font-weight: 750;
             cursor: pointer;
           }
-          .report-date-day:hover { color: #92651d; border-color: rgba(201,154,67,.30); background: rgba(201,154,67,.09); }
+          .report-date-day:hover { color: #212e68; border-color: rgba(74,194,192,.30); background: rgba(74,194,192,.09); }
           .report-date-day.is-outside { color: var(--text-muted); opacity: .48; }
           .report-date-day.is-today::after { content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: #3b82f6; }
-          .report-date-day.is-in-range { color: #8b641f; border-radius: 7px; background: rgba(201,154,67,.09); }
-          .report-date-day.is-selected { color: #fff; border-color: #a97928; background: linear-gradient(135deg, #d2a653, #a97928); box-shadow: 0 5px 13px rgba(169,121,40,.28); }
+          .report-date-day.is-in-range { color: #202c65; border-radius: 7px; background: rgba(74,194,192,.09); }
+          .report-date-day.is-selected { color: #fff; border-color: #27377c; background: linear-gradient(135deg, #5cc9c7, #27377c); box-shadow: 0 5px 13px rgba(39,55,124,.28); }
           .report-date-picker__presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border); }
           .report-date-preset { min-height: 31px; color: var(--text-soft); border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); font-size: 10.5px; font-weight: 800; cursor: pointer; }
-          .report-date-preset:hover { color: #92651d; border-color: rgba(201,154,67,.38); background: rgba(201,154,67,.08); }
+          .report-date-preset:hover { color: #212e68; border-color: rgba(74,194,192,.38); background: rgba(74,194,192,.08); }
           .report-date-picker__footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 11px 16px 14px; border-top: 1px solid var(--border); background: var(--surface-soft); }
           .report-date-picker__cancel,
           .report-date-picker__apply { min-height: 34px; padding: 0 14px; border-radius: 9px; font-size: 11.5px; font-weight: 850; cursor: pointer; }
@@ -1127,7 +1127,7 @@
           .report-filter-select-trigger {
             min-height: 44px !important;
             color: var(--text-main) !important;
-            border: 1px solid rgba(201,154,67,.30) !important;
+            border: 1px solid rgba(74,194,192,.30) !important;
             border-radius: 12px !important;
             background: linear-gradient(180deg, var(--surface-strong), var(--surface)) !important;
             box-shadow: 0 5px 16px rgba(15,23,42,.055), inset 0 1px 0 rgba(255,255,255,.74) !important;
@@ -1135,8 +1135,8 @@
           }
           .report-filter-select-trigger:hover,
           .report-filter-select-trigger.is-open {
-            border-color: rgba(201,154,67,.60) !important;
-            box-shadow: 0 8px 22px rgba(15,23,42,.09), 0 0 0 3px rgba(201,154,67,.075) !important;
+            border-color: rgba(74,194,192,.60) !important;
+            box-shadow: 0 8px 22px rgba(15,23,42,.09), 0 0 0 3px rgba(74,194,192,.075) !important;
             transform: translateY(-1px);
           }
           .report-filter-select-trigger > span:first-child { min-width: 0; }
@@ -1145,17 +1145,17 @@
             height: 27px !important;
             flex: 0 0 27px;
             padding: 6px;
-            color: #a97928 !important;
-            border: 1px solid rgba(201,154,67,.22);
+            color: #27377c !important;
+            border: 1px solid rgba(74,194,192,.22);
             border-radius: 8px;
-            background: rgba(201,154,67,.09);
+            background: rgba(74,194,192,.09);
           }
           .report-filter-select-trigger > svg:last-child { transition: transform .18s ease; }
           .report-filter-select-trigger.is-open > svg:last-child { transform: rotate(180deg); }
           .report-filter-select-menu {
             overflow: hidden;
             padding: 0 !important;
-            border: 1px solid rgba(201,154,67,.30) !important;
+            border: 1px solid rgba(74,194,192,.30) !important;
             border-radius: 17px !important;
             background: var(--surface-strong) !important;
             box-shadow: 0 24px 60px rgba(15,23,42,.22), inset 0 1px 0 rgba(255,255,255,.74) !important;
@@ -1168,7 +1168,7 @@
             gap: 10px;
             padding: 13px 14px;
             border-bottom: 1px solid var(--border);
-            background: linear-gradient(135deg, rgba(201,154,67,.12), rgba(59,130,246,.04));
+            background: linear-gradient(135deg, rgba(74,194,192,.12), rgba(59,130,246,.04));
           }
           .report-filter-menu-head__icon {
             width: 32px;
@@ -1176,14 +1176,14 @@
             display: grid;
             place-items: center;
             flex: 0 0 32px;
-            color: #a97928;
-            border: 1px solid rgba(201,154,67,.24);
+            color: #27377c;
+            border: 1px solid rgba(74,194,192,.24);
             border-radius: 9px;
-            background: rgba(201,154,67,.10);
+            background: rgba(74,194,192,.10);
           }
           .report-filter-menu-head__title { color: var(--text-main); font-size: 11.5px; font-weight: 900; letter-spacing: .055em; text-transform: uppercase; }
           .report-filter-menu-head__meta { margin-top: 2px; color: var(--text-muted); font-size: 10px; font-weight: 700; }
-          .report-filter-menu-body { max-height: 310px; overflow-y: auto; padding: 7px; scrollbar-width: thin; scrollbar-color: rgba(201,154,67,.42) transparent; }
+          .report-filter-menu-body { max-height: 310px; overflow-y: auto; padding: 7px; scrollbar-width: thin; scrollbar-color: rgba(74,194,192,.42) transparent; }
           .report-filter-select-item {
             min-height: 42px;
             margin: 2px 0;
@@ -1198,12 +1198,12 @@
           }
           .report-filter-select-item:hover { transform: translateX(2px); border-color: var(--border); background: var(--surface-soft) !important; }
           .report-filter-select-item.active {
-            color: #92651d !important;
-            border-color: rgba(201,154,67,.22) !important;
-            background: rgba(201,154,67,.10) !important;
+            color: #212e68 !important;
+            border-color: rgba(74,194,192,.22) !important;
+            background: rgba(74,194,192,.10) !important;
             font-weight: 850 !important;
           }
-          .report-filter-select-item.active svg { stroke: #a97928 !important; }
+          .report-filter-select-item.active svg { stroke: #27377c !important; }
           .report-filter-gdv-menu { width: 320px; min-width: 320px !important; max-height: none !important; overflow: hidden !important; }
           .report-filter-claim-menu { width: 270px; min-width: 270px !important; }
           .report-filter-branch-menu { width: 310px; min-width: 310px !important; max-height: none !important; overflow: hidden !important; }
@@ -1225,7 +1225,7 @@
             font-weight: 850 !important;
             white-space: nowrap;
           }
-          .report-filter-check-list { gap: 3px !important; max-height: 265px; overflow-y: auto; padding: 7px; scrollbar-width: thin; scrollbar-color: rgba(201,154,67,.42) transparent; }
+          .report-filter-check-list { gap: 3px !important; max-height: 265px; overflow-y: auto; padding: 7px; scrollbar-width: thin; scrollbar-color: rgba(74,194,192,.42) transparent; }
           .report-filter-check-item {
             min-height: 42px;
             padding: 7px 9px !important;
@@ -1236,9 +1236,9 @@
             transition: transform .15s ease, background .15s ease, border-color .15s ease !important;
           }
           .report-filter-check-item:hover { transform: translateX(2px); border-color: var(--border); background: var(--surface-soft) !important; }
-          .report-filter-check-item.is-selected { color: #92651d !important; border-color: rgba(201,154,67,.22); background: rgba(201,154,67,.10) !important; }
-          .report-filter-check-item input { width: 17px !important; height: 17px !important; accent-color: #b7832d !important; }
-          .report-filter-default-badge { padding: 2px 6px !important; color: #92651d !important; border: 1px solid rgba(201,154,67,.20); border-radius: 999px !important; background: rgba(201,154,67,.10) !important; }
+          .report-filter-check-item.is-selected { color: #212e68 !important; border-color: rgba(74,194,192,.22); background: rgba(74,194,192,.10) !important; }
+          .report-filter-check-item input { width: 17px !important; height: 17px !important; accent-color: #2b3c87 !important; }
+          .report-filter-default-badge { padding: 2px 6px !important; color: #212e68 !important; border: 1px solid rgba(74,194,192,.20); border-radius: 999px !important; background: rgba(74,194,192,.10) !important; }
           .report-filter-utility-slot {
             display: flex;
             align-items: center;
@@ -1249,13 +1249,13 @@
             min-width: 155px;
             height: 44px !important;
             color: var(--text-main) !important;
-            border-color: rgba(201,154,67,.34) !important;
-            background: rgba(201,154,67,.08) !important;
+            border-color: rgba(74,194,192,.34) !important;
+            background: rgba(74,194,192,.08) !important;
             box-shadow: 0 4px 14px rgba(15,23,42,.045), inset 0 1px 0 rgba(255,255,255,.72) !important;
           }
           .report-filter-utility-slot #accReportFavFiltersWrapper > button:hover {
-            border-color: rgba(201,154,67,.60) !important;
-            background: rgba(201,154,67,.14) !important;
+            border-color: rgba(74,194,192,.60) !important;
+            background: rgba(74,194,192,.14) !important;
           }
           .gdv-report-filter-hub::before {
             content: '';
@@ -1265,7 +1265,7 @@
             top: -1px;
             height: 1px;
             border-radius: 99px;
-            background: linear-gradient(90deg, transparent, rgba(241,206,130,.58), transparent);
+            background: linear-gradient(90deg, transparent, rgba(151,220,219,.58), transparent);
           }
           .gdv-report-filter-hub .custom-select-trigger,
           .gdv-report-filter-hub input[type="date"] {
@@ -1277,8 +1277,8 @@
           }
           .gdv-report-filter-hub .custom-select-trigger:hover,
           .gdv-report-filter-hub input[type="date"]:hover {
-            border-color: rgba(201,154,67,.52) !important;
-            box-shadow: 0 7px 18px rgba(15,23,42,.07), 0 0 0 3px rgba(201,154,67,.07) !important;
+            border-color: rgba(74,194,192,.52) !important;
+            box-shadow: 0 7px 18px rgba(15,23,42,.07), 0 0 0 3px rgba(74,194,192,.07) !important;
           }
 
           .weekly-report-kpi-grid {
@@ -1341,13 +1341,13 @@
           #weeklyZoneReportCardContainer {
             padding: 24px !important;
             isolation: isolate;
-            border-color: rgba(201,154,67,.28) !important;
+            border-color: rgba(74,194,192,.28) !important;
             border-radius: 24px !important;
             background:
-              radial-gradient(ellipse 48% 54% at 0% 0%, rgba(201,154,67,.13), transparent 100%),
-              radial-gradient(ellipse 40% 50% at 100% 100%, rgba(216,180,109,.09), transparent 100%),
+              radial-gradient(ellipse 48% 54% at 0% 0%, rgba(74,194,192,.13), transparent 100%),
+              radial-gradient(ellipse 40% 50% at 100% 100%, rgba(116,209,207,.09), transparent 100%),
               linear-gradient(145deg, var(--surface-strong) 0%, var(--bg-soft) 55%, var(--surface-strong) 100%) !important;
-            box-shadow: 0 20px 48px rgba(37,31,20,.075), 0 3px 12px rgba(37,31,20,.025), inset 0 1px 0 rgba(255,255,255,.68), inset 0 0 0 1px rgba(255,255,255,.18) !important;
+            box-shadow: 0 20px 48px rgba(11,15,34,.075), 0 3px 12px rgba(11,15,34,.025), inset 0 1px 0 rgba(255,255,255,.68), inset 0 0 0 1px rgba(255,255,255,.18) !important;
           }
           #weeklyZoneReportCardContainer::before {
             content: '';
@@ -1356,7 +1356,7 @@
             z-index: 0;
             pointer-events: none;
             border-radius: inherit;
-            background: radial-gradient(ellipse 42% 65% at 0% 0%, rgba(201,154,67,.055), transparent 100%);
+            background: radial-gradient(ellipse 42% 65% at 0% 0%, rgba(74,194,192,.055), transparent 100%);
           }
           #weeklyZoneReportCardContainer::after {
             content: '';
@@ -1367,7 +1367,7 @@
             z-index: 0;
             height: 1px;
             pointer-events: none;
-            background: linear-gradient(90deg, transparent, rgba(201,154,67,.3), transparent);
+            background: linear-gradient(90deg, transparent, rgba(74,194,192,.3), transparent);
           }
           #weeklyZoneReportCardContainer > * { position: relative; z-index: 1; }
           #weeklyZoneReportCardContainer .weekly-report-title-block {
@@ -1383,15 +1383,15 @@
           .weekly-cols-trigger {
             min-height: 42px;
             padding: 0 14px !important;
-            border: 1px solid rgba(201,154,67,.34) !important;
+            border: 1px solid rgba(74,194,192,.34) !important;
             border-radius: 12px !important;
             background: linear-gradient(180deg, var(--surface-strong), var(--surface)) !important;
             box-shadow: 0 6px 18px rgba(15,23,42,.08), inset 0 1px 0 rgba(255,255,255,.72) !important;
             transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease !important;
           }
           .weekly-cols-trigger:hover {
-            border-color: rgba(201,154,67,.62) !important;
-            box-shadow: 0 9px 24px rgba(15,23,42,.11), 0 0 0 3px rgba(201,154,67,.08) !important;
+            border-color: rgba(74,194,192,.62) !important;
+            box-shadow: 0 9px 24px rgba(15,23,42,.11), 0 0 0 3px rgba(74,194,192,.08) !important;
             transform: translateY(-1px);
           }
           .weekly-cols-trigger__icon {
@@ -1399,10 +1399,10 @@
             height: 27px;
             display: grid;
             place-items: center;
-            color: #a97928;
-            border: 1px solid rgba(201,154,67,.24);
+            color: #27377c;
+            border: 1px solid rgba(74,194,192,.24);
             border-radius: 8px;
-            background: rgba(201,154,67,.10);
+            background: rgba(74,194,192,.10);
           }
           .weekly-cols-trigger__count {
             min-width: 25px;
@@ -1410,9 +1410,9 @@
             display: inline-grid;
             place-items: center;
             padding: 0 6px;
-            color: #8b641f;
+            color: #202c65;
             border-radius: 999px;
-            background: rgba(201,154,67,.12);
+            background: rgba(74,194,192,.12);
             font-size: 10.5px;
             font-weight: 900;
           }
@@ -1421,7 +1421,7 @@
             min-width: 326px !important;
             overflow: hidden;
             padding: 0 !important;
-            border: 1px solid rgba(201,154,67,.30) !important;
+            border: 1px solid rgba(74,194,192,.30) !important;
             border-radius: 18px !important;
             background: var(--surface-strong) !important;
             box-shadow: 0 24px 64px rgba(15,23,42,.22), inset 0 1px 0 rgba(255,255,255,.72) !important;
@@ -1429,7 +1429,7 @@
           .weekly-cols-menu__header {
             padding: 15px 16px 13px;
             border-bottom: 1px solid var(--border);
-            background: linear-gradient(135deg, rgba(201,154,67,.12), rgba(59,130,246,.045));
+            background: linear-gradient(135deg, rgba(74,194,192,.12), rgba(59,130,246,.045));
           }
           .weekly-cols-menu__heading { display: flex; align-items: center; gap: 10px; }
           .weekly-cols-menu__heading-icon {
@@ -1437,10 +1437,10 @@
             height: 34px;
             display: grid;
             place-items: center;
-            color: #a97928;
-            border: 1px solid rgba(201,154,67,.25);
+            color: #27377c;
+            border: 1px solid rgba(74,194,192,.25);
             border-radius: 10px;
-            background: rgba(201,154,67,.12);
+            background: rgba(74,194,192,.12);
           }
           .weekly-cols-menu__title { color: var(--text-main); font-size: 12px; font-weight: 900; letter-spacing: .055em; text-transform: uppercase; }
           .weekly-cols-menu__subtitle { margin-top: 2px; color: var(--text-muted); font-size: 10.5px; font-weight: 700; }
@@ -1468,7 +1468,7 @@
             overflow-y: auto;
             padding: 8px;
             scrollbar-width: thin;
-            scrollbar-color: rgba(201,154,67,.42) transparent;
+            scrollbar-color: rgba(74,194,192,.42) transparent;
           }
           .weekly-cols-option {
             position: relative;
@@ -1483,7 +1483,7 @@
             transition: background .16s ease, border-color .16s ease, transform .16s ease;
           }
           .weekly-cols-option:hover { background: var(--surface-soft); border-color: var(--border); transform: translateX(2px); }
-          .weekly-cols-option.is-active { background: rgba(201,154,67,.075); border-color: rgba(201,154,67,.18); }
+          .weekly-cols-option.is-active { background: rgba(74,194,192,.075); border-color: rgba(74,194,192,.18); }
           .weekly-cols-checkbox { position: absolute; opacity: 0; pointer-events: none; }
           .weekly-cols-checkmark {
             width: 20px;
@@ -1500,15 +1500,15 @@
           }
           .weekly-cols-checkbox:checked + .weekly-cols-checkmark {
             color: #fff;
-            border-color: #b7832d;
-            background: linear-gradient(135deg, #d6aa57, #a97928);
-            box-shadow: 0 4px 10px rgba(169,121,40,.25);
+            border-color: #2b3c87;
+            background: linear-gradient(135deg, #62cbc9, #27377c);
+            box-shadow: 0 4px 10px rgba(39,55,124,.25);
           }
           .weekly-cols-checkmark svg { width: 12px; height: 12px; }
           .weekly-cols-option__content { min-width: 0; flex: 1; }
           .weekly-cols-option__label { display: block; color: var(--text-main); font-size: 12.5px; font-weight: 780; line-height: 1.25; }
           .weekly-cols-option__state { display: block; margin-top: 2px; color: var(--text-muted); font-size: 10px; font-weight: 700; }
-          .weekly-cols-option.is-active .weekly-cols-option__state { color: #9a6f25; }
+          .weekly-cols-option.is-active .weekly-cols-option__state { color: #243271; }
 
           #weeklyZoneReportCardContainer > div[style*="overflow-x"] {
             overflow: auto !important;
@@ -1531,7 +1531,7 @@
           }
           #weeklyZoneReportCardContainer th:last-child {
             color: var(--text-main) !important;
-            background: rgba(201,154,67,.13) !important;
+            background: rgba(74,194,192,.13) !important;
             border-right: 0 !important;
           }
           #weeklyZoneReportCardContainer td {
@@ -1541,11 +1541,11 @@
             border-bottom: 1px solid var(--border) !important;
             background: transparent !important;
           }
-          #weeklyZoneReportCardContainer td:last-child { border-right: 0 !important; background: rgba(201,154,67,.07) !important; }
+          #weeklyZoneReportCardContainer td:last-child { border-right: 0 !important; background: rgba(74,194,192,.07) !important; }
           #weeklyZoneReportCardContainer tbody tr { background: var(--surface-strong) !important; transition: background .18s ease, transform .18s ease; }
           #weeklyZoneReportCardContainer tbody tr:nth-child(even) { background: var(--surface-soft) !important; }
-          #weeklyZoneReportCardContainer tbody tr:hover { background: rgba(201,154,67,.09) !important; }
-          #weeklyZoneReportCardContainer tfoot tr { background: linear-gradient(90deg, rgba(59,130,246,.10), rgba(201,154,67,.10)) !important; }
+          #weeklyZoneReportCardContainer tbody tr:hover { background: rgba(74,194,192,.09) !important; }
+          #weeklyZoneReportCardContainer tfoot tr { background: linear-gradient(90deg, rgba(59,130,246,.10), rgba(74,194,192,.10)) !important; }
           #weeklyZoneReportCardContainer tfoot td { border-bottom: 0 !important; font-size: 14px !important; }
           #weeklyZoneReportCardContainer .weekly-report-image-export {
             background: var(--bg-soft) !important;
@@ -1560,7 +1560,7 @@
           }
           #weeklyZoneReportCardContainer th:last-child button {
             padding: 4px 8px !important;
-            border: 1px solid rgba(201,154,67,.3) !important;
+            border: 1px solid rgba(74,194,192,.3) !important;
             border-radius: 7px !important;
             background: var(--bg-soft) !important;
             color: var(--text-main) !important;
@@ -1571,10 +1571,10 @@
           .annual-claims-report-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 2px 2px 20px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
           .annual-claims-report-heading h2 { margin: 0; color: var(--text-main); font-size: 21px; letter-spacing: -.025em; }
           .annual-claims-report-heading p { margin: 6px 0 0; color: var(--text-soft); font-size: 12.5px; }
-          .annual-claims-year-badge { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(201,154,67,.3); background: rgba(201,154,67,.10); color: #9a6a1d; padding: 7px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 850; white-space: nowrap; }
+          .annual-claims-year-badge { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(74,194,192,.3); background: rgba(74,194,192,.10); color: #22306c; padding: 7px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 850; white-space: nowrap; }
           .annual-claims-report-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 9px; flex: 0 0 auto; }
-          .annual-claims-download-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 13px; border: 1px solid rgba(184,137,53,.26); border-radius: 11px; background: linear-gradient(135deg, #fffdf8, #f7f1e4); color: #876323; font: inherit; font-size: 11.5px; font-weight: 850; cursor: pointer; box-shadow: 0 3px 10px rgba(92,66,25,.045); transition: all .18s ease; }
-          .annual-claims-download-btn:hover { border-color: rgba(184,137,53,.45); background: linear-gradient(135deg, #fffaf0, #f3e8ce); transform: translateY(-1px); box-shadow: 0 6px 14px rgba(92,66,25,.09); }
+          .annual-claims-download-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 13px; border: 1px solid rgba(44,62,140,.26); border-radius: 11px; background: linear-gradient(135deg, #f9fafe, #e6e9f5); color: #202c65; font: inherit; font-size: 11.5px; font-weight: 850; cursor: pointer; box-shadow: 0 3px 10px rgba(22,31,69,.045); transition: all .18s ease; }
+          .annual-claims-download-btn:hover { border-color: rgba(44,62,140,.45); background: linear-gradient(135deg, #f2f4fd, #d4d8ed); transform: translateY(-1px); box-shadow: 0 6px 14px rgba(22,31,69,.09); }
           .annual-claims-table-wrap { overflow-x: auto; border: 1px solid var(--border-strong); border-radius: 14px; }
           .annual-claims-table { width: 100%; min-width: 1280px; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
           .annual-claims-table th, .annual-claims-table td { padding: 13px 11px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
@@ -1584,10 +1584,10 @@
           .annual-claims-table td:first-child { background: var(--surface); font-weight: 800; color: var(--text-main); }
           .annual-claims-table tbody tr:nth-child(even) td { background: var(--surface-soft); }
           .annual-claims-table tbody tr:nth-child(even) td:first-child { background: var(--surface-soft); }
-          .annual-claims-table tbody tr:hover td { background: rgba(201,154,67,.08); }
+          .annual-claims-table tbody tr:hover td { background: rgba(74,194,192,.08); }
           .annual-claims-table tbody td { color: var(--text-main); font-weight: 750; }
-          .annual-claims-table .annual-total-col { color: #9a6a1d; background: rgba(201,154,67,.10) !important; font-weight: 900; }
-          .annual-claims-table tfoot td { background: linear-gradient(90deg, rgba(59,130,246,.10), rgba(201,154,67,.12)); color: var(--text-main); font-weight: 900; border-bottom: 0; }
+          .annual-claims-table .annual-total-col { color: #22306c; background: rgba(74,194,192,.10) !important; font-weight: 900; }
+          .annual-claims-table tfoot td { background: linear-gradient(90deg, rgba(59,130,246,.10), rgba(74,194,192,.12)); color: var(--text-main); font-weight: 900; border-bottom: 0; }
           .annual-claims-table tfoot td:first-child { color: #2563eb; }
           .annual-claims-empty { padding: 34px 16px; color: var(--text-soft); text-align: center; }
           .annual-claims-chart-panel { border: 1px solid var(--border-strong); border-radius: 16px; padding: 18px 20px 14px; background: linear-gradient(145deg, var(--surface) 0%, var(--bg-soft) 100%); }
@@ -1595,13 +1595,13 @@
           .annual-claims-chart-toolbar__title { color: var(--text-main); font-size: 13px; font-weight: 850; }
           .annual-claims-chart-toggle { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); }
           .annual-claims-chart-toggle button { border: 0; border-radius: 8px; padding: 7px 12px; background: transparent; color: var(--text-soft); font: inherit; font-size: 11.5px; font-weight: 850; cursor: pointer; }
-          .annual-claims-chart-toggle button.is-active { color: #fff; background: #b88935; box-shadow: 0 3px 9px rgba(184,137,53,.22); }
+          .annual-claims-chart-toggle button.is-active { color: #fff; background: #2c3e8c; box-shadow: 0 3px 9px rgba(44,62,140,.22); }
           .annual-claims-chart-canvas-wrap { position: relative; height: 390px; width: 100%; }
           .annual-claims-average { margin-top: 18px; border: 1px solid var(--border-strong); border-radius: 16px; overflow: hidden; background: var(--surface); }
-          .annual-claims-average__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding: 17px 20px; border-bottom: 1px solid var(--border); background: linear-gradient(110deg, rgba(201,154,67,.045), var(--surface) 42%); }
+          .annual-claims-average__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding: 17px 20px; border-bottom: 1px solid var(--border); background: linear-gradient(110deg, rgba(74,194,192,.045), var(--surface) 42%); }
           .annual-claims-average__head h3 { margin: 0; color: var(--text-main); font-size: 15px; font-weight: 900; }
           .annual-claims-average__head p { margin: 5px 0 0; color: var(--text-soft); font-size: 11.5px; line-height: 1.5; }
-          .annual-claims-average__formula { flex: 0 0 auto; padding: 6px 10px; border: 1px solid rgba(201,154,67,.18); border-radius: 999px; background: rgba(201,154,67,.045); color: #94723a; font-size: 10.5px; font-weight: 850; }
+          .annual-claims-average__formula { flex: 0 0 auto; padding: 6px 10px; border: 1px solid rgba(74,194,192,.18); border-radius: 999px; background: rgba(74,194,192,.045); color: #27367a; font-size: 10.5px; font-weight: 850; }
           .annual-claims-average__scroll { overflow-x: auto; }
           .annual-claims-average__table { width: 100%; min-width: 1915px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 11.5px; }
           .annual-claims-average__table th, .annual-claims-average__table td { box-sizing: border-box; padding: 10px 6px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
@@ -1613,21 +1613,21 @@
           .annual-claims-average__table tbody tr:nth-child(even) td { background: var(--surface-soft); }
           .annual-claims-average__table tbody tr:nth-child(even) > td:first-child:not([colspan]) { background: var(--bg-soft) !important; }
           .annual-claims-average__table tbody td { color: var(--text-soft); font-weight: 750; }
-          .annual-claims-average__table .vcx-col { color: #9a762f; }
+          .annual-claims-average__table .vcx-col { color: #263577; }
           .annual-claims-average__table .tnds-col { color: #27856a; }
           .annual-claims-average__table .average-value { color: var(--text-main); font-size: 13px; font-weight: 900; }
           .annual-claims-average__table .monthly-count { color: var(--text-main); font-variant-numeric: tabular-nums; }
-          .annual-claims-average__table .monthly-vcx { color: #9a762f; }
+          .annual-claims-average__table .monthly-vcx { color: #263577; }
           .annual-claims-average__table .monthly-tnds { color: #27856a; }
-          .annual-claims-average__table .monthly-total { color: var(--text-main); font-weight: 900; background: rgba(201,154,67,.075); }
-          .annual-claims-average__table .annual-summary-col { background: rgba(201,154,67,.045); }
-          .annual-claims-average__table thead .month-group { color: var(--text-main) !important; background: rgba(201,154,67,.075) !important; }
-          .annual-claims-average__table thead .monthly-vcx-head { color: #9a762f; }
+          .annual-claims-average__table .monthly-total { color: var(--text-main); font-weight: 900; background: rgba(74,194,192,.075); }
+          .annual-claims-average__table .annual-summary-col { background: rgba(74,194,192,.045); }
+          .annual-claims-average__table thead .month-group { color: var(--text-main) !important; background: rgba(74,194,192,.075) !important; }
+          .annual-claims-average__table thead .monthly-vcx-head { color: #263577; }
           .annual-claims-average__table thead .monthly-tnds-head { color: #27856a; }
           .annual-claims-average__table thead .monthly-total-head { color: var(--text-main); }
           .annual-claims-average__table thead tr:nth-child(2) th:nth-last-child(-n+4) { white-space: normal; line-height: 1.25; padding-left: 5px; padding-right: 5px; }
           .annual-claims-average__table tfoot tr > td:first-child { position: sticky; left: 0; z-index: 8; min-width: 205px; background: var(--surface-strong) !important; box-shadow: 5px 0 9px rgba(15,23,42,.045); }
-          .annual-claims-average__table tfoot td { background: linear-gradient(90deg, rgba(201,154,67,.07), rgba(16,185,129,.055)); color: var(--text-main); font-weight: 900; border-bottom: 0; }
+          .annual-claims-average__table tfoot td { background: linear-gradient(90deg, rgba(74,194,192,.07), rgba(16,185,129,.055)); color: var(--text-main); font-weight: 900; border-bottom: 0; }
           @media (max-width: 720px) { .annual-claims-report-card { padding: 16px; } .annual-claims-report-heading { flex-direction: column; } }
 
           @media (max-width: 1450px) {
@@ -1671,29 +1671,29 @@
           }
 
           /* Softer champagne accents for the report header and filter bar */
-          .gdv-report-command-center { border-color: rgba(184,137,53,.26) !important; box-shadow: 0 6px 18px rgba(92,66,25,.035), inset 0 1px 0 rgba(255,255,255,.76) !important; }
+          .gdv-report-command-center { border-color: rgba(44,62,140,.26) !important; box-shadow: 0 6px 18px rgba(22,31,69,.035), inset 0 1px 0 rgba(255,255,255,.76) !important; }
           .gdv-report-command-center::after { opacity: .68; }
           .gdv-report-hero-premium {
             background:
-              radial-gradient(circle at 7% -10%, rgba(201,154,67,.09), transparent 35%),
-              radial-gradient(circle at 82% 0%, rgba(216,180,109,.065), transparent 28%),
-              linear-gradient(125deg, #fffefc 0%, #fdfbf8 52%, #f9f7f2 100%) !important;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.94), inset 0 -1px 0 rgba(201,154,67,.045) !important;
+              radial-gradient(circle at 7% -10%, rgba(74,194,192,.09), transparent 35%),
+              radial-gradient(circle at 82% 0%, rgba(116,209,207,.065), transparent 28%),
+              linear-gradient(125deg, #fcfdff 0%, #f9f9fc 52%, #f2f3f9 100%) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.94), inset 0 -1px 0 rgba(74,194,192,.045) !important;
           }
           .gdv-report-hero-premium::after { opacity: .68; }
-          .gdv-report-hero-premium > div > div:first-child > div:first-child { background: rgba(201,154,67,.055) !important; border-color: rgba(184,137,53,.20) !important; box-shadow: none !important; }
-          .gdv-report-hero-premium .btn-premium:not([style*="#10b981"]) { border-color: rgba(184,137,53,.17) !important; box-shadow: 0 4px 12px rgba(92,66,25,.04), inset 0 1px 0 rgba(255,255,255,.90) !important; }
-          .gdv-report-filter-hub { border-top-color: rgba(201,154,67,.12) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.72) !important; }
+          .gdv-report-hero-premium > div > div:first-child > div:first-child { background: rgba(74,194,192,.055) !important; border-color: rgba(44,62,140,.20) !important; box-shadow: none !important; }
+          .gdv-report-hero-premium .btn-premium:not([style*="#10b981"]) { border-color: rgba(44,62,140,.17) !important; box-shadow: 0 4px 12px rgba(22,31,69,.04), inset 0 1px 0 rgba(255,255,255,.90) !important; }
+          .gdv-report-filter-hub { border-top-color: rgba(74,194,192,.12) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.72) !important; }
           .gdv-report-filter-hub::before { opacity: .62; }
           .gdv-report-filter-hub .custom-select-trigger,
           .gdv-report-filter-hub input[type="date"] { border-color: color-mix(in srgb, var(--border-strong) 95%, var(--report-gold)) !important; box-shadow: 0 3px 10px rgba(15,23,42,.03), inset 0 1px 0 rgba(255,255,255,.75) !important; }
           .gdv-report-filter-hub .custom-select-trigger:hover,
-          .gdv-report-filter-hub input[type="date"]:hover { border-color: rgba(201,154,67,.34) !important; box-shadow: 0 5px 13px rgba(15,23,42,.045), 0 0 0 3px rgba(201,154,67,.04) !important; }
-          .gdv-report-filter-hub .gdv-report-time-label { background: rgba(216,180,109,.045) !important; border-color: rgba(216,180,109,.13) !important; }
-          .report-date-trigger { border-color: rgba(201,154,67,.16) !important; box-shadow: 0 3px 10px rgba(15,23,42,.03), inset 0 1px 0 rgba(255,255,255,.75) !important; }
-          .report-date-trigger__icon { border-color: rgba(201,154,67,.13) !important; background: rgba(201,154,67,.045) !important; }
-          .report-filter-utility-slot #accReportFavFiltersWrapper > button { border-color: rgba(201,154,67,.20) !important; background: rgba(201,154,67,.04) !important; box-shadow: 0 3px 10px rgba(15,23,42,.03), inset 0 1px 0 rgba(255,255,255,.72) !important; }
-          .report-filter-utility-slot #accReportFavFiltersWrapper > button:hover { border-color: rgba(201,154,67,.36) !important; background: rgba(201,154,67,.075) !important; }
+          .gdv-report-filter-hub input[type="date"]:hover { border-color: rgba(74,194,192,.34) !important; box-shadow: 0 5px 13px rgba(15,23,42,.045), 0 0 0 3px rgba(74,194,192,.04) !important; }
+          .gdv-report-filter-hub .gdv-report-time-label { background: rgba(116,209,207,.045) !important; border-color: rgba(116,209,207,.13) !important; }
+          .report-date-trigger { border-color: rgba(74,194,192,.16) !important; box-shadow: 0 3px 10px rgba(15,23,42,.03), inset 0 1px 0 rgba(255,255,255,.75) !important; }
+          .report-date-trigger__icon { border-color: rgba(74,194,192,.13) !important; background: rgba(74,194,192,.045) !important; }
+          .report-filter-utility-slot #accReportFavFiltersWrapper > button { border-color: rgba(74,194,192,.20) !important; background: rgba(74,194,192,.04) !important; box-shadow: 0 3px 10px rgba(15,23,42,.03), inset 0 1px 0 rgba(255,255,255,.72) !important; }
+          .report-filter-utility-slot #accReportFavFiltersWrapper > button:hover { border-color: rgba(74,194,192,.36) !important; background: rgba(74,194,192,.075) !important; }
         
 </style>
         <div class="${['table', 'garage', 'daklak_reserve', 'tnds_ton', 'car_brand_loss', 'monthly_opened_claims'].includes(activeGdvReportView) ? 'gdv-report-premium-shell report-pending-premium' : 'gdv-report-premium-shell'}" style="padding: 16px 0 32px 0; width: 100%; max-width: 100%; margin: 0 auto;">
@@ -1703,12 +1703,12 @@
           <!-- ADAPTIVE HERO BANNER HEADER -->
           <div id="gdvReportHeroBanner" class="gdv-report-hero-premium" style="background: var(--surface); border: 1px solid var(--border-strong); border-radius: 20px; padding: 24px 28px; margin-bottom: 20px; box-shadow: var(--shadow-sm); position: relative; z-index: 100;">
             <div style="position: absolute; inset: 0; border-radius: 20px; overflow: hidden; pointer-events: none; z-index: 1;">
-              <div style="position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(216,180,109,0.12) 0%, rgba(0,0,0,0) 70%); border-radius: 50%;"></div>
+              <div style="position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(116,209,207,0.12) 0%, rgba(0,0,0,0) 70%); border-radius: 50%;"></div>
             </div>
             
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; position: relative; z-index: 2;">
               <div>
-                <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(216,180,109,0.12); border: 1px solid rgba(216,180,109,0.3); color: var(--primary); padding: 5px 14px; border-radius: 99px; font-size: 11.5px; font-weight: 850; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(116,209,207,0.12); border: 1px solid rgba(116,209,207,0.3); color: var(--primary); padding: 5px 14px; border-radius: 99px; font-size: 11.5px; font-weight: 850; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px;">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                   <span>BÁO CÁO GIÁM ĐỊNH - BỒI THƯỜNG</span>
                 </div>
@@ -1755,7 +1755,7 @@
                       </div>
                       ` : ''}
                       <div class="custom-select-item" onclick="exportCarBrandLossReportExcel(); closeAllCustomDropdowns();" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.15s ease;">
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#d8b46d" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#74d1cf" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                         <span>Báo cáo Hãng xe (.xlsx)</span>
                       </div>
 
@@ -1860,7 +1860,7 @@
             <!-- Left Controls: Custom Dropdowns -->
             <div class="gdv-report-filter-controls" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
               ${activeGdvReportView === 'weekly_zone' ? `
-                <div class="gdv-report-time-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: var(--primary); background: rgba(216,180,109,0.08); padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(216,180,109,0.2);">
+                <div class="gdv-report-time-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: var(--primary); background: rgba(116,209,207,0.08); padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(116,209,207,0.2);">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                   <span>Mốc thời gian:</span>
                 </div>
@@ -1884,7 +1884,7 @@
                   
                   <!-- Action Toolbar -->
                   <div class="report-filter-gdv-toolbar" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); gap: 6px; flex-wrap: wrap;">
-                    <button type="button" class="report-filter-mini-action" onclick="resetGdvSelectionToDefault(event)" style="background: rgba(216,180,109,0.15); border: 1px solid rgba(216,180,109,0.3); color: var(--primary); font-size: 11px; font-weight: 850; padding: 4px 8px; border-radius: 6px; cursor:pointer;" title="Đặt lại 3 GĐV mặc định">↺ 3 Mặc định</button>
+                    <button type="button" class="report-filter-mini-action" onclick="resetGdvSelectionToDefault(event)" style="background: rgba(116,209,207,0.15); border: 1px solid rgba(116,209,207,0.3); color: var(--primary); font-size: 11px; font-weight: 850; padding: 4px 8px; border-radius: 6px; cursor:pointer;" title="Đặt lại 3 GĐV mặc định">↺ 3 Mặc định</button>
                     <div style="display: flex; gap: 4px;">
                       <button type="button" class="report-filter-mini-action" onclick="selectAllGdvOptions(event)" style="background: rgba(59,130,246,.08); border: 1px solid rgba(59,130,246,.20); color: #2563eb; cursor:pointer;">Tất cả</button>
                       <button type="button" class="report-filter-mini-action" onclick="clearAllGdvOptions(event)" style="background: rgba(239,68,68,.07); border: 1px solid rgba(239,68,68,.18); color: #dc2626; cursor:pointer;">Xóa</button>
@@ -1898,12 +1898,12 @@
                       const isDefault3 = ['Hồ Quang Huy', 'Huỳnh Văn Phúc', 'Nguyễn Quang Huy_DL'].includes(gName);
 
                       return `
-                        <label class="report-filter-check-item ${isSel ? 'is-selected' : ''}" onclick="toggleGdvSelectionOption('${escapeAttributeData(gName)}', event)" style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 8px; cursor: pointer; transition: background 0.15s ease; ${isSel ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : 'color: var(--text-main); font-weight: 750;'}">
+                        <label class="report-filter-check-item ${isSel ? 'is-selected' : ''}" onclick="toggleGdvSelectionOption('${escapeAttributeData(gName)}', event)" style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 8px; cursor: pointer; transition: background 0.15s ease; ${isSel ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : 'color: var(--text-main); font-weight: 750;'}">
                           <div style="display: flex; align-items: center; gap: 8px;">
-                            <input type="checkbox" ${isSel ? 'checked' : ''} style="width: 15px; height: 15px; accent-color: #d8b46d; cursor: pointer;" />
+                            <input type="checkbox" ${isSel ? 'checked' : ''} style="width: 15px; height: 15px; accent-color: #74d1cf; cursor: pointer;" />
                             <span style="font-size: 12.5px;">${escapeHtmlOutput(gName)}</span>
                           </div>
-                          ${isDefault3 ? `<span class="report-filter-default-badge" style="font-size: 10px; background: rgba(216,180,109,0.2); color: var(--primary); padding: 1px 5px; border-radius: 4px; font-weight: 850;">Mặc định</span>` : ''}
+                          ${isDefault3 ? `<span class="report-filter-default-badge" style="font-size: 10px; background: rgba(116,209,207,0.2); color: var(--primary); padding: 1px 5px; border-radius: 4px; font-weight: 850;">Mặc định</span>` : ''}
                         </label>
                       `;
                     }).join('')}
@@ -1923,12 +1923,12 @@
                 </button>
 
                 <div id="ddReportGaraMenu" class="custom-select-menu" style="display: ${activeOpenDropdownId === 'ddReportGaraMenu' ? 'block' : 'none'}; position: absolute; top: calc(100% + 6px); left: 0; min-width: 240px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); z-index: 999; padding: 6px; backdrop-filter: blur(16px); max-height: 280px; overflow-y: auto;">
-                  <div class="custom-select-item ${activeGdvReportGara === 'all' ? 'active' : ''}" onclick="selectGdvReportGara('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportGara === 'all' ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                  <div class="custom-select-item ${activeGdvReportGara === 'all' ? 'active' : ''}" onclick="selectGdvReportGara('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportGara === 'all' ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                     <span>Tất cả Gara</span>
                     ${activeGdvReportGara === 'all' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                   </div>
                   ${getAvailableGaraNamesForOutstandingReport().map(g => `
-                    <div class="custom-select-item ${g === activeGdvReportGara ? 'active' : ''}" onclick="selectGdvReportGara('${escapeAttributeData(g)}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${g === activeGdvReportGara ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                    <div class="custom-select-item ${g === activeGdvReportGara ? 'active' : ''}" onclick="selectGdvReportGara('${escapeAttributeData(g)}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${g === activeGdvReportGara ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                       <span>${escapeHtmlOutput(g)}</span>
                       ${g === activeGdvReportGara ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                     </div>
@@ -1947,15 +1947,15 @@
                 </button>
 
                 <div id="ddReportDaysRangeMenu" class="custom-select-menu" style="display: ${activeOpenDropdownId === 'ddReportDaysRangeMenu' ? 'block' : 'none'}; position: absolute; top: calc(100% + 6px); left: 0; min-width: 170px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); z-index: 999; padding: 6px; backdrop-filter: blur(16px);">
-                  <div class="custom-select-item ${activeGdvReportDaysRange === 'all' ? 'active' : ''}" onclick="selectGdvReportDaysRange('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportDaysRange === 'all' ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                  <div class="custom-select-item ${activeGdvReportDaysRange === 'all' ? 'active' : ''}" onclick="selectGdvReportDaysRange('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportDaysRange === 'all' ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                     <span>Tất cả</span>
                     ${activeGdvReportDaysRange === 'all' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                   </div>
-                  <div class="custom-select-item ${activeGdvReportDaysRange === 'over_30' ? 'active' : ''}" onclick="selectGdvReportDaysRange('over_30')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportDaysRange === 'over_30' ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                  <div class="custom-select-item ${activeGdvReportDaysRange === 'over_30' ? 'active' : ''}" onclick="selectGdvReportDaysRange('over_30')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportDaysRange === 'over_30' ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                     <span>Trên 30 ngày</span>
                     ${activeGdvReportDaysRange === 'over_30' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                   </div>
-                  <div class="custom-select-item ${activeGdvReportDaysRange === 'under_30' ? 'active' : ''}" onclick="selectGdvReportDaysRange('under_30')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportDaysRange === 'under_30' ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                  <div class="custom-select-item ${activeGdvReportDaysRange === 'under_30' ? 'active' : ''}" onclick="selectGdvReportDaysRange('under_30')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportDaysRange === 'under_30' ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                     <span>Dưới 30 ngày</span>
                     ${activeGdvReportDaysRange === 'under_30' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                   </div>
@@ -1978,15 +1978,15 @@
                 <div id="ddReportClaimTypeMenu" class="custom-select-menu report-filter-select-menu report-filter-claim-menu" style="display: ${activeOpenDropdownId === 'ddReportClaimTypeMenu' ? 'block' : 'none'}; position: absolute; top: calc(100% + 8px); left: 0; z-index: 999;">
                   <div class="report-filter-menu-head"><span class="report-filter-menu-head__icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span><div><div class="report-filter-menu-head__title">Loại hồ sơ</div><div class="report-filter-menu-head__meta">Chọn nghiệp vụ báo cáo</div></div></div>
                   <div class="report-filter-menu-body">
-                  <div class="custom-select-item report-filter-select-item ${activeReportClaimType === 'all' ? 'active' : ''}" onclick="selectReportClaimType('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeReportClaimType === 'all' ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                  <div class="custom-select-item report-filter-select-item ${activeReportClaimType === 'all' ? 'active' : ''}" onclick="selectReportClaimType('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeReportClaimType === 'all' ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                     <span>Cả 2 (VCX & TNDS)</span>
                     ${activeReportClaimType === 'all' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                   </div>
-                  <div class="custom-select-item report-filter-select-item ${activeReportClaimType === 'VCX' ? 'active' : ''}" onclick="selectReportClaimType('VCX')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeReportClaimType === 'VCX' ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                  <div class="custom-select-item report-filter-select-item ${activeReportClaimType === 'VCX' ? 'active' : ''}" onclick="selectReportClaimType('VCX')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeReportClaimType === 'VCX' ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                     <span>Vật chất xe (VCX)</span>
                     ${activeReportClaimType === 'VCX' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                   </div>
-                  <div class="custom-select-item report-filter-select-item ${activeReportClaimType === 'TNDS' ? 'active' : ''}" onclick="selectReportClaimType('TNDS')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeReportClaimType === 'TNDS' ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                  <div class="custom-select-item report-filter-select-item ${activeReportClaimType === 'TNDS' ? 'active' : ''}" onclick="selectReportClaimType('TNDS')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeReportClaimType === 'TNDS' ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                     <span>Trách nhiệm DS (TNDS)</span>
                     ${activeReportClaimType === 'TNDS' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                   </div>
@@ -2007,11 +2007,11 @@
                 </button>
 
                 <div id="ddReportDakLakReserveThresholdMenu" class="custom-select-menu" style="display: ${activeOpenDropdownId === 'ddReportDakLakReserveThresholdMenu' ? 'block' : 'none'}; position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); z-index: 999; padding: 6px; backdrop-filter: blur(16px);">
-                  <div class="custom-select-item ${activeDakLakMinReserve === 50000000 ? 'active' : ''}" onclick="selectDakLakMinReserve(50000000)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeDakLakMinReserve === 50000000 ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                  <div class="custom-select-item ${activeDakLakMinReserve === 50000000 ? 'active' : ''}" onclick="selectDakLakMinReserve(50000000)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeDakLakMinReserve === 50000000 ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                     <span>Trên 50 triệu</span>
                     ${activeDakLakMinReserve === 50000000 ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                   </div>
-                  <div class="custom-select-item ${activeDakLakMinReserve === 100000000 ? 'active' : ''}" onclick="selectDakLakMinReserve(100000000)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeDakLakMinReserve === 100000000 ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                  <div class="custom-select-item ${activeDakLakMinReserve === 100000000 ? 'active' : ''}" onclick="selectDakLakMinReserve(100000000)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeDakLakMinReserve === 100000000 ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                     <span>Trên 100 triệu</span>
                     ${activeDakLakMinReserve === 100000000 ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                   </div>
@@ -2019,7 +2019,7 @@
                     <div style="font-size: 11px; font-weight: 800; color: var(--text-soft); margin-bottom: 8px;">HOẶC NHẬP SỐ KHÁC</div>
                     <div style="display: flex; gap: 6px; flex-wrap: nowrap; align-items: center;">
                       <input type="text" id="customDakLakMinReserveInput" placeholder="Ví dụ: 80.000.000" class="input-premium" style="flex: 1; height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 600; width: 100%; min-width: 0; text-align: left;" oninput="formatCurrencyInputEvent(this)" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter') applyCustomDakLakMinReserve()" value="${activeDakLakMinReserve !== 50000000 && activeDakLakMinReserve !== 100000000 ? formatCurrencyInputNumber(activeDakLakMinReserve) : ''}">
-                      <button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 800; flex-shrink: 0; background: rgba(216,180,109,0.15); color: var(--primary); border: 1px solid rgba(216,180,109,0.3); cursor: pointer; white-space: nowrap; transition: all 0.2s;" onmouseover="this.style.background='rgba(216,180,109,0.25)'" onmouseout="this.style.background='rgba(216,180,109,0.15)'" onclick="applyCustomDakLakMinReserve(); event.stopPropagation()">Áp dụng</button>
+                      <button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 800; flex-shrink: 0; background: rgba(116,209,207,0.15); color: var(--primary); border: 1px solid rgba(116,209,207,0.3); cursor: pointer; white-space: nowrap; transition: all 0.2s;" onmouseover="this.style.background='rgba(116,209,207,0.25)'" onmouseout="this.style.background='rgba(116,209,207,0.15)'" onclick="applyCustomDakLakMinReserve(); event.stopPropagation()">Áp dụng</button>
                     </div>
                   </div>
                 </div>
@@ -2048,9 +2048,9 @@
                     ${Object.entries(PENDING_STATUS_MAP).map(([sKey, sVal]) => {
                       const isSel = activeSelectedDakLakStatuses.includes(sKey);
                       return `
-                        <label onclick="toggleDakLakStatusOption('${sKey}', event)" style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 8px; cursor: pointer; transition: background 0.15s ease; ${isSel ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : 'color: var(--text-main); font-weight: 750;'}">
+                        <label onclick="toggleDakLakStatusOption('${sKey}', event)" style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 8px; cursor: pointer; transition: background 0.15s ease; ${isSel ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : 'color: var(--text-main); font-weight: 750;'}">
                           <div style="display: flex; align-items: center; gap: 8px;">
-                            <input type="checkbox" ${isSel ? 'checked' : ''} style="width: 15px; height: 15px; accent-color: #d8b46d; cursor: pointer;" />
+                            <input type="checkbox" ${isSel ? 'checked' : ''} style="width: 15px; height: 15px; accent-color: #74d1cf; cursor: pointer;" />
                             <span style="font-size: 12.5px;">${escapeHtmlOutput(sVal.label)}</span>
                           </div>
                           <span style="width: 8px; height: 8px; border-radius: 50%; background: ${sVal.color};"></span>
@@ -2076,12 +2076,12 @@
                   <div id="ddReportBranchMenu" class="custom-select-menu report-filter-select-menu report-filter-branch-menu" style="display: ${activeOpenDropdownId === 'ddReportBranchMenu' ? 'block' : 'none'}; position: absolute; top: calc(100% + 8px); left: 0; z-index: 999;">
                     <div class="report-filter-menu-head"><span class="report-filter-menu-head__icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v8h4M18 9h2a2 2 0 0 1 2 2v11h-4"></path></svg></span><div><div class="report-filter-menu-head__title">Chi nhánh cấp đơn</div><div class="report-filter-menu-head__meta">Chọn phạm vi dữ liệu</div></div></div>
                     <div class="report-filter-menu-body">
-                    <div class="custom-select-item report-filter-select-item ${activeGdvReportBranch === 'all' ? 'active' : ''}" onclick="selectGdvReportBranch('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportBranch === 'all' ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                    <div class="custom-select-item report-filter-select-item ${activeGdvReportBranch === 'all' ? 'active' : ''}" onclick="selectGdvReportBranch('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportBranch === 'all' ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                       <span>Tất cả chi nhánh cấp đơn</span>
                       ${activeGdvReportBranch === 'all' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                     </div>
                     ${branchList.filter(b => b !== 'all').map(b => `
-                      <div class="custom-select-item report-filter-select-item ${b === activeGdvReportBranch ? 'active' : ''}" onclick="selectGdvReportBranch('${escapeAttributeData(b)}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${b === activeGdvReportBranch ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                      <div class="custom-select-item report-filter-select-item ${b === activeGdvReportBranch ? 'active' : ''}" onclick="selectGdvReportBranch('${escapeAttributeData(b)}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${b === activeGdvReportBranch ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                         <span>${escapeHtmlOutput(b)}</span>
                         ${b === activeGdvReportBranch ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                       </div>
@@ -2125,7 +2125,7 @@
                     <div class="report-filter-menu-head"><span class="report-filter-menu-head__icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span><div><div class="report-filter-menu-head__title">Năm báo cáo</div><div class="report-filter-menu-head__meta">Chọn năm cần thống kê</div></div></div>
                     ${getAnnualClaimsAvailableYears().map(year => {
                       const isCurY = String(year) === String(currentCalendarYear);
-                      return `<div class="custom-select-item ${String(year) === String(activeAnnualClaimsYear) ? 'active' : ''} ${isCurY ? 'is-current-period' : ''}" onclick="selectAnnualClaimsYear('${year}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${String(year) === String(activeAnnualClaimsYear) ? 'background: rgba(216,180,109,0.15); color: var(--primary);' : ''}"><span>${year}${isCurY ? ' <span class="ton-current-period-tag">(Năm hiện tại)</span>' : ''}</span></div>`;
+                      return `<div class="custom-select-item ${String(year) === String(activeAnnualClaimsYear) ? 'active' : ''} ${isCurY ? 'is-current-period' : ''}" onclick="selectAnnualClaimsYear('${year}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${String(year) === String(activeAnnualClaimsYear) ? 'background: rgba(116,209,207,0.15); color: var(--primary);' : ''}"><span>${year}${isCurY ? ' <span class="ton-current-period-tag">(Năm hiện tại)</span>' : ''}</span></div>`;
                     }).join('')}
                   </div>
                 </div>
@@ -2141,12 +2141,12 @@
                   </button>
 
                   <div id="ddReportBranchMenu" class="custom-select-menu" style="display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 250px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); z-index: 999; padding: 6px; backdrop-filter: blur(16px); max-height: 280px; overflow-y: auto;">
-                    <div class="custom-select-item ${activeGdvReportBranch === 'all' ? 'active' : ''}" onclick="selectGdvReportBranch('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportBranch === 'all' ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                    <div class="custom-select-item ${activeGdvReportBranch === 'all' ? 'active' : ''}" onclick="selectGdvReportBranch('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportBranch === 'all' ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                       <span>Tất cả chi nhánh cấp đơn</span>
                       ${activeGdvReportBranch === 'all' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                     </div>
                     ${branchList.filter(b => b !== 'all').map(b => `
-                      <div class="custom-select-item ${b === activeGdvReportBranch ? 'active' : ''}" onclick="selectGdvReportBranch('${escapeAttributeData(b)}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${b === activeGdvReportBranch ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                      <div class="custom-select-item ${b === activeGdvReportBranch ? 'active' : ''}" onclick="selectGdvReportBranch('${escapeAttributeData(b)}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${b === activeGdvReportBranch ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                         <span>${escapeHtmlOutput(b)}</span>
                         ${b === activeGdvReportBranch ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                       </div>
@@ -2165,7 +2165,7 @@
                   </button>
 
                   <div id="ddReportCarBrandMonthMenu" class="custom-select-menu" style="display: ${activeOpenDropdownId === 'ddReportCarBrandMonthMenu' ? 'block' : 'none'}; position: absolute; top: calc(100% + 6px); left: 0; min-width: 180px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); z-index: 999; padding: 6px; backdrop-filter: blur(16px); max-height: 280px; overflow-y: auto;">
-                    <div class="custom-select-item ${activeCarBrandReportMonths.includes('all') ? 'active' : ''}" onclick="toggleCarBrandMonth('all', event)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeCarBrandReportMonths.includes('all') ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                    <div class="custom-select-item ${activeCarBrandReportMonths.includes('all') ? 'active' : ''}" onclick="toggleCarBrandMonth('all', event)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeCarBrandReportMonths.includes('all') ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                       <span>Tất cả các tháng</span>
                       ${activeCarBrandReportMonths.includes('all') ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                     </div>
@@ -2173,7 +2173,7 @@
                       const isSel = activeCarBrandReportMonths.includes(String(m));
                       const isCurM = m === currentCalendarMonth && (activeCarBrandReportYears.includes('all') || activeCarBrandReportYears.includes(String(currentCalendarYear)));
                       return `
-                      <div class="custom-select-item ${isSel ? 'active' : ''} ${isCurM ? 'is-current-period' : ''}" onclick="toggleCarBrandMonth('${m}', event)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${isSel ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                      <div class="custom-select-item ${isSel ? 'active' : ''} ${isCurM ? 'is-current-period' : ''}" onclick="toggleCarBrandMonth('${m}', event)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${isSel ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                         <span>Tháng ${m}${isCurM ? ' <span class="ton-current-period-tag">(Tháng hiện tại)</span>' : ''}</span>
                         <div style="width: 16px; height: 16px; border-radius: 4px; border: 2px solid ${isSel ? 'var(--primary)' : 'var(--border-strong)'}; background: ${isSel ? 'var(--primary)' : 'transparent'}; display: flex; align-items: center; justify-content: center;">
                           ${isSel ? '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#111" stroke-width="4"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
@@ -2195,7 +2195,7 @@
                   </button>
 
                   <div id="ddReportCarBrandYearMenu" class="custom-select-menu" style="display: ${activeOpenDropdownId === 'ddReportCarBrandYearMenu' ? 'block' : 'none'}; position: absolute; top: calc(100% + 6px); left: 0; min-width: 140px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); z-index: 999; padding: 6px; backdrop-filter: blur(16px); max-height: 280px; overflow-y: auto;">
-                    <div class="custom-select-item ${activeCarBrandReportYears.includes('all') ? 'active' : ''}" onclick="toggleCarBrandYear('all', event)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeCarBrandReportYears.includes('all') ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                    <div class="custom-select-item ${activeCarBrandReportYears.includes('all') ? 'active' : ''}" onclick="toggleCarBrandYear('all', event)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeCarBrandReportYears.includes('all') ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                       <span>Tất cả các năm</span>
                       ${activeCarBrandReportYears.includes('all') ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                     </div>
@@ -2203,7 +2203,7 @@
                       const isSel = activeCarBrandReportYears.includes(String(y));
                       const isCurY = String(y) === String(currentCalendarYear);
                       return `
-                      <div class="custom-select-item ${isSel ? 'active' : ''} ${isCurY ? 'is-current-period' : ''}" onclick="toggleCarBrandYear('${y}', event)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${isSel ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                      <div class="custom-select-item ${isSel ? 'active' : ''} ${isCurY ? 'is-current-period' : ''}" onclick="toggleCarBrandYear('${y}', event)" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${isSel ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                         <span>Năm ${y}${isCurY ? ' <span class="ton-current-period-tag">(Năm hiện tại)</span>' : ''}</span>
                         <div style="width: 16px; height: 16px; border-radius: 4px; border: 2px solid ${isSel ? 'var(--primary)' : 'var(--border-strong)'}; background: ${isSel ? 'var(--primary)' : 'transparent'}; display: flex; align-items: center; justify-content: center;">
                           ${isSel ? '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#111" stroke-width="4"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
@@ -2225,14 +2225,14 @@
                   </button>
 
                   <div id="ddReportMonthMenu" class="custom-select-menu" style="display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 160px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); z-index: 999; padding: 6px; backdrop-filter: blur(16px); max-height: 280px; overflow-y: auto;">
-                    <div class="custom-select-item ${activeGdvReportMonth === 'all' ? 'active' : ''}" onclick="selectGdvReportMonth('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportMonth === 'all' ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                    <div class="custom-select-item ${activeGdvReportMonth === 'all' ? 'active' : ''}" onclick="selectGdvReportMonth('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportMonth === 'all' ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                       <span>Toàn bộ tháng</span>
                       ${activeGdvReportMonth === 'all' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                     </div>
                     ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => {
                       const isCurM = m === currentCalendarMonth && (activeGdvReportYear === 'all' || String(activeGdvReportYear) === String(currentCalendarYear));
                       return `
-                      <div class="custom-select-item ${String(m) === String(activeGdvReportMonth) ? 'active' : ''} ${isCurM ? 'is-current-period' : ''}" onclick="selectGdvReportMonth('${m}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${String(m) === String(activeGdvReportMonth) ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                      <div class="custom-select-item ${String(m) === String(activeGdvReportMonth) ? 'active' : ''} ${isCurM ? 'is-current-period' : ''}" onclick="selectGdvReportMonth('${m}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${String(m) === String(activeGdvReportMonth) ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                         <span>Tháng ${m}${isCurM ? ' <span class="ton-current-period-tag">(Tháng hiện tại)</span>' : ''}</span>
                         ${String(m) === String(activeGdvReportMonth) ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                       </div>
@@ -2252,14 +2252,14 @@
                   </button>
 
                   <div id="ddReportYearMenu" class="custom-select-menu" style="display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 140px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); z-index: 999; padding: 6px; backdrop-filter: blur(16px); max-height: 280px; overflow-y: auto;">
-                    <div class="custom-select-item ${activeGdvReportYear === 'all' ? 'active' : ''}" onclick="selectGdvReportYear('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportYear === 'all' ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                    <div class="custom-select-item ${activeGdvReportYear === 'all' ? 'active' : ''}" onclick="selectGdvReportYear('all')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${activeGdvReportYear === 'all' ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                       <span>Tất cả các năm</span>
                       ${activeGdvReportYear === 'all' ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                     </div>
                     ${yearList.map(y => {
                       const isCurY = String(y) === String(currentCalendarYear);
                       return `
-                      <div class="custom-select-item ${String(y) === String(activeGdvReportYear) ? 'active' : ''} ${isCurY ? 'is-current-period' : ''}" onclick="selectGdvReportYear('${y}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${String(y) === String(activeGdvReportYear) ? 'background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850;' : ''}">
+                      <div class="custom-select-item ${String(y) === String(activeGdvReportYear) ? 'active' : ''} ${isCurY ? 'is-current-period' : ''}" onclick="selectGdvReportYear('${y}')" style="padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 750; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: space-between; ${String(y) === String(activeGdvReportYear) ? 'background: rgba(116,209,207,0.15); color: var(--primary); font-weight: 850;' : ''}">
                         <span>Năm ${y}${isCurY ? ' <span class="ton-current-period-tag">(Năm hiện tại)</span>' : ''}</span>
                         ${String(y) === String(activeGdvReportYear) ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                       </div>
@@ -2279,7 +2279,7 @@
           ${(activeGdvReportView !== 'garage' && activeGdvReportView !== 'weekly_zone' && activeGdvReportView !== 'kpi_zone' && activeGdvReportView !== 'backlog_watch' && activeGdvReportView !== 'annual_claims_gdv' && activeGdvReportView !== 'daklak_reserve' && activeGdvReportView !== 'ton_chua_hoa_don' && activeGdvReportView !== 'car_brand_loss' && activeGdvReportView !== 'tnds_ton' && activeGdvReportView !== 'monthly_opened_claims') ? `
           <!-- EXECUTIVE KPI METRIC CARDS (4 CARDS) -->
           <div class="${activeGdvReportView === 'chart' ? 'kpi-summary-strip' : activeGdvReportView === 'table' ? 'rp-summary-strip' : ''}" aria-label="Tổng quan hiệu suất" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 24px;">
-            <div class="p-card stat-widget" style="padding: 20px; border-radius: 18px; border: 1px solid rgba(216,180,109,0.35); background: var(--surface); box-shadow: var(--shadow-sm);">
+            <div class="p-card stat-widget" style="padding: 20px; border-radius: 18px; border: 1px solid rgba(116,209,207,0.35); background: var(--surface); box-shadow: var(--shadow-sm);">
               <span style="font-size: 11.5px; color: var(--text-soft); font-weight: 850; text-transform: uppercase;">HỒ SƠ MỞ TRONG THÁNG</span>
               <strong style="display: block; font-size: 30px; color: var(--primary);  margin-top: 10px; font-weight: 850;">
                 ${totalFilteredClaims} <span style="font-size: 14px; color: var(--text-soft);">ca</span>
@@ -2320,7 +2320,7 @@
             
             <!-- EXECUTIVE GARAGE REPORT DASHBOARD -->
             <div class="rp-summary-strip rp-summary-strip--garage" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px;">
-              <div class="p-card stat-widget" style="padding: 20px; border-radius: 18px; border: 1px solid rgba(216,180,109,0.35); background: var(--surface); box-shadow: var(--shadow-sm);">
+              <div class="p-card stat-widget" style="padding: 20px; border-radius: 18px; border: 1px solid rgba(116,209,207,0.35); background: var(--surface); box-shadow: var(--shadow-sm);">
                 <span style="font-size: 11.5px; color: var(--text-soft); font-weight: 850; text-transform: uppercase;">TỔNG TIỀN BỒI THƯỜNG GARA</span>
                 <strong style="display: block; font-size: 26px; color: var(--primary);  margin-top: 10px; font-weight: 850;">
                   ${formatCurrencyInputNumber(totalGaragePayout)} <span style="font-size: 14px; color: var(--text-soft);">đ</span>
@@ -2364,8 +2364,8 @@
                     <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                     Tải ảnh
                   </button>
-                  <button type="button" onclick="activeGarageChartType='bar'; renderGdvMonthlyReportPage();" style="padding: 6px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.2s ease; ${activeGarageChartType === 'bar' ? 'background: var(--primary); color: #111;' : 'background: rgba(216,180,109,0.15); color: var(--primary);'}">Biểu đồ Cột</button>
-                  <button type="button" onclick="activeGarageChartType='pie'; renderGdvMonthlyReportPage();" style="padding: 6px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.2s ease; ${activeGarageChartType === 'pie' ? 'background: var(--primary); color: #111;' : 'background: rgba(216,180,109,0.15); color: var(--primary);'}">Biểu đồ Tròn</button>
+                  <button type="button" onclick="activeGarageChartType='bar'; renderGdvMonthlyReportPage();" style="padding: 6px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.2s ease; ${activeGarageChartType === 'bar' ? 'background: var(--primary); color: #111;' : 'background: rgba(116,209,207,0.15); color: var(--primary);'}">Biểu đồ Cột</button>
+                  <button type="button" onclick="activeGarageChartType='pie'; renderGdvMonthlyReportPage();" style="padding: 6px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.2s ease; ${activeGarageChartType === 'pie' ? 'background: var(--primary); color: #111;' : 'background: rgba(116,209,207,0.15); color: var(--primary);'}">Biểu đồ Tròn</button>
                 </div>
               </div>
               <div id="garageLossCanvasWrap" style="position: relative; height: 400px; width: 100%; transition: height 0.3s ease;">
@@ -2393,7 +2393,7 @@
                   const pct = Math.min(100, Math.max(5, Math.round((g.totalApprovedAmount / maxAmt) * 100)));
                   const colors = [
                     { color: '#3b82f6', bg: 'rgba(59,130,246,0.04)', border: 'rgba(59,130,246,0.2)' },
-                    { color: 'var(--primary)', bg: 'rgba(216,180,109,0.04)', border: 'rgba(216,180,109,0.2)' },
+                    { color: 'var(--primary)', bg: 'rgba(116,209,207,0.04)', border: 'rgba(116,209,207,0.2)' },
                     { color: '#10b981', bg: 'rgba(16,185,129,0.04)', border: 'rgba(16,185,129,0.2)' }
                   ];
                   const gdvList = selectedGdvList.map((gName, idx) => {
@@ -2432,7 +2432,7 @@
 
                   const rankBg = gIdx === 0 ? 'linear-gradient(135deg, #ffd700 0%, #ffa500 100%)' :
                                  gIdx === 1 ? 'linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%)' :
-                                 gIdx === 2 ? 'linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%)' :
+                                 gIdx === 2 ? 'linear-gradient(135deg, #dbe1f9 0%, #fed7aa 100%)' :
                                  'var(--bg-soft)';
                   const rankBorder = gIdx === 0 ? 'rgba(255,215,0,0.5)' :
                                      gIdx === 1 ? 'rgba(203,213,225,0.7)' :
@@ -2517,7 +2517,7 @@
                   <article class="kpi-person-card" style="background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 18px; box-shadow: var(--shadow-sm);">
                     <div class="kpi-person-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                       <div class="kpi-person-identity" style="display: flex; align-items: center; gap: 10px;">
-                        <div class="kpi-person-avatar" style="width: 36px; height: 36px; border-radius: 10px; background: rgba(216,180,109,0.15); border: 1px solid rgba(216,180,109,0.3); color: var(--primary); font-weight: 850; font-size: 12px; display: grid; place-items: center;">
+                        <div class="kpi-person-avatar" style="width: 36px; height: 36px; border-radius: 10px; background: rgba(116,209,207,0.15); border: 1px solid rgba(116,209,207,0.3); color: var(--primary); font-weight: 850; font-size: 12px; display: grid; place-items: center;">
                           ${initials}
                         </div>
                         <div>
@@ -2576,9 +2576,9 @@
                     Tải ảnh
                   </button>
                   <div class="kpi-chart-toggle" role="group" aria-label="Kiểu biểu đồ KPI">
-                  <button type="button" class="kpi-chart-type" aria-pressed="${activeGdvKpiChartType === 'line'}" onclick="activeGdvKpiChartType='line'; renderGdvMonthlyReportPage();" style="padding: 6px 14px; border-radius: 8px; border: none; font-size: 12px; font-weight: 850; cursor: pointer; transition: all 0.2s ease; ${activeGdvKpiChartType === 'line' ? 'background: var(--primary); color: #111;' : 'background: rgba(216,180,109,0.15); color: var(--primary);'}">Biểu đồ Đường</button>
-                  <button type="button" class="kpi-chart-type" aria-pressed="${activeGdvKpiChartType === 'bar'}" onclick="activeGdvKpiChartType='bar'; renderGdvMonthlyReportPage();" style="padding: 6px 14px; border-radius: 8px; border: none; font-size: 12px; font-weight: 850; cursor: pointer; transition: all 0.2s ease; ${activeGdvKpiChartType === 'bar' ? 'background: var(--primary); color: #111;' : 'background: rgba(216,180,109,0.15); color: var(--primary);'}">Biểu đồ Cột</button>
-                  <button type="button" class="kpi-chart-type" aria-pressed="${activeGdvKpiChartType === 'pie'}" onclick="activeGdvKpiChartType='pie'; renderGdvMonthlyReportPage();" style="padding: 6px 14px; border-radius: 8px; border: none; font-size: 12px; font-weight: 850; cursor: pointer; transition: all 0.2s ease; ${activeGdvKpiChartType === 'pie' ? 'background: var(--primary); color: #111;' : 'background: rgba(216,180,109,0.15); color: var(--primary);'}">Biểu đồ Tròn</button>
+                  <button type="button" class="kpi-chart-type" aria-pressed="${activeGdvKpiChartType === 'line'}" onclick="activeGdvKpiChartType='line'; renderGdvMonthlyReportPage();" style="padding: 6px 14px; border-radius: 8px; border: none; font-size: 12px; font-weight: 850; cursor: pointer; transition: all 0.2s ease; ${activeGdvKpiChartType === 'line' ? 'background: var(--primary); color: #111;' : 'background: rgba(116,209,207,0.15); color: var(--primary);'}">Biểu đồ Đường</button>
+                  <button type="button" class="kpi-chart-type" aria-pressed="${activeGdvKpiChartType === 'bar'}" onclick="activeGdvKpiChartType='bar'; renderGdvMonthlyReportPage();" style="padding: 6px 14px; border-radius: 8px; border: none; font-size: 12px; font-weight: 850; cursor: pointer; transition: all 0.2s ease; ${activeGdvKpiChartType === 'bar' ? 'background: var(--primary); color: #111;' : 'background: rgba(116,209,207,0.15); color: var(--primary);'}">Biểu đồ Cột</button>
+                  <button type="button" class="kpi-chart-type" aria-pressed="${activeGdvKpiChartType === 'pie'}" onclick="activeGdvKpiChartType='pie'; renderGdvMonthlyReportPage();" style="padding: 6px 14px; border-radius: 8px; border: none; font-size: 12px; font-weight: 850; cursor: pointer; transition: all 0.2s ease; ${activeGdvKpiChartType === 'pie' ? 'background: var(--primary); color: #111;' : 'background: rgba(116,209,207,0.15); color: var(--primary);'}">Biểu đồ Tròn</button>
                   </div>
                 </div>
               </div>
@@ -2602,8 +2602,8 @@
                 <div class="rp-leaderboard-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
                   ${top3Performers.map((p, pIdx) => {
                     const medals = ['🥇 Top 1', '🥈 Top 2', '🥉 Top 3'];
-                    const borders = ['rgba(216,180,109,0.5)', 'rgba(148,163,184,0.5)', 'rgba(217,119,6,0.5)'];
-                    const badgeBgs = ['rgba(216,180,109,0.15)', 'rgba(148,163,184,0.15)', 'rgba(217,119,6,0.15)'];
+                    const borders = ['rgba(116,209,207,0.5)', 'rgba(148,163,184,0.5)', 'rgba(217,119,6,0.5)'];
+                    const badgeBgs = ['rgba(116,209,207,0.15)', 'rgba(148,163,184,0.15)', 'rgba(217,119,6,0.15)'];
                     const initials = getGdvInitials(p.gdvName);
                     const rateHsbt = p.totalOpenedCount > 0 ? Math.round((p.duyetHsbtCount / p.totalOpenedCount) * 100) : 0;
 
@@ -2613,7 +2613,7 @@
                           ${medals[pIdx]}
                         </div>
                         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-                          <div class="rp-avatar" style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, rgba(216,180,109,0.2) 0%, rgba(216,180,109,0.05) 100%); border: 1.5px solid rgba(216,180,109,0.4); color: var(--primary); font-weight: 900; font-size: 15px; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                          <div class="rp-avatar" style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, rgba(116,209,207,0.2) 0%, rgba(116,209,207,0.05) 100%); border: 1.5px solid rgba(116,209,207,0.4); color: var(--primary); font-weight: 900; font-size: 15px; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
                             ${initials}
                           </div>
                           <div>
@@ -2642,13 +2642,13 @@
             <div class="table-container rp-data-card" style="border: 1px solid var(--border-strong); border-radius: 20px; background: var(--surface); overflow: hidden; box-shadow: var(--shadow-md);">
               <div style="padding: 18px 24px; background: linear-gradient(180deg, var(--bg-soft) 0%, rgba(0,0,0,0.02) 100%); border-bottom: 1px solid var(--border-strong); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                 <span style="font-size: 13px; font-weight: 850; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.06em; display: flex; align-items: center; gap: 10px;">
-                  <div style="width: 28px; height: 28px; border-radius: 8px; background: rgba(216,180,109,0.15); border: 1px solid rgba(216,180,109,0.3); color: var(--primary); display: grid; place-items: center;">
+                  <div style="width: 28px; height: 28px; border-radius: 8px; background: rgba(116,209,207,0.15); border: 1px solid rgba(116,209,207,0.3); color: var(--primary); display: grid; place-items: center;">
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
                   </div>
                   <span>Báo cáo hồ sơ bồi thường</span>
                 </span>
 
-                <span style="font-size: 11.5px; font-weight: 800; color: var(--primary); background: rgba(216,180,109,0.1); border: 1px solid rgba(216,180,109,0.25); padding: 5px 12px; border-radius: 99px;">
+                <span style="font-size: 11.5px; font-weight: 800; color: var(--primary); background: rgba(116,209,207,0.1); border: 1px solid rgba(116,209,207,0.25); padding: 5px 12px; border-radius: 99px;">
                   ${gdvRows.length} Cán bộ Giám định viên
                 </span>
               </div>
@@ -2695,7 +2695,7 @@
                         <td style="text-align: center; font-weight: 850; color: var(--text-muted); font-size: 12.5px; padding: 14px 12px; ">${String(idx + 1).padStart(2, '0')}</td>
                         <td style="padding: 14px 14px;">
                           <div style="display: flex; align-items: center; gap: 10px;">
-                            <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, rgba(216,180,109,0.2) 0%, rgba(216,180,109,0.05) 100%); border: 1.5px solid rgba(216,180,109,0.4); color: var(--primary); font-weight: 900; font-size: 12px; display: grid; place-items: center; flex-shrink: 0;">
+                            <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, rgba(116,209,207,0.2) 0%, rgba(116,209,207,0.05) 100%); border: 1.5px solid rgba(116,209,207,0.4); color: var(--primary); font-weight: 900; font-size: 12px; display: grid; place-items: center; flex-shrink: 0;">
                               ${initials}
                             </div>
                             <div>

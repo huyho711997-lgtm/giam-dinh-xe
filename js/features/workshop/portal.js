@@ -111,7 +111,7 @@
             </div>
             <div class="sidebar-tip">Hoàn thành cả hai nhóm: ghi rõ hạng mục theo ảnh hiện trạng và tải ảnh minh chứng cho từng hạng mục được yêu cầu.</div>
             ${isReadOnlyMode && !isAdjusterView ? `<div class="badge-status completed" style="width:100%;justify-content:center;padding:12px">Hồ sơ đã khóa</div>` : (!isReadOnlyMode ? `
-              <button id="btnDraftGarageResponse" class="btn-premium btn-secondary" style="width:100%; margin-bottom:8px; border:1px solid rgba(179,140,67,0.3) !important;">Lưu nháp hồ sơ</button>
+              <button id="btnDraftGarageResponse" class="btn-premium btn-secondary" style="width:100%; margin-bottom:8px; border:1px solid rgba(46,64,146,0.3) !important;">Lưu nháp hồ sơ</button>
               <button id="btnSubmitGarageFinalResponse" class="btn-premium" style="width:100%;">${SVGS.CHECK_CIRCLE} Hoàn tất & gửi kết quả</button>
             ` : '')}
           </div>
@@ -141,7 +141,7 @@
       if (lower.includes('tong the') || lower.includes('tem dang kiem') || lower.includes('so khung') || lower.includes('thong so lop') || lower.includes('vin')) {
         return `<span class="category-badge" style="background: rgba(16,185,129,0.12); color: #10b981; border: 1px solid rgba(16,185,129,0.25); font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; line-height: 1;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>Ảnh tiêu chuẩn</span></span>`;
       }
-      return `<span class="category-badge" style="background: rgba(216,180,109,0.12); color: var(--primary); border: 1px solid rgba(216,180,109,0.25); font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; line-height: 1;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg><span>Hạng mục tổn thất</span></span>`;
+      return `<span class="category-badge" style="background: rgba(116,209,207,0.12); color: var(--primary); border: 1px solid rgba(116,209,207,0.25); font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; line-height: 1;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg><span>Hạng mục tổn thất</span></span>`;
     }
 
 
@@ -173,7 +173,7 @@
           title: 'HÌNH ẢNH GIÁM ĐỊNH TỔN THẤT',
           subtitle: 'Chi tiết vị trí va chạm, linh kiện và phụ tùng hư hỏng',
           color: 'var(--primary)',
-          badgeBg: 'rgba(216,180,109,0.12)',
+          badgeBg: 'rgba(116,209,207,0.12)',
           iconSvg: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>`
         };
       }
@@ -183,7 +183,7 @@
           title: 'HÌNH ẢNH GIÁM ĐỊNH TỔN THẤT',
           subtitle: 'Các hạng mục tổn thất do Gara khởi tạo bổ sung tại xưởng',
           color: 'var(--primary)',
-          badgeBg: 'rgba(216,180,109,0.12)',
+          badgeBg: 'rgba(116,209,207,0.12)',
           iconSvg: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>`
         };
       }
@@ -213,7 +213,7 @@
         title: 'HÌNH ẢNH GIÁM ĐỊNH TỔN THẤT',
         subtitle: 'Chi tiết vị trí va chạm, linh kiện và phụ tùng hư hỏng',
         color: 'var(--primary)',
-        badgeBg: 'rgba(216,180,109,0.12)',
+        badgeBg: 'rgba(116,209,207,0.12)',
         iconSvg: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>`
       };
     }
@@ -577,7 +577,7 @@
         <div class="custom-popover-options-list" style="display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto;">
           ${options.map(opt => `
             <button type="button" class="popover-option-item" onclick="applyCustomPresetNote(${itemIndex}, '${opt.text}')" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; font-size: 12.5px; font-weight: 700; color: var(--text-main); background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; text-align: left; transition: all 0.2s ease;">
-              <span style="width: 26px; height: 26px; border-radius: 6px; background: rgba(216,180,109,0.15); display: grid; place-items: center; flex-shrink: 0;">${opt.svg}</span>
+              <span style="width: 26px; height: 26px; border-radius: 6px; background: rgba(116,209,207,0.15); display: grid; place-items: center; flex-shrink: 0;">${opt.svg}</span>
               <span style="flex: 1; min-width: 0;">${opt.text}</span>
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" style="opacity:0.4; flex-shrink:0;"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>

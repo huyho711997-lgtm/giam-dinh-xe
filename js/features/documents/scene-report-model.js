@@ -396,7 +396,7 @@ table.pt td:nth-child(2) { width: 38%; } table.pt td:nth-child(3) { width: 30%; 
 .diagram img { max-width: 100%; max-height: 194mm; object-fit: contain; }
 @media screen {
   html { background: transparent; padding: 24px 16px 36px; }
-  body { padding: 16mm 16mm 20mm 20mm; max-width: 210mm; margin: 0 auto; background: #fff; border: 1px solid rgba(216,180,109,.28); box-shadow: 0 24px 64px rgba(31,39,51,.20), 0 2px 8px rgba(31,39,51,.10); }
+  body { padding: 16mm 16mm 20mm 20mm; max-width: 210mm; margin: 0 auto; background: #fff; border: 1px solid rgba(116,209,207,.28); box-shadow: 0 24px 64px rgba(31,39,51,.20), 0 2px 8px rgba(31,39,51,.10); }
   .diagram { height: auto; margin-top: 24px; padding-top: 18px; border-top: 1px dashed #cbd5e1; }
 }
 </style></head><body>

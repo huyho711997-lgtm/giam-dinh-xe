@@ -298,7 +298,7 @@
           <div style="display: flex; flex-direction: column; gap: 20px;">
             <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: var(--shadow-sm);">
               <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-                <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(216,180,109,0.12); color: var(--primary); display: grid; place-items: center; border: 1px solid rgba(216,180,109,0.3); font-weight: 800; font-size: 18px;">${SVGS.KEY}</div>
+                <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(116,209,207,0.12); color: var(--primary); display: grid; place-items: center; border: 1px solid rgba(116,209,207,0.3); font-weight: 800; font-size: 18px;">${SVGS.KEY}</div>
                 <div>
                   <h3 style="font-size: 17px; font-weight: 850; color: var(--text-main); margin: 0;">Quản lý Google Gemini AI API Key</h3>
                   <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 3px; margin-bottom: 0;">Cấu hình khóa API Gemini phục vụ tính năng tự động trích xuất văn bản báo giá qua AI OCR, phân tích tổn thất va chạm và hỗ trợ nghiệp vụ.</p>
@@ -366,7 +366,7 @@
                     <span id="lblCloudinaryQuotaFraction" style="font-size: 11px;  color: var(--text-muted);">0.00 / 25.00 GB</span>
                   </div>
                   <div style="margin-top: 10px; height: 7px; border-radius: 99px; background: var(--bg-soft); overflow: hidden; border: 1px solid var(--border);">
-                    <div id="cloudinaryQuotaProgressFill" style="height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, #10b981 0%, #d8b46d 70%, #ef4444 100%); transition: width 0.5s ease;"></div>
+                    <div id="cloudinaryQuotaProgressFill" style="height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, #10b981 0%, #74d1cf 70%, #ef4444 100%); transition: width 0.5s ease;"></div>
                   </div>
                 </div>
               </div>

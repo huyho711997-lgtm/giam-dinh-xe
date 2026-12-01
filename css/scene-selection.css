@@ -25,14 +25,14 @@
               border-radius: 24px;
               background:
                 linear-gradient(155deg, rgba(35, 41, 53, .985), rgba(13, 17, 24, .985)) padding-box,
-                linear-gradient(145deg, rgba(245, 220, 156, .88), rgba(216, 180, 109, .28) 42%, rgba(91, 169, 255, .22)) border-box;
+                linear-gradient(145deg, rgba(245, 220, 156, .88), rgba(116,209,207,.28) 42%, rgba(91, 169, 255, .22)) border-box;
               box-shadow:
                 0 28px 70px rgba(0, 0, 0, .48),
                 0 8px 22px rgba(0, 0, 0, .28),
                 inset 0 1px 0 rgba(255, 255, 255, .08);
               backdrop-filter: blur(24px) saturate(145%);
               scrollbar-width: thin;
-              scrollbar-color: rgba(216, 180, 109, .4) transparent;
+              scrollbar-color: rgba(116,209,207,.4) transparent;
               animation: sceneInspectorIn .22s cubic-bezier(.2, .8, .2, 1);
             }
 
@@ -56,7 +56,7 @@
               right: 24px;
               height: 1px;
               background: linear-gradient(90deg, transparent, rgba(245, 220, 156, .95), transparent);
-              box-shadow: 0 0 18px rgba(216, 180, 109, .32);
+              box-shadow: 0 0 18px rgba(116,209,207,.32);
               pointer-events: none;
             }
 
@@ -64,9 +64,9 @@
               width: 100%;
               min-height: 38px;
               padding: 9px 11px;
-              border: 1px solid rgba(216, 180, 109, .24);
+              border: 1px solid rgba(116,209,207,.24);
               border-radius: 13px;
-              background: linear-gradient(135deg, rgba(216, 180, 109, .16), rgba(216, 180, 109, .055));
+              background: linear-gradient(135deg, rgba(116,209,207,.16), rgba(116,209,207,.055));
               box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
             }
 
@@ -95,9 +95,9 @@
 
             #sceneSelectedBadge > #selectedStrokeBadge:hover,
             #sceneSelectedBadge > #selectedStrokeBadge[aria-expanded="true"] {
-              border-color: rgba(216, 180, 109, .58) !important;
-              background: rgba(216, 180, 109, .16) !important;
-              box-shadow: inset 0 1px 0 rgba(255, 255, 255, .055), 0 0 0 3px rgba(216, 180, 109, .055);
+              border-color: rgba(116,209,207,.58) !important;
+              background: rgba(116,209,207,.16) !important;
+              box-shadow: inset 0 1px 0 rgba(255, 255, 255, .055), 0 0 0 3px rgba(116,209,207,.055);
             }
 
             #sceneSelectedBadge > div {

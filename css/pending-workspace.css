@@ -62,7 +62,7 @@
 .pending-workspace .pending-filter-trigger:hover { border-color: var(--ton-gold); background: var(--ton-paper); transform: none; }
 .pending-workspace .pending-filter-select.is-filtered .pending-filter-trigger { border-color: color-mix(in srgb,var(--ton-gold) 40%,var(--ton-line)); background: var(--ton-gold-bg); }
 .pending-workspace .is-open .pending-filter-trigger,
-.pending-workspace .pending-filter-search__input:focus { border-color: var(--ton-gold); background: var(--ton-paper); box-shadow: 0 0 0 3px rgba(174,143,84,.1); }
+.pending-workspace .pending-filter-search__input:focus { border-color: var(--ton-gold); background: var(--ton-paper); box-shadow: 0 0 0 3px rgba(66,192,190,.1); }
 .pending-workspace .pending-filter-reset { width: 40px; height: 40px; border-color: var(--ton-line); border-radius: 10px; background: var(--ton-paper); color: var(--ton-ink); box-shadow: none; }
 .pending-workspace .pending-filter-reset:hover:not(:disabled) { color: var(--ton-ink); background: var(--ton-gold-bg); border-color: var(--ton-gold); }
 .pending-workspace .pending-command-center:has(.is-open), .pending-workspace .pending-register-panel:has(.is-open) { z-index: 1200; }
@@ -129,7 +129,7 @@
 .pending-workspace .pending-dropdown-head small { display: block; margin-top: 2px; color: var(--ton-muted); font-size: 10.5px; line-height: 1.5; }
 .pending-workspace .pending-dropdown-count { color: var(--ton-gold); font-size: 10px; font-variant-numeric: tabular-nums; }
 .pending-workspace .pending-dropdown-search { display: flex; align-items: center; gap: 8px; margin: 12px 12px 6px; padding: 0 10px; height: 38px; border: 1px solid var(--ton-line); border-radius: 9px; background: var(--ton-soft); }
-.pending-workspace .pending-dropdown-search:focus-within { border-color: var(--ton-gold); box-shadow: 0 0 0 3px rgba(174,143,84,.1); }
+.pending-workspace .pending-dropdown-search:focus-within { border-color: var(--ton-gold); box-shadow: 0 0 0 3px rgba(66,192,190,.1); }
 .pending-workspace .pending-dropdown-search input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ton-ink); font-family: inherit; font-size: 11px; }
 .pending-workspace .pending-dropdown-search > span { color: var(--ton-muted); font-size: 9px; }
 .pending-workspace .pending-dropdown-body { padding: 7px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb,var(--ton-gold) 35%,transparent) transparent; }

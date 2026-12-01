@@ -82,7 +82,7 @@
 /* ==========================================================================
    Chế độ "rạp chiếu" cho ảnh & video: nền tối, thanh trên/dưới bằng kính mờ nổi trên ảnh, tự ẩn khi không thao tác.
    ========================================================================== */
-.drv-viewer { --v-ease:cubic-bezier(.2,.8,.2,1); --v-glass:rgba(20,24,27,.58); --v-glass-strong:rgba(14,17,19,.78); --v-line:rgba(255,255,255,.13); --v-ink:#f4f6f3; --v-muted:rgba(244,246,243,.62); --v-gold:#e2c07f; }
+.drv-viewer { --v-ease:cubic-bezier(.2,.8,.2,1); --v-glass:rgba(20,24,27,.58); --v-glass-strong:rgba(14,17,19,.78); --v-line:rgba(255,255,255,.13); --v-ink:#f4f6f3; --v-muted:rgba(244,246,243,.62); --v-gold:#89d8d6; }
 .drv-viewer[open] { animation:drv-v-open .28s var(--v-ease); }
 @keyframes drv-v-open { from { opacity:0; transform:scale(.985); } to { opacity:1; transform:none; } }
 .drv-viewer::backdrop { background:#050607e6; backdrop-filter:blur(10px); }

@@ -380,7 +380,7 @@
       return `
         <section id="annualClaimsReportCard" class="annual-claims-report-card" aria-label="Báo cáo hồ sơ phát sinh năm ${year}">
           <div class="weekly-report-kpi-grid" aria-label="Tổng quan phát sinh năm ${year}">
-            <div class="weekly-report-kpi" style="--kpi-color:#c99a43;"><div class="weekly-report-kpi__head"><span class="weekly-report-kpi__label">Tổng hồ sơ phát sinh</span></div><div class="weekly-report-kpi__value">${total.toLocaleString('vi-VN')}</div><div class="weekly-report-kpi__meta">Trong năm ${year}</div></div>
+            <div class="weekly-report-kpi" style="--kpi-color:#4ac2c0;"><div class="weekly-report-kpi__head"><span class="weekly-report-kpi__label">Tổng hồ sơ phát sinh</span></div><div class="weekly-report-kpi__value">${total.toLocaleString('vi-VN')}</div><div class="weekly-report-kpi__meta">Trong năm ${year}</div></div>
             <div class="weekly-report-kpi" style="--kpi-color:#10b981;"><div class="weekly-report-kpi__head"><span class="weekly-report-kpi__label">Giám định viên có hồ sơ</span></div><div class="weekly-report-kpi__value">${activeGdvCount}</div><div class="weekly-report-kpi__meta">Trên ${rows.length} giám định viên đang hiển thị</div></div>
             <div class="weekly-report-kpi" style="--kpi-color:#3b82f6;"><div class="weekly-report-kpi__head"><span class="weekly-report-kpi__label">Tháng phát sinh cao nhất</span></div><div class="weekly-report-kpi__value">${total ? monthNames[activeMonth] : '—'}</div><div class="weekly-report-kpi__meta">${totals[activeMonth].toLocaleString('vi-VN')} hồ sơ</div></div>
             <div class="weekly-report-kpi" style="--kpi-color:#8b5cf6;"><div class="weekly-report-kpi__head"><span class="weekly-report-kpi__label">Bình quân / 12 tháng</span></div><div class="weekly-report-kpi__value">${(total / 12).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</div><div class="weekly-report-kpi__meta">Tính đủ 12 tháng</div></div>
@@ -438,12 +438,12 @@
         annualClaimsChartInstance = null;
       }
       const monthLabels = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
-      const palette = ['#b88935', '#10b981', '#3b82f6', '#a855f7', '#ef4444', '#06b6d4', '#f97316', '#64748b', '#ec4899', '#84cc16'];
+      const palette = ['#2c3e8c', '#10b981', '#3b82f6', '#a855f7', '#ef4444', '#06b6d4', '#f97316', '#64748b', '#ec4899', '#84cc16'];
       const chartStyle = getComputedStyle(canvas.closest('.gdv-report-premium-shell') || canvas);
       const chartMuted = chartStyle.getPropertyValue('--ton-muted').trim() || '#76817e';
       const chartLine = chartStyle.getPropertyValue('--ton-line').trim() || '#e5e8e0';
       const chartInk = chartStyle.getPropertyValue('--ton-ink').trim() || '#283b36';
-      const chartPaper = chartStyle.getPropertyValue('--ton-paper').trim() || '#fffefb';
+      const chartPaper = chartStyle.getPropertyValue('--ton-paper').trim() || '#fcfcfe';
       const isLine = activeAnnualClaimsChartType === 'line';
       annualClaimsChartInstance = new Chart(canvas.getContext('2d'), {
         type: isLine ? 'line' : 'bar',
@@ -1235,9 +1235,9 @@
               min-height: 0 !important;
               display: block !important;
               padding: 24px 26px 26px !important;
-              border: 1px solid #dfd3be !important;
+              border: 1px solid #b6e7e6 !important;
               border-radius: 18px !important;
-              background: linear-gradient(180deg, #faf8f3 0%, #ffffff 42%) !important;
+              background: linear-gradient(180deg, #f3f4fa 0%, #ffffff 42%) !important;
               box-shadow: none !important;
               color: #27303a !important;
               font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif !important;
@@ -1255,7 +1255,7 @@
               gap: 8px !important;
               margin: 0 0 16px !important;
               padding: 3px 0 17px !important;
-              border-bottom: 1px solid #ddcfb5 !important;
+              border-bottom: 1px solid #aee4e3 !important;
               text-align: center !important;
             }
             #weeklyZoneReportCardContainer .weekly-report-header {
@@ -1277,9 +1277,9 @@
               align-self: center !important;
               margin: 0 !important;
               padding: 6px 13px !important;
-              color: #775d35 !important;
-              background: #f7f2e9 !important;
-              border: 1px solid #e8dbc4 !important;
+              color: #202d66 !important;
+              background: #eaecf6 !important;
+              border: 1px solid #c2ebea !important;
               border-radius: 999px !important;
               font-size: 11.5px !important;
               font-weight: 700 !important;
@@ -1303,7 +1303,7 @@
             #weeklyZoneReportCardContainer thead tr { border: 0 !important; }
             #weeklyZoneReportCardContainer th {
               padding: 12px 10px !important;
-              background: #f5f3ef !important;
+              background: #edeff7 !important;
               border: 0 !important;
               border-right: 1px solid #e9e6e0 !important;
               border-bottom: 1px solid #dedad2 !important;
@@ -1318,7 +1318,7 @@
             #weeklyZoneReportCardContainer th:nth-child(2) { min-width: 190px !important; }
             #weeklyZoneReportCardContainer th:nth-child(3) { color: #1f6fd0 !important; border-bottom: 2px solid #6e9fd8 !important; }
             #weeklyZoneReportCardContainer th:nth-child(4) { color: #008f6d !important; border-bottom: 2px solid #5bbd98 !important; }
-            #weeklyZoneReportCardContainer th:nth-child(5) { color: #b77a0b !important; border-bottom: 2px solid #cfa857 !important; }
+            #weeklyZoneReportCardContainer th:nth-child(5) { color: #b77a0b !important; border-bottom: 2px solid #5dc9c7 !important; }
             #weeklyZoneReportCardContainer th:nth-child(6) { color: #c3467c !important; border-bottom: 2px solid #ce83a7 !important; }
             #weeklyZoneReportCardContainer th:nth-child(7) { color: #008eaa !important; border-bottom: 2px solid #68bfce !important; }
             #weeklyZoneReportCardContainer th:nth-child(8) { color: #545bc1 !important; border-bottom: 2px solid #8d92d8 !important; }
@@ -1326,13 +1326,13 @@
             #weeklyZoneReportCardContainer th:nth-child(10) { color: #c3467c !important; border-bottom: 2px solid #ce83a7 !important; }
             #weeklyZoneReportCardContainer th:nth-child(11) { color: #1f6fd0 !important; border-bottom: 2px solid #6e9fd8 !important; }
             #weeklyZoneReportCardContainer th:last-child {
-              background: #f4ecdd !important;
+              background: #e0e3f2 !important;
               border-right: 0 !important;
-              color: #8d5c14 !important;
+              color: #1e2a5f !important;
             }
             #weeklyZoneReportCardContainer tbody tr,
             #weeklyZoneReportCardContainer tbody tr:nth-child(even) { background: #ffffff !important; border: 0 !important; }
-            #weeklyZoneReportCardContainer tbody tr:nth-child(even) { background: #faf9f6 !important; }
+            #weeklyZoneReportCardContainer tbody tr:nth-child(even) { background: #f5f6fb !important; }
             #weeklyZoneReportCardContainer td {
               padding: 12px 10px !important;
               border: 0 !important;
@@ -1343,7 +1343,7 @@
               line-height: 1.4 !important;
               vertical-align: middle !important;
             }
-            #weeklyZoneReportCardContainer td:first-child { color: #a57b38 !important; }
+            #weeklyZoneReportCardContainer td:first-child { color: #293a83 !important; }
             #weeklyZoneReportCardContainer td:nth-child(2) { color: #29313b !important; font-weight: 800 !important; }
             #weeklyZoneReportCardContainer tbody td:nth-child(3),
             #weeklyZoneReportCardContainer tfoot td:nth-child(3) { color: #1f6fd0 !important; }
@@ -1364,26 +1364,26 @@
             #weeklyZoneReportCardContainer tbody td:nth-child(11),
             #weeklyZoneReportCardContainer tfoot td:nth-child(11) { color: #1f6fd0 !important; }
             #weeklyZoneReportCardContainer td:last-child {
-              background: #f8f3e9 !important;
+              background: #ebedf6 !important;
               border-right: 0 !important;
               color: #925c0b !important;
               font-weight: 800 !important;
             }
             #weeklyZoneReportCardContainer tfoot tr {
-              background: #f0eee9 !important;
+              background: #e5e8f4 !important;
               border: 0 !important;
             }
             #weeklyZoneReportCardContainer tfoot td {
               padding-top: 13px !important;
               padding-bottom: 13px !important;
-              background: #f3f1ec !important;
-              border-top: 2px solid #c9a464 !important;
+              background: #e9ecf6 !important;
+              border-top: 2px solid #62cbc9 !important;
               border-bottom: 0 !important;
               font-size: 13px !important;
               font-weight: 800 !important;
             }
             #weeklyZoneReportCardContainer tfoot td:nth-child(2) { color: #29313b !important; }
-            #weeklyZoneReportCardContainer tfoot td:last-child { background: #eee2ca !important; }
+            #weeklyZoneReportCardContainer tfoot td:last-child { background: #c9eded !important; }
           `;
           // Match the page-level stylesheet specificity so image layout stays independent.
           exportStyle.textContent = exportStyle.textContent.replaceAll('#weeklyZoneReportCardContainer', '.gdv-report-premium-shell #weeklyZoneReportCardContainer');

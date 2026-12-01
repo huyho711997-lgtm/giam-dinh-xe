@@ -12,18 +12,18 @@ body.has-app-sidebar {
   --sb-bg: linear-gradient(180deg,#151c25 0%,#10161d 100%);
   --sb-ink: #eef0ea; --sb-muted: #8e999b; --sb-line: rgba(255,255,255,.07);
   --sb-hover: rgba(255,255,255,.045); --sb-chip: rgba(255,255,255,.05);
-  --sb-gold: #d8b46d; --sb-gold-soft: rgba(216,180,109,.12);
-  --sb-gold-grad: linear-gradient(145deg,#e9cd8f 0%,#c99b4c 100%); --sb-gold-ink: #241a08;
-  --sb-active-bg: linear-gradient(90deg,rgba(216,180,109,.16) 0%,rgba(216,180,109,.04) 100%);
+  --sb-gold: #74d1cf; --sb-gold-soft: rgba(116,209,207,.12);
+  --sb-gold-grad: linear-gradient(145deg,#9bdedc 0%,#50c5c3 100%); --sb-gold-ink: #080c1a;
+  --sb-active-bg: linear-gradient(90deg,rgba(116,209,207,.16) 0%,rgba(116,209,207,.04) 100%);
   --sb-shadow: 0 1px 0 rgba(255,255,255,.04) inset;
 }
 body.has-app-sidebar.light-mode {
-  --sb-bg: linear-gradient(180deg,#fffdfa 0%,#f9f6ef 100%);
-  --sb-ink: #2b2e2a; --sb-muted: #857f72; --sb-line: rgba(70,56,24,.09);
-  --sb-hover: rgba(70,56,24,.045); --sb-chip: rgba(70,56,24,.05);
-  --sb-gold: #9b7535; --sb-gold-soft: rgba(161,124,59,.1);
-  --sb-gold-grad: linear-gradient(145deg,#d3ad66 0%,#a07733 100%); --sb-gold-ink: #fffaf0;
-  --sb-active-bg: linear-gradient(90deg,rgba(161,124,59,.13) 0%,rgba(161,124,59,.045) 100%);
+  --sb-bg: linear-gradient(180deg,#fbfbfe 0%,#f0f1f8 100%);
+  --sb-ink: #2b2e2a; --sb-muted: #857f72; --sb-line: rgba(18,25,56,.09);
+  --sb-hover: rgba(18,25,56,.045); --sb-chip: rgba(18,25,56,.05);
+  --sb-gold: #27367b; --sb-gold-soft: rgba(41,58,130,.1);
+  --sb-gold-grad: linear-gradient(145deg,#6bcecc 0%,#27377d 100%); --sb-gold-ink: #f2f4fd;
+  --sb-active-bg: linear-gradient(90deg,rgba(41,58,130,.13) 0%,rgba(41,58,130,.045) 100%);
   --sb-shadow: 0 1px 0 rgba(255,255,255,.8) inset;
 }
 
@@ -39,7 +39,7 @@ body.has-app-sidebar.light-mode {
 .app-sidebar-logo {
   position: relative; display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; padding: 0;
   border: 0; border-radius: 11px; background: var(--sb-gold-grad); color: var(--sb-gold-ink); cursor: pointer;
-  box-shadow: 0 6px 16px -6px rgba(161,124,59,.6), inset 0 1px 0 rgba(255,255,255,.35);
+  box-shadow: 0 6px 16px -6px rgba(41,58,130,.6), inset 0 1px 0 rgba(255,255,255,.35);
 }
 .app-sidebar-logo svg { width: 19px; height: 19px; }
 .app-sidebar-brand-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; white-space: nowrap; }
@@ -115,7 +115,7 @@ body.has-app-sidebar.light-mode {
    ĐÈ lên nội dung (body vẫn chừa 76px nên trang không bị xô lệch), rê ra thì thu lại. */
 body.app-sidebar-collapsed .app-sidebar { overflow: hidden; }
 body.app-sidebar-collapsed .app-sidebar.is-peek { width: 256px; box-shadow: 24px 0 60px -12px rgba(0,0,0,.35); }
-body.light-mode.app-sidebar-collapsed .app-sidebar.is-peek { box-shadow: 24px 0 56px -14px rgba(60,45,15,.18); }
+body.light-mode.app-sidebar-collapsed .app-sidebar.is-peek { box-shadow: 24px 0 56px -14px rgba(14,20,44,.18); }
 body.app-sidebar-collapsed .app-sidebar:not(.is-peek) .app-sidebar-brand { justify-content: center; padding: 0; }
 body.app-sidebar-collapsed .app-sidebar:not(.is-peek) :is(.app-sidebar-brand-copy, .app-sidebar-link-text, .app-sidebar-badge, .app-sidebar-switch) { display: none; }
 body.app-sidebar-collapsed .app-sidebar:not(.is-peek) .app-sidebar-group-label { display:none; }

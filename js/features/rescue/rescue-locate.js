@@ -100,7 +100,7 @@ const RescueLocate = (() => {
       if (!map) return;
       if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
       if (!route) return;
-      routeLine = L.polyline(route.coords,{color:'#8a6a32',weight:5,opacity:.85,dashArray:route.estimated ? '8 8' : null}).addTo(map);
+      routeLine = L.polyline(route.coords,{color:'#23316f',weight:5,opacity:.85,dashArray:route.estimated ? '8 8' : null}).addTo(map);
       map.fitBounds(routeLine.getBounds(),{padding:[30,30]});
     }
     function fitMap() {

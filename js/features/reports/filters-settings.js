@@ -443,7 +443,7 @@
           <div style="display:flex; flex-grow:1; overflow:hidden;">
             <!-- Tabs Menu -->
             <div style="width:280px; min-width:280px; border-right:1px solid var(--border); display:flex; flex-direction:column; overflow-y:auto; background:var(--surface-strong); padding:20px 16px; gap:8px;" class="custom-scroll">
-              <div class="rs-tab active" onclick="switchRsTab(0)" style="padding:14px 16px; border-radius:14px; cursor:pointer; font-size:14px; font-weight:800; background:linear-gradient(135deg, var(--primary) 0%, #d8b46d 100%); color:#000; box-shadow:0 4px 12px rgba(216,180,109,0.3); transition:all 0.2s;">1. Cột Phát Sinh</div>
+              <div class="rs-tab active" onclick="switchRsTab(0)" style="padding:14px 16px; border-radius:14px; cursor:pointer; font-size:14px; font-weight:800; background:linear-gradient(135deg, var(--primary) 0%, #74d1cf 100%); color:#000; box-shadow:0 4px 12px rgba(116,209,207,0.3); transition:all 0.2s;">1. Cột Phát Sinh</div>
               <div class="rs-tab" onclick="switchRsTab(1)" style="padding:14px 16px; border-radius:14px; cursor:pointer; font-size:14px; font-weight:700; color:var(--text-main); transition:all 0.2s;">2. Đã duyệt HSBT</div>
               <div class="rs-tab" onclick="switchRsTab(2)" style="padding:14px 16px; border-radius:14px; cursor:pointer; font-size:14px; font-weight:700; color:var(--text-main); transition:all 0.2s;">3. Chuyển ĐNTT</div>
               <div class="rs-tab" onclick="switchRsTab(3)" style="padding:14px 16px; border-radius:14px; cursor:pointer; font-size:14px; font-weight:700; color:var(--text-main); transition:all 0.2s;">4. Lượng xe Carpla</div>
@@ -459,7 +459,7 @@
               <!-- 0: Phat Sinh -->
               <div class="rs-content" id="rs_tab_0">
                 <h4 style="margin:0 0 16px 0; font-size:22px; color:var(--text-main); font-weight:900;">Cột: PHÁT SINH</h4>
-                <div style="background:rgba(216,180,109,0.1); border:1px solid rgba(216,180,109,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
+                <div style="background:rgba(116,209,207,0.1); border:1px solid rgba(116,209,207,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
                   <p style="font-size:14px; color:var(--text-main); margin:0; line-height:1.6;"><strong>Logic mặc định:</strong> Đếm mọi hồ sơ có "Ngày mở HS" rơi vào khoảng thời gian lọc của báo cáo.</p>
                 </div>
                 <div style="margin-top:24px; margin-bottom:24px;">
@@ -475,7 +475,7 @@
               <!-- 1: Da Duyet HSBT -->
               <div class="rs-content" id="rs_tab_1" style="display:none;">
                 <h4 style="margin:0 0 16px 0; font-size:22px; color:var(--text-main); font-weight:900;">Cột: ĐÃ DUYỆT HSBT</h4>
-                <div style="background:rgba(216,180,109,0.1); border:1px solid rgba(216,180,109,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
+                <div style="background:rgba(116,209,207,0.1); border:1px solid rgba(116,209,207,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
                   <p style="font-size:14px; color:var(--text-main); margin:0; line-height:1.6;"><strong>Logic chuẩn:</strong> Các hồ sơ được tính toán phải có ngày <strong>"Ngày mở HS"</strong> trong khoảng thời gian được chọn và phải thỏa mãn điều kiện trạng thái thuộc nhóm Đã duyệt (Đã duyệt HSBT, Chờ duyệt ĐNTT, Chờ KT duyệt, KT duyệt, Đã Thanh toán).</p>
                 </div>
                 <div style="margin-top:24px; margin-bottom:24px;">
@@ -498,7 +498,7 @@
               <!-- 2: Chuyen DNTT -->
               <div class="rs-content" id="rs_tab_2" style="display:none;">
                 <h4 style="margin:0 0 16px 0; font-size:22px; color:var(--text-main); font-weight:900;">Cột: CHUYỂN ĐNTT</h4>
-                <div style="background:rgba(216,180,109,0.1); border:1px solid rgba(216,180,109,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
+                <div style="background:rgba(116,209,207,0.1); border:1px solid rgba(116,209,207,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
                   <p style="font-size:14px; color:var(--text-main); margin:0; line-height:1.6;"><strong>Logic mặc định:</strong> Đếm mọi hồ sơ có "Ngày nhận đủ HS" nằm trong khoảng thời gian lọc.</p>
                 </div>
                 <div style="margin-top:24px; margin-bottom:24px;">
@@ -514,7 +514,7 @@
               <!-- 3: Carpla -->
               <div class="rs-content" id="rs_tab_3" style="display:none;">
                 <h4 style="margin:0 0 16px 0; font-size:22px; color:var(--text-main); font-weight:900;">Cột: LƯỢNG XE / DOANH SỐ CARPLA</h4>
-                <div style="background:rgba(216,180,109,0.1); border:1px solid rgba(216,180,109,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
+                <div style="background:rgba(116,209,207,0.1); border:1px solid rgba(116,209,207,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
                   <p style="font-size:14px; color:var(--text-main); margin:0; line-height:1.6;"><strong>Logic mặc định:</strong> Đếm các hồ sơ có Tên Gara Viết Tắt hoặc Ghi Chú chứa từ khóa bên dưới.</p>
                 </div>
                 <div style="margin-top:24px; margin-bottom:24px;">
@@ -530,7 +530,7 @@
               <!-- 4: Ton TNDS -->
               <div class="rs-content" id="rs_tab_4" style="display:none;">
                 <h4 style="margin:0 0 16px 0; font-size:22px; color:var(--text-main); font-weight:900;">Cột: HỒ SƠ TNDS TỒN LŨY KẾ</h4>
-                <div style="background:rgba(216,180,109,0.1); border:1px solid rgba(216,180,109,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
+                <div style="background:rgba(116,209,207,0.1); border:1px solid rgba(116,209,207,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
                   <p style="font-size:14px; color:var(--text-main); margin:0; line-height:1.6;"><strong>Logic mặc định:</strong> Đếm TOÀN THỜI GIAN các hồ sơ chứa từ khóa TNDS và KHÔNG nằm trong nhóm trạng thái loại trừ (Đã kết thúc).</p>
                 </div>
                 
@@ -553,7 +553,7 @@
               <!-- 5: Ton > X Ngay -->
               <div class="rs-content" id="rs_tab_5" style="display:none;">
                 <h4 style="margin:0 0 16px 0; font-size:22px; color:var(--text-main); font-weight:900;">Cột: HS TỒN > X NGÀY</h4>
-                <div style="background:rgba(216,180,109,0.1); border:1px solid rgba(216,180,109,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
+                <div style="background:rgba(116,209,207,0.1); border:1px solid rgba(116,209,207,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
                   <p style="font-size:14px; color:var(--text-main); margin:0; line-height:1.6;"><strong>Logic mặc định:</strong> Đếm các hồ sơ đang treo ở một trạng thái cụ thể quá số ngày quy định (tính từ Ngày mở HS).</p>
                 </div>
                 
@@ -575,7 +575,7 @@
               <!-- 6: DPBT > X TR -->
               <div class="rs-content" id="rs_tab_6" style="display:none;">
                 <h4 style="margin:0 0 16px 0; font-size:22px; color:var(--text-main); font-weight:900;">Cột: HS DPBT > X TRIỆU</h4>
-                <div style="background:rgba(216,180,109,0.1); border:1px solid rgba(216,180,109,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
+                <div style="background:rgba(116,209,207,0.1); border:1px solid rgba(116,209,207,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
                   <p style="font-size:14px; color:var(--text-main); margin:0; line-height:1.6;"><strong>Logic mặc định:</strong> Đếm các hồ sơ CHƯA HOÀN THÀNH có mức Dự phòng bồi thường vượt quá con số chỉ định.</p>
                 </div>
                 
@@ -597,7 +597,7 @@
               <!-- 7: Tien BQ -->
               <div class="rs-content" id="rs_tab_7" style="display:none;">
                 <h4 style="margin:0 0 16px 0; font-size:22px; color:var(--text-main); font-weight:900;">Cột: SỐ TIỀN BÌNH QUÂN DƯỚI X TRIỆU</h4>
-                <div style="background:rgba(216,180,109,0.1); border:1px solid rgba(216,180,109,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
+                <div style="background:rgba(116,209,207,0.1); border:1px solid rgba(116,209,207,0.3); padding:16px; border-radius:12px; margin-bottom:24px;">
                   <p style="font-size:14px; color:var(--text-main); margin:0; line-height:1.6;"><strong>Logic mặc định:</strong> Tính trung bình Số Tiền Bồi Thường của các hồ sơ ĐÃ DUYỆT có mức duyệt thấp hơn ngưỡng này.</p>
                 </div>
                 
@@ -614,7 +614,7 @@
           </div>
           <div style="padding:24px 40px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:16px; background:var(--surface-strong);">
             <button onclick="document.getElementById('reportSettingsModal').remove()" style="padding:12px 28px; border-radius:14px; border:none; background:transparent; font-weight:800; font-size:15px; color:var(--text-main); cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='var(--border)'" onmouseout="this.style.background='transparent'">Đóng</button>
-            <button onclick="saveReportSettings()" class="btn-primary" style="padding:12px 36px; border-radius:14px; border:none; background:linear-gradient(135deg, var(--primary) 0%, #d8b46d 100%); color:#000; font-weight:900; font-size:15px; cursor:pointer; box-shadow:0 10px 24px rgba(216,180,109,0.4); transition:all 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 28px rgba(216,180,109,0.5)'" onmouseout="this.style.transform='none'; this.style.boxShadow='0 10px 24px rgba(216,180,109,0.4)'">Lưu Tất Cả Cài Đặt</button>
+            <button onclick="saveReportSettings()" class="btn-primary" style="padding:12px 36px; border-radius:14px; border:none; background:linear-gradient(135deg, var(--primary) 0%, #74d1cf 100%); color:#000; font-weight:900; font-size:15px; cursor:pointer; box-shadow:0 10px 24px rgba(116,209,207,0.4); transition:all 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 28px rgba(116,209,207,0.5)'" onmouseout="this.style.transform='none'; this.style.boxShadow='0 10px 24px rgba(116,209,207,0.4)'">Lưu Tất Cả Cài Đặt</button>
           </div>
         </div>
       `;
@@ -638,9 +638,9 @@
       window.switchRsTab = function(idx) {
         document.querySelectorAll('.rs-tab').forEach((el, i) => {
           if (i === idx) {
-            el.style.background = 'linear-gradient(135deg, var(--primary) 0%, #d8b46d 100%)';
+            el.style.background = 'linear-gradient(135deg, var(--primary) 0%, #74d1cf 100%)';
             el.style.color = '#000';
-            el.style.boxShadow = '0 4px 12px rgba(216,180,109,0.3)';
+            el.style.boxShadow = '0 4px 12px rgba(116,209,207,0.3)';
           } else {
             el.style.background = 'transparent';
             el.style.color = 'var(--text-main)';

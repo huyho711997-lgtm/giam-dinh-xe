@@ -192,7 +192,7 @@
             width: min(1580px, 96vw) !important;
             max-width: 1580px !important;
             max-height: 90vh !important;
-            border: 1px solid rgba(201,154,67,.38) !important;
+            border: 1px solid rgba(74,194,192,.38) !important;
             border-radius: 28px !important;
             background: var(--surface-strong) !important;
             box-shadow: 0 38px 100px rgba(0,0,0,.52), 0 0 0 1px rgba(255,255,255,.035), inset 0 1px 0 rgba(255,255,255,.08) !important;
@@ -205,7 +205,7 @@
             bottom: -1px;
             height: 2px;
             border-radius: 99px;
-            background: linear-gradient(90deg, transparent, rgba(201,154,67,.70), transparent);
+            background: linear-gradient(90deg, transparent, rgba(74,194,192,.70), transparent);
             pointer-events: none;
           }
           #carplaSourceModal .carpla-modal-hero {
@@ -213,8 +213,8 @@
             overflow: hidden;
             padding: 24px 28px !important;
             color: #f8fafc;
-            border-bottom: 1px solid rgba(241,206,130,.18) !important;
-            background: radial-gradient(circle at 8% 0%, rgba(238,199,119,.18), transparent 34%), radial-gradient(circle at 92% 12%, rgba(59,130,246,.17), transparent 31%), linear-gradient(122deg, #0b1220, #172033 54%, #101827) !important;
+            border-bottom: 1px solid rgba(151,220,219,.18) !important;
+            background: radial-gradient(circle at 8% 0%, rgba(140,217,215,.18), transparent 34%), radial-gradient(circle at 92% 12%, rgba(59,130,246,.17), transparent 31%), linear-gradient(122deg, #0b1220, #172033 54%, #101827) !important;
           }
           #carplaSourceModal .carpla-modal-hero::after {
             content: '';
@@ -223,20 +223,20 @@
             right: 28px;
             bottom: 0;
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(241,206,130,.62), transparent);
+            background: linear-gradient(90deg, transparent, rgba(151,220,219,.62), transparent);
           }
           #carplaSourceModal .carpla-modal-hero__icon {
             width: 50px !important;
             height: 50px !important;
-            color: #f1ce82 !important;
-            border-color: rgba(241,206,130,.32) !important;
+            color: #97dcdb !important;
+            border-color: rgba(151,220,219,.32) !important;
             border-radius: 15px !important;
-            background: rgba(241,206,130,.10) !important;
+            background: rgba(151,220,219,.10) !important;
             box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 10px 28px rgba(0,0,0,.16) !important;
           }
           #carplaSourceModal .carpla-modal-hero h3 { color: #f8fafc !important; font-size: 21px !important; letter-spacing: -.025em !important; }
           #carplaSourceModal .carpla-modal-hero p { color: #aeb9cb !important; max-width: 940px; }
-          #carplaSourceModal .carpla-modal-badge { color: #f1ce82 !important; border-color: rgba(241,206,130,.30) !important; border-radius: 999px !important; background: rgba(241,206,130,.09) !important; }
+          #carplaSourceModal .carpla-modal-badge { color: #97dcdb !important; border-color: rgba(151,220,219,.30) !important; border-radius: 999px !important; background: rgba(151,220,219,.09) !important; }
           #carplaSourceModal .carpla-modal-close {
             width: 40px !important;
             height: 40px !important;
@@ -262,7 +262,7 @@
           #carplaSourceModal .carpla-stat-card svg { width: 15px; height: 15px; }
           #carplaSourceModal .carpla-stat-card--total { background: var(--surface-soft) !important; border-color: var(--border-strong) !important; }
           #carplaSourceModal .carpla-stat-card--selected { background: rgba(16,185,129,.09) !important; border-color: rgba(16,185,129,.27) !important; }
-          #carplaSourceModal .carpla-stat-card--amount { color: #92651d !important; background: linear-gradient(135deg, rgba(201,154,67,.15), rgba(201,154,67,.07)) !important; border-color: rgba(201,154,67,.31) !important; }
+          #carplaSourceModal .carpla-stat-card--amount { color: #212e68 !important; background: linear-gradient(135deg, rgba(74,194,192,.15), rgba(74,194,192,.07)) !important; border-color: rgba(74,194,192,.31) !important; }
           #carplaSourceModal .carpla-modal-search { min-width: 330px !important; max-width: 470px !important; }
           #carplaSourceModal .carpla-modal-search input {
             height: 42px !important;
@@ -272,33 +272,33 @@
             background: var(--surface-strong) !important;
             box-shadow: 0 5px 15px rgba(15,23,42,.045), inset 0 1px 0 rgba(255,255,255,.70);
           }
-          #carplaSourceModal .carpla-modal-search input:focus { border-color: rgba(201,154,67,.58) !important; box-shadow: 0 0 0 3px rgba(201,154,67,.09), 0 8px 20px rgba(15,23,42,.07); }
+          #carplaSourceModal .carpla-modal-search input:focus { border-color: rgba(74,194,192,.58) !important; box-shadow: 0 0 0 3px rgba(74,194,192,.09), 0 8px 20px rgba(15,23,42,.07); }
           #carplaSourceModal .carpla-modal-table-shell {
             padding: 18px 20px !important;
-            background: radial-gradient(circle at 10% 0%, rgba(201,154,67,.055), transparent 26%), var(--bg-main, var(--surface-strong)) !important;
+            background: radial-gradient(circle at 10% 0%, rgba(74,194,192,.055), transparent 26%), var(--bg-main, var(--surface-strong)) !important;
           }
           #carplaSourceModal .carpla-modal-table {
-            border-color: rgba(201,154,67,.25) !important;
+            border-color: rgba(74,194,192,.25) !important;
             border-radius: 18px !important;
             box-shadow: 0 14px 34px rgba(15,23,42,.07), inset 0 1px 0 rgba(255,255,255,.68) !important;
           }
           #carplaSourceModal .carpla-modal-table thead { background: linear-gradient(180deg, var(--surface-strong), var(--surface-soft)) !important; }
-          #carplaSourceModal .carpla-modal-table th { padding-top: 15px !important; padding-bottom: 15px !important; color: var(--text-muted) !important; border-bottom-color: rgba(201,154,67,.22) !important; }
+          #carplaSourceModal .carpla-modal-table th { padding-top: 15px !important; padding-bottom: 15px !important; color: var(--text-muted) !important; border-bottom-color: rgba(74,194,192,.22) !important; }
           #carplaSourceModal .carpla-data-row { background: var(--surface-strong); border-bottom: 1px solid var(--border) !important; }
           #carplaSourceModal .carpla-data-row:nth-child(even) { background: var(--surface-soft); }
-          #carplaSourceModal .carpla-data-row:hover { background: rgba(201,154,67,.075) !important; }
-          #carplaSourceModal .carpla-data-row.is-selected { box-shadow: inset 3px 0 0 #c99a43; }
+          #carplaSourceModal .carpla-data-row:hover { background: rgba(74,194,192,.075) !important; }
+          #carplaSourceModal .carpla-data-row.is-selected { box-shadow: inset 3px 0 0 #4ac2c0; }
           #carplaSourceModal .carpla-data-row td { padding-top: 14px !important; padding-bottom: 14px !important; }
-          #carplaSourceModal .carpla-row-checkbox { width: 19px !important; height: 19px !important; accent-color: #b7832d !important; }
+          #carplaSourceModal .carpla-row-checkbox { width: 19px !important; height: 19px !important; accent-color: #2b3c87 !important; }
           #carplaSourceModal .carpla-modal-footer {
             padding: 15px 24px !important;
-            border-top: 1px solid rgba(201,154,67,.22) !important;
+            border-top: 1px solid rgba(74,194,192,.22) !important;
             background: linear-gradient(180deg, var(--surface), var(--surface-strong)) !important;
             box-shadow: 0 -10px 28px rgba(15,23,42,.045);
           }
           #carplaSourceModal .carpla-footer-action { min-height: 38px; padding: 0 14px !important; border-radius: 10px !important; }
-          #carplaSourceModal .carpla-save-button { min-height: 42px; padding: 0 24px !important; color: #fff !important; background: linear-gradient(135deg, #c99a43, #9a6b21) !important; box-shadow: 0 8px 20px rgba(154,107,33,.30) !important; }
-          #carplaSourceModal .carpla-save-button:hover { box-shadow: 0 11px 26px rgba(154,107,33,.40) !important; }
+          #carplaSourceModal .carpla-save-button { min-height: 42px; padding: 0 24px !important; color: #fff !important; background: linear-gradient(135deg, #4ac2c0, #23316f) !important; box-shadow: 0 8px 20px rgba(35,49,111,.30) !important; }
+          #carplaSourceModal .carpla-save-button:hover { box-shadow: 0 11px 26px rgba(35,49,111,.40) !important; }
           @media (max-width: 860px) {
             #carplaSourceModal { padding: 8px !important; }
             #carplaSourceModal .carpla-premium-modal { width: 100% !important; max-height: 96vh !important; border-radius: 20px !important; }
@@ -309,11 +309,11 @@
             #carplaSourceModal .carpla-modal-footer { padding: 12px !important; }
           }
         </style>
-        <div class="carpla-premium-modal" style="background:var(--surface); border-radius:24px; width:96vw; max-width:1550px; max-height:90vh; display:flex; flex-direction:column; box-shadow:0 25px 70px -10px rgba(0,0,0,0.5), 0 0 0 1px var(--border-strong); border:1px solid rgba(216,180,109,0.3); overflow:hidden; animation:zoomIn 0.2s cubic-bezier(0.16,1,0.3,1);">
+        <div class="carpla-premium-modal" style="background:var(--surface); border-radius:24px; width:96vw; max-width:1550px; max-height:90vh; display:flex; flex-direction:column; box-shadow:0 25px 70px -10px rgba(0,0,0,0.5), 0 0 0 1px var(--border-strong); border:1px solid rgba(116,209,207,0.3); overflow:hidden; animation:zoomIn 0.2s cubic-bezier(0.16,1,0.3,1);">
           <!-- Header -->
           <div class="carpla-modal-hero" style="padding:20px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start; gap:16px; background:linear-gradient(135deg, var(--surface) 0%, var(--surface-strong) 100%);">
             <div style="display:flex; align-items:flex-start; gap:14px;">
-              <div class="carpla-modal-hero__icon" style="width:44px; height:44px; border-radius:14px; background:linear-gradient(135deg, rgba(216,180,109,0.2) 0%, rgba(202,138,4,0.1) 100%); border:1px solid rgba(216,180,109,0.4); display:flex; align-items:center; justify-content:center; color:var(--primary); flex-shrink:0; box-shadow:0 4px 14px rgba(216,180,109,0.15);">
+              <div class="carpla-modal-hero__icon" style="width:44px; height:44px; border-radius:14px; background:linear-gradient(135deg, rgba(116,209,207,0.2) 0%, rgba(202,138,4,0.1) 100%); border:1px solid rgba(116,209,207,0.4); display:flex; align-items:center; justify-content:center; color:var(--primary); flex-shrink:0; box-shadow:0 4px 14px rgba(116,209,207,0.15);">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
                   <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
@@ -349,7 +349,7 @@
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 <span>Đã chọn: <strong id="carplaSelectedCountTxt">${selectedCount}</strong>/${totalClaimsCount}</span>
               </div>
-              <div class="carpla-stat-card carpla-stat-card--amount" style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; padding:5px 12px; border-radius:8px; background:linear-gradient(135deg, rgba(216,180,109,0.15) 0%, rgba(202,138,4,0.08) 100%); border:1px solid rgba(216,180,109,0.3); color:var(--primary);">
+              <div class="carpla-stat-card carpla-stat-card--amount" style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:800; padding:5px 12px; border-radius:8px; background:linear-gradient(135deg, rgba(116,209,207,0.15) 0%, rgba(202,138,4,0.08) 100%); border:1px solid rgba(116,209,207,0.3); color:var(--primary);">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
                 <span>Doanh số chọn: <strong id="carplaTotalAmountTxt">${formatCurrencyInputNumber(totalSelectedAmt)} đ</strong></span>
               </div>
@@ -404,7 +404,7 @@
 
             <div style="display:flex; align-items:center; gap:10px;">
               <button type="button" class="carpla-footer-action" onclick="document.getElementById('carplaSourceModal').remove()" style="padding:9px 20px; border-radius:12px; border:1px solid var(--border); background:var(--surface); font-weight:750; font-size:13px; color:var(--text-main); cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='var(--surface-soft)'" onmouseout="this.style.background='var(--surface)'">Hủy bỏ</button>
-              <button type="button" class="carpla-save-button" onclick="saveCarplaSourceExclusions()" id="btnSaveCarplaExclusions" style="padding:9px 28px; border-radius:12px; border:none; background:linear-gradient(135deg, var(--primary) 0%, #d8b46d 100%); color:#080b11; font-weight:850; font-size:13.5px; cursor:pointer; box-shadow:0 6px 18px rgba(216,180,109,0.35); transition:all 0.2s cubic-bezier(0.16,1,0.3,1); display:inline-flex; align-items:center; gap:6px;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='none'">
+              <button type="button" class="carpla-save-button" onclick="saveCarplaSourceExclusions()" id="btnSaveCarplaExclusions" style="padding:9px 28px; border-radius:12px; border:none; background:linear-gradient(135deg, var(--primary) 0%, #74d1cf 100%); color:#080b11; font-weight:850; font-size:13.5px; cursor:pointer; box-shadow:0 6px 18px rgba(116,209,207,0.35); transition:all 0.2s cubic-bezier(0.16,1,0.3,1); display:inline-flex; align-items:center; gap:6px;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='none'">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 <span>Lưu Lựa Chọn</span>
               </button>

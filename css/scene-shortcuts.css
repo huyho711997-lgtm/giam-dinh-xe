@@ -9,7 +9,7 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            color: #92691d;
+            color: #212e68;
             font-weight: 750;
             white-space: nowrap;
           }
@@ -19,11 +19,11 @@
             padding: 0 4px;
             display: inline-grid;
             place-items: center;
-            border: 1px solid rgba(216, 180, 109, 0.42);
+            border: 1px solid rgba(116,209,207,0.42);
             border-bottom-width: 2px;
             border-radius: 5px;
-            background: rgba(216, 180, 109, 0.14);
-            color: #8b6117;
+            background: rgba(116,209,207,0.14);
+            color: #1e2a60;
             font-family: inherit;
             font-size: 9px;
             font-weight: 800;
@@ -35,7 +35,7 @@
             padding: 10px 0 !important;
             gap: 6px !important;
             scrollbar-width: thin;
-            scrollbar-color: rgba(216, 180, 109, 0.45) transparent;
+            scrollbar-color: rgba(116,209,207,0.45) transparent;
           }
           .scene-tool-separator {
             width: 32px;
@@ -58,11 +58,11 @@
             padding: 0 3px;
             display: grid;
             place-items: center;
-            border: 1px solid rgba(139, 97, 23, 0.28);
+            border: 1px solid rgba(30,42,96,0.28);
             border-radius: 5px;
             background: var(--surface, #fff);
             box-shadow: 0 2px 5px rgba(20, 24, 33, 0.12);
-            color: #8b6117;
+            color: #1e2a60;
             font-family: inherit;
             font-size: 8px;
             font-weight: 850;
@@ -71,18 +71,18 @@
             pointer-events: none;
           }
           .scene-tool-rail .draw-tool-btn.active[data-shortcut]::before {
-            background: var(--primary, #d8b46d);
-            border-color: var(--primary, #d8b46d);
-            color: #241b0c;
+            background: var(--primary, #74d1cf);
+            border-color: var(--primary, #74d1cf);
+            color: #090d1c;
           }
           /* Base Toolbar Button States */
           .draw-tool-btn:hover {
-            background: rgba(216, 180, 109, 0.12) !important;
-            border-color: rgba(216, 180, 109, 0.35) !important;
+            background: rgba(116,209,207,0.12) !important;
+            border-color: rgba(116,209,207,0.35) !important;
           }
           .draw-tool-btn.active {
             border: 1px solid var(--primary) !important;
-            background: rgba(216, 180, 109, 0.18) !important;
+            background: rgba(116,209,207,0.18) !important;
             color: var(--primary) !important;
           }
           .draw-tool-btn.active .group-dropdown-caret {
@@ -97,7 +97,7 @@
             background: rgba(18, 22, 31, 0.98);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(216, 180, 109, 0.45);
+            border: 1px solid rgba(116,209,207,0.45);
             border-radius: 12px;
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
             padding: 8px;
@@ -148,9 +148,9 @@
             color: #1c1f26;
           }
           body.light-mode #popoverWidthValue {
-            color: #9e7123 !important;
-            background: rgba(216, 180, 109, 0.15) !important;
-            border-color: rgba(216, 180, 109, 0.35) !important;
+            color: #243272 !important;
+            background: rgba(116,209,207,0.15) !important;
+            border-color: rgba(116,209,207,0.35) !important;
           }
           body.light-mode .stroke-preset-btn {
             background: rgba(0, 0, 0, 0.04) !important;
@@ -158,8 +158,8 @@
             color: #1c1f26 !important;
           }
           body.light-mode .stroke-preset-btn.active {
-            background: rgba(216, 180, 109, 0.18) !important;
-            border-color: #b38c43 !important;
-            color: #9e7123 !important;
+            background: rgba(116,209,207,0.18) !important;
+            border-color: #2e4092 !important;
+            color: #243272 !important;
           }
         

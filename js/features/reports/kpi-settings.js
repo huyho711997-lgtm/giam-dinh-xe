@@ -36,7 +36,7 @@
           <!-- BANNER HEADER -->
           <div style="background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 24px; box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
             <div>
-              <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(216,180,109,0.12); border: 1px solid rgba(216,180,109,0.3); color: var(--primary); padding: 4px 12px; border-radius: 99px; font-size: 11px; font-weight: 850; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px;">
+              <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(116,209,207,0.12); border: 1px solid rgba(116,209,207,0.3); color: var(--primary); padding: 4px 12px; border-radius: 99px; font-size: 11px; font-weight: 850; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px;">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20v-6M6 20V10M18 20V4"/></svg>
                 <span>CẤU HÌNH QUY ĐỔI NĂNG SUẤT</span>
               </div>
@@ -47,7 +47,7 @@
             </div>
             
             <div style="display: flex; gap: 10px;">
-              <button type="button" class="btn-premium" onclick="saveKpiConfigFromUI()" style="padding: 0 22px; height: 42px; font-size: 13px; border-radius: 11px; font-weight: 850; background: var(--primary-gradient); color: #111111; border: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 14px rgba(216,180,109,0.35);">
+              <button type="button" class="btn-premium" onclick="saveKpiConfigFromUI()" style="padding: 0 22px; height: 42px; font-size: 13px; border-radius: 11px; font-weight: 850; background: var(--primary-gradient); color: #111111; border: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 14px rgba(116,209,207,0.35);">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                 <span>Lưu Cấu hình Hệ số KPI</span>
               </button>
@@ -58,7 +58,7 @@
           <div style="background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px; padding: 22px 26px; box-shadow: var(--shadow-sm);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 14px;">
               <div style="display: flex; align-items: center; gap: 10px;">
-                <div style="width: 34px; height: 34px; border-radius: 10px; background: rgba(216,180,109,0.15); border: 1px solid rgba(216,180,109,0.3); color: var(--primary); font-weight: 900; font-size: 13px; display: grid; place-items: center;">VCX</div>
+                <div style="width: 34px; height: 34px; border-radius: 10px; background: rgba(116,209,207,0.15); border: 1px solid rgba(116,209,207,0.3); color: var(--primary); font-weight: 900; font-size: 13px; display: grid; place-items: center;">VCX</div>
                 <div>
                   <h4 style="font-size: 16px; font-weight: 850; color: var(--text-main); margin: 0;">1. Hồ sơ Bảo hiểm Vật chất xe (VCX)</h4>
                   <span style="font-size: 12px; color: var(--text-soft);">Bảng định mức hệ số tính ca cho tổn thất vật chất xe ô tô</span>

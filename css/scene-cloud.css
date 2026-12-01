@@ -15,7 +15,7 @@
 .sc-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 .sc-btn { min-height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text-main); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .sc-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); color: var(--primary); }
-.sc-btn.is-primary { border-color: transparent; background: var(--primary); color: #1a1405; }
+.sc-btn.is-primary { border-color: transparent; background: var(--primary); color: #060812; }
 .sc-btn:disabled { opacity: .55; cursor: default; }
 .sc-empty { padding: 14px 10px; border: 1px dashed var(--border); border-radius: 10px; color: var(--text-muted); font-size: 12.5px; text-align: center; }
 .sc-line { display: flex; gap: 8px; }

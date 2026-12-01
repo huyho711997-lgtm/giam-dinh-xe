@@ -5,33 +5,33 @@
   --ton-muted: #a2afaf;
   --ton-line: #2a3840;
   --ton-soft: #172730;
-  --ton-gold: #d0ae76;
+  --ton-gold: #75d1cf;
   --ton-gold-bg: #28291f;
   --ton-green: #80c4a6;
   --ton-rose: #e3a095;
-  --ton-action: #d0b47e;
-  --ton-action-hover: #b99b65;
+  --ton-action: #7bd3d2;
+  --ton-action-hover: #57c7c5;
   --ton-action-text: #1e2d29;
   --ton-shadow: 0 10px 32px rgba(0, 0, 0, .12);
 }
 body.light-mode :is(.gdv-report-premium-shell:has(#gdvReportHeroBanner), .ton-report-card, .ton-summary-strip, .pending-workspace, .acc-workspace, .fr-modal) {
-  --ton-paper: #fffefb;
+  --ton-paper: #fcfcfe;
   --ton-ink: #283b36;
   --ton-muted: #76817e;
   --ton-line: #e5e8e0;
   --ton-soft: #f6f7f2;
-  --ton-gold: #a17c3b;
-  --ton-gold-bg: #f8f3e8;
+  --ton-gold: #293a82;
+  --ton-gold-bg: #eaecf6;
   --ton-green: #28765e;
   --ton-rose: #b45b4f;
-  --ton-action: #8a6a32;
-  --ton-action-hover: #725526;
-  --ton-action-text: #fffaf0;
+  --ton-action: #23316f;
+  --ton-action-hover: #1c285a;
+  --ton-action-text: #f2f4fd;
   --ton-ink: #30332f;
   --ton-muted: #77776d;
-  --ton-line: #e7e3d9;
-  --ton-soft: #f7f4ed;
-  --ton-shadow: 0 8px 30px rgba(62, 51, 31, .04);
+  --ton-line: #c9eded;
+  --ton-soft: #edeff7;
+  --ton-shadow: 0 8px 30px rgba(17,24,55,.04);
 }
 
 /* The shell selector keeps the redesign on this report only. */
@@ -243,13 +243,13 @@ body.light-mode :is(.gdv-report-premium-shell:has(#gdvReportHeroBanner), .ton-re
 .ton-claim-row .ton-approval-date { color: var(--ton-ink) !important; font-weight: 650 !important; font-size: 11px !important; }
 .ton-report-table .ton-gara-row > td { padding: 10px 18px !important; border-bottom: 1px solid var(--ton-line); background: var(--ton-gold-bg) !important; }
 .ton-gara-heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.ton-gara-icon { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border: 1px solid rgba(174, 143, 84, .2); border-radius: 7px; color: var(--ton-gold); }
+.ton-gara-icon { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border: 1px solid rgba(66,192,190,.2); border-radius: 7px; color: var(--ton-gold); }
 .ton-gara-name { color: var(--ton-ink); font-size: 11.5px; font-weight: 800; letter-spacing: .005em; }
-.ton-gara-count { padding: 2px 7px; border: 1px solid rgba(174, 143, 84, .22); border-radius: 5px; color: var(--ton-gold); font-size: 10px; font-weight: 650; white-space: nowrap; }
+.ton-gara-count { padding: 2px 7px; border: 1px solid rgba(66,192,190,.22); border-radius: 5px; color: var(--ton-gold); font-size: 10px; font-weight: 650; white-space: nowrap; }
 .ton-gara-total { margin-left: auto; color: var(--ton-muted); font-size: 10.5px; font-weight: 500; white-space: nowrap; }
 .ton-gara-total strong { margin-left: 6px; color: var(--ton-ink); font-size: 11.5px; font-weight: 750; }
 .ton-age-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 54px; padding: 3px 8px !important; border-radius: 6px !important; border: 1px solid rgba(63, 134, 100, .18) !important; background: rgba(63, 134, 100, .07) !important; color: var(--ton-green) !important; font-size: 10px !important; font-weight: 650 !important; animation: none !important; }
-.ton-age-pill.is-warning { background: rgba(182, 132, 48, .08) !important; border-color: rgba(182, 132, 48, .2) !important; color: var(--ton-gold) !important; }
+.ton-age-pill.is-warning { background: rgba(43,60,136,.08) !important; border-color: rgba(43,60,136,.2) !important; color: var(--ton-gold) !important; }
 .ton-age-pill.is-overdue { background: rgba(180, 91, 79, .07) !important; border-color: rgba(180, 91, 79, .18) !important; color: var(--ton-rose) !important; }
 .ton-report-empty { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 26px 12px; color: var(--ton-muted); }
 .ton-report-empty strong { color: var(--ton-ink); font-size: 14px; }
@@ -261,8 +261,8 @@ body.light-mode :is(.gdv-report-premium-shell:has(#gdvReportHeroBanner), .ton-re
   --ton-muted: #76817e;
   --ton-line: #e5e8e0;
   --ton-soft: #f6f7f2;
-  --ton-gold: #a17c3b;
-  --ton-gold-bg: #f8f3e8;
+  --ton-gold: #293a82;
+  --ton-gold-bg: #eaecf6;
   --ton-green: #28765e;
   --ton-rose: #b45b4f;
   min-height: 0 !important;

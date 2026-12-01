@@ -3,25 +3,25 @@
    (js/features/claims/import-history.js). Cùng bảng màu với màn hình hồ sơ.
    ========================================================================== */
 .cim-overlay {
-  --cim-paper:#fffefb; --cim-soft:#f7f4ed; --cim-ink:#30332f; --cim-muted:#77776d; --cim-line:#e7e3d9;
-  --cim-gold:#ad761d; --cim-gold-soft:#fff3d9; --cim-action:#8a6a32; --cim-action-hover:#725526; --cim-action-text:#fffaf0;
+  --cim-paper:#fcfcfe; --cim-soft:#edeff7; --cim-ink:#30332f; --cim-muted:#77776d; --cim-line:#c9eded;
+  --cim-gold:#263578; --cim-gold-soft:#dfe4f9; --cim-action:#23316f; --cim-action-hover:#1c285a; --cim-action-text:#f2f4fd;
   --cim-add:#16804c; --cim-add-soft:#ebf7f0; --cim-change:#2d68b5; --cim-change-soft:#edf4fd; --cim-remove:#b42318; --cim-remove-soft:#fef3f2;
-  --cim-warn:#a15c07; --cim-warn-soft:#fff6e5;
-  z-index:100010; place-items:center; padding:20px; background:rgba(28,24,16,.46); backdrop-filter:blur(6px);
+  --cim-warn:#a15c07; --cim-warn-soft:#e9ecfb;
+  z-index:100010; place-items:center; padding:20px; background:rgba(8,12,26,.46); backdrop-filter:blur(6px);
   color:var(--cim-ink); font-family:'Plus Jakarta Sans',system-ui,sans-serif;
 }
 body:not(.light-mode) .cim-overlay {
   --cim-paper:#121e27; --cim-soft:#172730; --cim-ink:#f0f2eb; --cim-muted:#a2afaf; --cim-line:#2a3d46;
-  --cim-gold:#e0bb78; --cim-gold-soft:#2c2b21; --cim-action:#d0b47e; --cim-action-hover:#e1c78e; --cim-action-text:#1e2d29;
+  --cim-gold:#83d6d4; --cim-gold-soft:#2c2b21; --cim-action:#7bd3d2; --cim-action-hover:#94dbda; --cim-action-text:#1e2d29;
   --cim-add:#86d9ad; --cim-add-soft:#183428; --cim-change:#9cbcff; --cim-change-soft:#1d2c46; --cim-remove:#f4a199; --cim-remove-soft:#2f1f20;
-  --cim-warn:#f0c46e; --cim-warn-soft:#2e2716;
+  --cim-warn:#f0c46e; --cim-warn-soft:#0d1228;
   background:rgba(4,10,14,.62);
 }
 .cim-overlay * { box-sizing:border-box; }
 .cim-overlay[aria-hidden="true"] { display:none; }
 .cim-panel { display:flex; flex-direction:column; width:min(980px,100%); max-height:min(900px,calc(100dvh - 40px)); overflow:hidden;
   border:1px solid var(--cim-line); border-radius:18px; background:var(--cim-paper);
-  box-shadow:0 32px 80px rgba(28,22,10,.28),0 6px 18px rgba(28,22,10,.10); animation:cim-in .2s cubic-bezier(.16,1,.3,1); }
+  box-shadow:0 32px 80px rgba(7,10,23,.28),0 6px 18px rgba(7,10,23,.10); animation:cim-in .2s cubic-bezier(.16,1,.3,1); }
 .cim-history { width:min(1080px,100%); }
 
 /* Đầu / thân / chân */
@@ -41,7 +41,7 @@ body:not(.light-mode) .cim-overlay {
 .cim-foot-spacer { flex:1; }
 
 /* Nút */
-.cim-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:40px; padding:0 15px; border:1px solid var(--cim-line); border-radius:10px; background:var(--cim-paper); color:var(--cim-ink); font:700 12px/1 'Plus Jakarta Sans',system-ui,sans-serif; cursor:pointer; white-space:nowrap; box-shadow:0 1px 2px rgba(48,40,24,.05); transition:background-color .15s,border-color .15s; }
+.cim-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:40px; padding:0 15px; border:1px solid var(--cim-line); border-radius:10px; background:var(--cim-paper); color:var(--cim-ink); font:700 12px/1 'Plus Jakarta Sans',system-ui,sans-serif; cursor:pointer; white-space:nowrap; box-shadow:0 1px 2px rgba(13,19,43,.05); transition:background-color .15s,border-color .15s; }
 .cim-btn svg { width:15px; height:15px; flex-shrink:0; }
 .cim-btn:hover:not(:disabled) { border-color:color-mix(in srgb,var(--cim-gold) 55%,var(--cim-line)); background:color-mix(in srgb,var(--cim-gold-soft) 35%,var(--cim-paper)); }
 .cim-btn--primary { border-color:var(--cim-action); background:var(--cim-action); color:var(--cim-action-text); }
@@ -55,7 +55,7 @@ body:not(.light-mode) .cim-overlay {
 .cim-drop { position:relative; display:flex; align-items:center; gap:14px; padding:18px 20px; border:1.5px dashed color-mix(in srgb,var(--cim-gold) 45%,var(--cim-line)); border-radius:14px; background:color-mix(in srgb,var(--cim-gold-soft) 55%,var(--cim-paper)); cursor:pointer; transition:border-color .15s,background-color .15s; }
 .cim-drop:hover,.cim-drop:focus-within { border-color:var(--cim-gold); background:var(--cim-gold-soft); }
 .cim-drop input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
-.cim-drop-icon { display:grid; place-items:center; flex:0 0 46px; width:46px; height:46px; border-radius:13px; background:var(--cim-paper); color:var(--cim-gold); box-shadow:0 1px 2px rgba(48,40,24,.08); }
+.cim-drop-icon { display:grid; place-items:center; flex:0 0 46px; width:46px; height:46px; border-radius:13px; background:var(--cim-paper); color:var(--cim-gold); box-shadow:0 1px 2px rgba(13,19,43,.08); }
 .cim-drop-icon svg { width:21px; height:21px; }
 .cim-drop-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .cim-drop-copy strong { color:var(--cim-ink); font-size:13px; font-weight:750; line-height:1.4; overflow-wrap:anywhere; }

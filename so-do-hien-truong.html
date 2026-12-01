@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=20261201-cam-1">
+  <link rel="stylesheet" href="css/base.css?v=20261201-brand">
   <link rel="stylesheet" href="css/scene-toolbar.css">
-  <link rel="stylesheet" href="css/scene-cloud.css?v=20261121-cloud-1">
+  <link rel="stylesheet" href="css/scene-cloud.css?v=20261201-brand">
 </head>
 <body>
   <div id="toastContainer" class="toast-container"></div>
@@ -115,7 +115,7 @@
 
           <div class="scene-tool-section-label">Thao tác</div>
                     <!-- 1. Select -->
-          <button class="draw-tool-btn active" data-tool="select" data-shortcut="V" aria-keyshortcuts="V" id="toolBtnSelect" title="Chọn & di chuyển đối tượng — phím V (Del để xóa, Esc để bỏ chọn)" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--primary); background: rgba(216,180,109,0.15); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; color: var(--text-main); transition: all 0.2s;">
+          <button class="draw-tool-btn active" data-tool="select" data-shortcut="V" aria-keyshortcuts="V" id="toolBtnSelect" title="Chọn & di chuyển đối tượng — phím V (Del để xóa, Esc để bỏ chọn)" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--primary); background: rgba(116,209,207,0.15); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; color: var(--text-main); transition: all 0.2s;">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path>
               <path d="M13 13l6 6"></path>
@@ -123,12 +123,12 @@
           <span class="tool-rail-label">Chọn & di chuyển</span></button>
 
           <!-- Tìm công cụ nhanh (phím /) -->
-          <button class="draw-tool-btn" id="toolBtnSearch" data-shortcut="/" aria-keyshortcuts="/" title="Tìm công cụ — phím /" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--primary); background: rgba(216,180,109,0.15); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; color: var(--text-main); transition: all 0.2s;">
+          <button class="draw-tool-btn" id="toolBtnSearch" data-shortcut="/" aria-keyshortcuts="/" title="Tìm công cụ — phím /" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--primary); background: rgba(116,209,207,0.15); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; color: var(--text-main); transition: all 0.2s;">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
           <span class="tool-rail-label">Tìm công cụ (/)</span></button>
 
           <!-- Sơ đồ mẫu: chèn nền đường (ngã ba, ngã tư, đường cong, cầu) -->
-          <button class="draw-tool-btn" id="toolBtnSamples" title="Sơ đồ mẫu — chèn nền đường: đường thẳng, ngã ba, ngã tư, đường cong, cầu" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--primary); background: rgba(216,180,109,0.15); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; color: var(--text-main); transition: all 0.2s;">
+          <button class="draw-tool-btn" id="toolBtnSamples" title="Sơ đồ mẫu — chèn nền đường: đường thẳng, ngã ba, ngã tư, đường cong, cầu" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--primary); background: rgba(116,209,207,0.15); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; color: var(--text-main); transition: all 0.2s;">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg>
           <span class="tool-rail-label">Sơ đồ mẫu</span></button>
 
@@ -326,15 +326,15 @@
 
           <!-- Luxury Color Swatch Circle -->
           <div id="colorSwatchWrap" class="color-swatch-wrap" role="button" tabindex="0" aria-label="Chọn màu nét vẽ" title="Chọn màu nét vẽ" onclick="if (event.target.id !== 'drawColorPicker') document.getElementById('drawColorPicker').click()" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); this.click(); }" style="position: relative; display: flex; flex-direction: column; align-items: center; margin: 2px 0;">
-            <div id="drawColorSwatch" style="width: 28px; height: 28px; border-radius: 50%; background: #000000; border: 2.5px solid #d8b46d; box-shadow: 0 2px 8px rgba(0,0,0,0.3); cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.12)'" onmouseout="this.style.transform='scale(1)'"></div><span class="tool-rail-label">Màu sắc</span>
+            <div id="drawColorSwatch" style="width: 28px; height: 28px; border-radius: 50%; background: #000000; border: 2.5px solid #74d1cf; box-shadow: 0 2px 8px rgba(0,0,0,0.3); cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.12)'" onmouseout="this.style.transform='scale(1)'"></div><span class="tool-rail-label">Màu sắc</span>
             <input type="color" id="drawColorPicker" value="#000000" style="position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0;" onchange="onColorPickerChange(this.value)" />
           </div>
 
           <!-- Luxury Stroke Width Controller Button -->
           <div id="strokeWidthWrap" class="stroke-width-wrap" role="button" tabindex="0" aria-label="Điều chỉnh độ dày nét vẽ" aria-haspopup="dialog" aria-expanded="false" title="Điều chỉnh độ dày nét vẽ" onclick="toggleStrokeWidthPopover(event)" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); this.click(); }" style="position: relative; display: flex; flex-direction: column; align-items: center; margin: 2px 0;">
-            <button id="btnStrokeWidthToggle" type="button" tabindex="-1" aria-hidden="true" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; color: var(--text-main); transition: all 0.2s; padding: 2px 0; flex-shrink: 0;" onmouseover="this.style.borderColor='var(--primary)'; this.style.background='rgba(216,180,109,0.1)'" onmouseout="if(typeof isStrokePopoverOpen !== 'undefined' && !isStrokePopoverOpen) { this.style.borderColor='var(--border)'; this.style.background='var(--surface)'; }">
+            <button id="btnStrokeWidthToggle" type="button" tabindex="-1" aria-hidden="true" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; color: var(--text-main); transition: all 0.2s; padding: 2px 0; flex-shrink: 0;" onmouseover="this.style.borderColor='var(--primary)'; this.style.background='rgba(116,209,207,0.1)'" onmouseout="if(typeof isStrokePopoverOpen !== 'undefined' && !isStrokePopoverOpen) { this.style.borderColor='var(--border)'; this.style.background='var(--surface)'; }">
               <span id="toolbarStrokePreviewDot" style="width: 5px; height: 5px; border-radius: 50%; background: #000000; transition: all 0.2s;"></span>
-              <span id="toolbarStrokeText" style="font-size: 10px; font-weight: 850; color: #d8b46d; font-family: monospace; line-height: 1;">1.5</span>
+              <span id="toolbarStrokeText" style="font-size: 10px; font-weight: 850; color: #74d1cf; font-family: monospace; line-height: 1;">1.5</span>
             </button>
             <input type="range" id="drawStrokeWidth" min="1" max="10" step="0.5" value="1.5" style="display: none;" /><span class="tool-rail-label" style="margin-left: 2px;">Độ dày</span></div>
 
@@ -359,14 +359,14 @@
         </div>
 
         <!-- Floating Stroke Width Luxury Popover Panel -->
-        <div id="strokeWidthPopover" style="position: absolute; left: 76px; top: 220px; width: 250px; background: rgba(20, 24, 33, 0.98); backdrop-filter: blur(16px); border: 1px solid rgba(216, 180, 109, 0.45); border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.65); padding: 14px; z-index: 1000; display: none; flex-direction: column; gap: 12px; color: #fff;">
+        <div id="strokeWidthPopover" style="position: absolute; left: 76px; top: 220px; width: 250px; background: rgba(20, 24, 33, 0.98); backdrop-filter: blur(16px); border: 1px solid rgba(116,209,207,0.45); border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.65); padding: 14px; z-index: 1000; display: none; flex-direction: column; gap: 12px; color: #fff;">
           <!-- Title & Number Badge -->
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-size: 12px; font-weight: 750; color: #d8b46d; display: inline-flex; align-items: center; gap: 6px;">
+            <span style="font-size: 12px; font-weight: 750; color: #74d1cf; display: inline-flex; align-items: center; gap: 6px;">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
               Độ dày nét vẽ
             </span>
-            <span id="popoverWidthValue" style="font-size: 12px; font-weight: 850; color: #fff; background: rgba(216, 180, 109, 0.2); border: 1px solid rgba(216, 180, 109, 0.4); padding: 1px 8px; border-radius: 8px; font-family: monospace;">1.5 px</span>
+            <span id="popoverWidthValue" style="font-size: 12px; font-weight: 850; color: #fff; background: rgba(116,209,207,0.2); border: 1px solid rgba(116,209,207,0.4); padding: 1px 8px; border-radius: 8px; font-family: monospace;">1.5 px</span>
           </div>
 
           <!-- Live Sample Line Preview Box -->
@@ -376,7 +376,7 @@
 
           <!-- 4 Quick Preset Buttons with Visual Lines -->
           <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
-            <button type="button" class="stroke-preset-btn active" onclick="setStrokeWidthValue(1.5)" title="1.5px: Nét mảnh (Đo đạc, kích thước)" style="padding: 6px 0; border-radius: 8px; border: 1px solid var(--primary); background: rgba(216, 180, 109, 0.2); color: #d8b46d; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s;">
+            <button type="button" class="stroke-preset-btn active" onclick="setStrokeWidthValue(1.5)" title="1.5px: Nét mảnh (Đo đạc, kích thước)" style="padding: 6px 0; border-radius: 8px; border: 1px solid var(--primary); background: rgba(116,209,207,0.2); color: #74d1cf; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s;">
               <span style="width: 16px; height: 1.5px; background: currentColor; border-radius: 1px;"></span>
               <span>1.5</span>
             </button>
@@ -396,7 +396,7 @@
 
           <!-- Smooth Horizontal Range Slider -->
           <div style="display: flex; flex-direction: column; gap: 5px; margin-top: 2px;">
-            <input type="range" id="popoverSlider" min="1" max="10" step="0.5" value="1.5" style="width: 100%; accent-color: #d8b46d; cursor: pointer; height: 6px;" oninput="onStrokeSliderInput(this.value)" />
+            <input type="range" id="popoverSlider" min="1" max="10" step="0.5" value="1.5" style="width: 100%; accent-color: #74d1cf; cursor: pointer; height: 6px;" oninput="onStrokeSliderInput(this.value)" />
             <div style="display: flex; justify-content: space-between; font-size: 9.5px; color: #718096; font-weight: 700;">
               <span>1 px</span>
               <span>3 px</span>
@@ -412,7 +412,7 @@
               <div onclick="setStrokeColor('#000000')" title="Mực đen (Tiêu chuẩn)" style="width: 18px; height: 18px; border-radius: 50%; background: #000000; border: 1.5px solid #fff; cursor: pointer; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>
               <div onclick="setStrokeColor('#005A9C')" title="Xanh Tasco" style="width: 18px; height: 18px; border-radius: 50%; background: #005A9C; border: 1.5px solid #fff; cursor: pointer; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>
               <div onclick="setStrokeColor('#dc2626')" title="Đỏ điểm va chạm" style="width: 18px; height: 18px; border-radius: 50%; background: #dc2626; border: 1.5px solid #fff; cursor: pointer; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>
-              <div onclick="setStrokeColor('#d8b46d')" title="Vàng Tasco Gold" style="width: 18px; height: 18px; border-radius: 50%; background: #d8b46d; border: 1.5px solid #fff; cursor: pointer; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>
+              <div onclick="setStrokeColor('#74d1cf')" title="Vàng Tasco Gold" style="width: 18px; height: 18px; border-radius: 50%; background: #74d1cf; border: 1.5px solid #fff; cursor: pointer; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>
               <div onclick="document.getElementById('drawColorPicker').click()" title="Tùy chọn bảng màu..." style="width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); border: 1.5px solid #fff; cursor: pointer; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>
             </div>
           </div>
@@ -422,7 +422,7 @@
         <link rel="stylesheet" href="css/scene-shortcuts.css">
         <div id="toolSubmenuPopover">
           <div id="toolSubmenuHeader" style="display: flex; justify-content: space-between; align-items: center; padding: 2px 6px 6px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 2px;">
-            <span id="toolSubmenuTitle" style="font-size: 10.5px; font-weight: 850; color: #d8b46d; text-transform: uppercase; letter-spacing: 0.8px;"></span>
+            <span id="toolSubmenuTitle" style="font-size: 10.5px; font-weight: 850; color: #74d1cf; text-transform: uppercase; letter-spacing: 0.8px;"></span>
             <span id="toolSubmenuHint" style="font-size: 10px; color: #718096; font-weight: 600;">Click để chọn</span>
           </div>
           <div id="toolSubmenuItems" style="display: flex; flex-direction: column; gap: 3px; max-height: calc(100vh - 140px); overflow-y: auto; padding-right: 2px;"></div>
@@ -435,14 +435,14 @@
           </div>
 
           <!-- Floating Zoom Controls Widget -->
-          <div id="sceneZoomControls" style="position: absolute; bottom: 25px; right: 25px; background: rgba(20, 24, 33, 0.94); backdrop-filter: blur(12px); border: 1px solid rgba(216, 180, 109, 0.45); box-shadow: 0 8px 24px rgba(0,0,0,0.5); border-radius: 24px; padding: 4px 8px; display: flex; align-items: center; gap: 4px; z-index: 20; color: #fff; font-size: 12px; user-select: none;">
+          <div id="sceneZoomControls" style="position: absolute; bottom: 25px; right: 25px; background: rgba(20, 24, 33, 0.94); backdrop-filter: blur(12px); border: 1px solid rgba(116,209,207,0.45); box-shadow: 0 8px 24px rgba(0,0,0,0.5); border-radius: 24px; padding: 4px 8px; display: flex; align-items: center; gap: 4px; z-index: 20; color: #fff; font-size: 12px; user-select: none;">
             <!-- Zoom Out -->
             <button type="button" onclick="zoomSceneCanvas(-0.15)" title="Thu nhỏ (Ctrl + Cuộn chuột xuống / Phím -)" style="width: 28px; height: 28px; border-radius: 50%; border: 1px solid transparent; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
 
             <!-- Zoom % Label / Reset Button -->
-            <button type="button" id="sceneZoomLabel" onclick="resetSceneZoom()" title="Click để trở về 100% (Phím 0)" style="min-width: 52px; padding: 2px 6px; border-radius: 12px; border: 1px solid rgba(216, 180, 109, 0.3); background: rgba(216, 180, 109, 0.1); color: #d8b46d; font-weight: 750; font-size: 11.5px; cursor: pointer; text-align: center;">
+            <button type="button" id="sceneZoomLabel" onclick="resetSceneZoom()" title="Click để trở về 100% (Phím 0)" style="min-width: 52px; padding: 2px 6px; border-radius: 12px; border: 1px solid rgba(116,209,207,0.3); background: rgba(116,209,207,0.1); color: #74d1cf; font-weight: 750; font-size: 11.5px; cursor: pointer; text-align: center;">
               100%
             </button>
 
@@ -463,19 +463,19 @@
             </button>
 
             <!-- Fit / Reset View -->
-            <button type="button" onclick="resetSceneZoom()" title="Căn vừa màn hình (100%)" style="width: 28px; height: 28px; border-radius: 50%; border: 1px solid transparent; background: transparent; color: #d8b46d; display: grid; place-items: center; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='rgba(216, 180, 109, 0.15)'" onmouseout="this.style.background='transparent'">
+            <button type="button" onclick="resetSceneZoom()" title="Căn vừa màn hình (100%)" style="width: 28px; height: 28px; border-radius: 50%; border: 1px solid transparent; background: transparent; color: #74d1cf; display: grid; place-items: center; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='rgba(116,209,207,0.15)'" onmouseout="this.style.background='transparent'">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
             </button>
           </div>
 
           <link rel="stylesheet" href="css/scene-selection.css">
-          <link rel="stylesheet" href="css/scene-editor.css?v=20261121-edge-1">
-          <link rel="stylesheet" href="css/scene-legend-editor.css?v=20261111-legend-3">
+          <link rel="stylesheet" href="css/scene-editor.css?v=20261201-brand">
+          <link rel="stylesheet" href="css/scene-legend-editor.css?v=20261201-brand">
 
           <!-- Floating Selection Inspector with Rotation Controls -->
           <div id="sceneSelectedBadge" class="scene-selection-panel" style="display: none;">
             <!-- Shape Name -->
-            <span class="scene-selection-title" style="display: inline-flex; align-items: center; gap: 6px; color: #d8b46d; font-weight: 750;">
+            <span class="scene-selection-title" style="display: inline-flex; align-items: center; gap: 6px; color: #74d1cf; font-weight: 750;">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path><path d="M13 13l6 6"></path></svg>
               <span id="selectedShapeName">Đã chọn: Xe ô tô</span>
             </span>
@@ -483,22 +483,22 @@
             <span style="width: 1px; height: 14px; background: rgba(255,255,255,0.2);"></span>
 
             <!-- Current Angle Badge -->
-            <span id="selectedShapeAngleBadge" style="background: rgba(216, 180, 109, 0.15); border: 1px solid rgba(216, 180, 109, 0.35); color: #d8b46d; padding: 2px 8px; border-radius: 12px; font-weight: 750; font-size: 11px; display: inline-flex; align-items: center; gap: 4px;">
+            <span id="selectedShapeAngleBadge" style="background: rgba(116,209,207,0.15); border: 1px solid rgba(116,209,207,0.35); color: #74d1cf; padding: 2px 8px; border-radius: 12px; font-weight: 750; font-size: 11px; display: inline-flex; align-items: center; gap: 4px;">
               <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
               Góc: <span id="selectedShapeAngleText">0°</span>
             </span>
 
             <!-- Current Stroke Width Badge (Clickable to adjust) -->
             <button type="button" id="selectedStrokeBadge" aria-expanded="false" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; padding: 2px 8px; border-radius: 12px; font-weight: 750; font-size: 11px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;" onclick="toggleStrokeWidthPopover(event)" onpointerdown="event.stopPropagation()" title="Click để chỉnh độ lớn nét vẽ cho đối tượng này">
-              Nét: <span id="selectedStrokeText" style="color: #d8b46d;">2.5px</span>
+              Nét: <span id="selectedStrokeText" style="color: #74d1cf;">2.5px</span>
             </button>
 
             <!-- Overall size controls for road infrastructure objects -->
-            <div id="selectedSizeToolsGroup" style="display: none; align-items: center; gap: 6px; background: rgba(216,180,109,0.08); padding: 6px; border-radius: 14px; border: 1px solid rgba(216,180,109,0.22);">
+            <div id="selectedSizeToolsGroup" style="display: none; align-items: center; gap: 6px; background: rgba(116,209,207,0.08); padding: 6px; border-radius: 14px; border: 1px solid rgba(116,209,207,0.22);">
               <span id="selectedSizeLabel" style="color: #a0aec0; font-size: 11px; font-weight: 700; padding: 0 3px;">Kích thước</span>
               <button type="button" id="btnDecreaseSelectedSize" onclick="scaleSelectedInfrastructure(0.9)" title="Thu nhỏ 10%" style="width: 30px; padding: 0 !important; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #f8fafc; font-size: 16px; font-weight: 850; cursor: pointer; display: grid; place-items: center;">−</button>
-              <span id="selectedSizeText" style="min-width: 42px; color: #d8b46d; font-size: 11px; font-weight: 850; text-align: center;">100%</span>
-              <button type="button" id="btnIncreaseSelectedSize" onclick="scaleSelectedInfrastructure(1.1)" title="Phóng to 10%" style="width: 30px; padding: 0 !important; background: rgba(216,180,109,.16); border: 1px solid rgba(216,180,109,.34); color: #d8b46d; font-size: 16px; font-weight: 850; cursor: pointer; display: grid; place-items: center;">+</button>
+              <span id="selectedSizeText" style="min-width: 42px; color: #74d1cf; font-size: 11px; font-weight: 850; text-align: center;">100%</span>
+              <button type="button" id="btnIncreaseSelectedSize" onclick="scaleSelectedInfrastructure(1.1)" title="Phóng to 10%" style="width: 30px; padding: 0 !important; background: rgba(116,209,207,.16); border: 1px solid rgba(116,209,207,.34); color: #74d1cf; font-size: 16px; font-weight: 850; cursor: pointer; display: grid; place-items: center;">+</button>
             </div>
 
             <!-- Số làn xe của trạm thu phí (scene-editor-ui.js hiện khi chọn trạm thu phí) -->
@@ -545,7 +545,7 @@
                 +45°
                 <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
               </button>
-              <button type="button" onclick="rotateSelectedShape(90)" title="Xoay vuông góc 90°" style="background: rgba(216, 180, 109, 0.2); border: 1px solid rgba(216, 180, 109, 0.4); color: #d8b46d; border-radius: 10px; padding: 2px 8px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s;" onmouseover="this.style.background='rgba(216, 180, 109, 0.35)'" onmouseout="this.style.background='rgba(216, 180, 109, 0.2)'">
+              <button type="button" onclick="rotateSelectedShape(90)" title="Xoay vuông góc 90°" style="background: rgba(116,209,207,0.2); border: 1px solid rgba(116,209,207,0.4); color: #74d1cf; border-radius: 10px; padding: 2px 8px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s;" onmouseover="this.style.background='rgba(116,209,207,0.35)'" onmouseout="this.style.background='rgba(116,209,207,0.2)'">
                 ⟳ 90°
               </button>
             </div>
@@ -556,11 +556,11 @@
 
             <!-- Group & Ungroup Controls -->
             <div id="selectedGroupToolsGroup" style="display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; background: rgba(59, 130, 246, 0.15); padding: 2px 6px; border-radius: 16px; border: 1px solid rgba(59, 130, 246, 0.35);">
-              <button type="button" id="btnAlignShapeCenters" onclick="alignSelectedShapeCenters()" title="Đưa tâm của các đối tượng đang chọn về cùng một vị trí" style="background: rgba(216, 180, 109, 0.22); border: 1px solid rgba(216, 180, 109, 0.5); color: #f4d28f; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s;" onmouseover="this.style.background='rgba(216, 180, 109, 0.38)'" onmouseout="this.style.background='rgba(216, 180, 109, 0.22)'">
+              <button type="button" id="btnAlignShapeCenters" onclick="alignSelectedShapeCenters()" title="Đưa tâm của các đối tượng đang chọn về cùng một vị trí" style="background: rgba(116,209,207,0.22); border: 1px solid rgba(116,209,207,0.5); color: #f4d28f; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s;" onmouseover="this.style.background='rgba(116,209,207,0.38)'" onmouseout="this.style.background='rgba(116,209,207,0.22)'">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="9" height="9" rx="1"/><rect x="12" y="9" width="9" height="9" rx="1"/><path d="M12 3v18M8 12h8"/></svg>
                 Căn giữa
               </button>
-              <button type="button" id="btnAlignShapeHorizontal" onclick="alignSelectedShapesHorizontal()" title="Căn các đối tượng đang chọn về cùng một hàng ngang (giữ nguyên vị trí theo chiều ngang)" style="background: rgba(216, 180, 109, 0.22); border: 1px solid rgba(216, 180, 109, 0.5); color: #f4d28f; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s;" onmouseover="this.style.background='rgba(216, 180, 109, 0.38)'" onmouseout="this.style.background='rgba(216, 180, 109, 0.22)'">
+              <button type="button" id="btnAlignShapeHorizontal" onclick="alignSelectedShapesHorizontal()" title="Căn các đối tượng đang chọn về cùng một hàng ngang (giữ nguyên vị trí theo chiều ngang)" style="background: rgba(116,209,207,0.22); border: 1px solid rgba(116,209,207,0.5); color: #f4d28f; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s;" onmouseover="this.style.background='rgba(116,209,207,0.38)'" onmouseout="this.style.background='rgba(116,209,207,0.22)'">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="7" height="10" rx="1"/><rect x="14" y="9" width="7" height="6" rx="1"/><path d="M1 12h22"/></svg>
                 Căn ngang
               </button>
@@ -576,7 +576,7 @@
 
             <!-- Layer Ordering & Overlap Switch Group -->
             <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);">
-              <span style="color: #a0aec0; font-size: 11px; font-weight: 600; padding-left: 2px;">Lớp: <span id="selectedShapeLayerText" tabindex="0" role="button" title="Nhấp để nhập nhanh số lớp (1 = dưới cùng)" style="color: #d8b46d; font-weight: 750;">1/1</span></span>
+              <span style="color: #a0aec0; font-size: 11px; font-weight: 600; padding-left: 2px;">Lớp: <span id="selectedShapeLayerText" tabindex="0" role="button" title="Nhấp để nhập nhanh số lớp (1 = dưới cùng)" style="color: #74d1cf; font-weight: 750;">1/1</span></span>
               <button type="button" onclick="bringShapeForward()" title="Chuyển hình này lên 1 lớp (Ctrl + ] hoặc PageUp)" style="background: transparent; border: none; color: #e2e8f0; border-radius: 8px; padding: 2px 6px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='transparent'">
                 <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                 Lên
@@ -585,7 +585,7 @@
                 <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
                 Xuống
               </button>
-              <button type="button" onclick="cycleOverlappingSelection()" id="btnCycleOverlap" title="Chuyển chọn hình khác đang lồng nhau tại vị trí này (Phím Tab)" style="background: rgba(216, 180, 109, 0.2); border: 1px solid rgba(216, 180, 109, 0.4); color: #d8b46d; border-radius: 8px; padding: 2px 6px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s;" onmouseover="this.style.background='rgba(216, 180, 109, 0.35)'" onmouseout="this.style.background='rgba(216, 180, 109, 0.2)'">
+              <button type="button" onclick="cycleOverlappingSelection()" id="btnCycleOverlap" title="Chuyển chọn hình khác đang lồng nhau tại vị trí này (Phím Tab)" style="background: rgba(116,209,207,0.2); border: 1px solid rgba(116,209,207,0.4); color: #74d1cf; border-radius: 8px; padding: 2px 6px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s;" onmouseover="this.style.background='rgba(116,209,207,0.35)'" onmouseout="this.style.background='rgba(116,209,207,0.2)'">
                 <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
                 Đổi hình (Tab)
               </button>
@@ -600,7 +600,7 @@
               <button type="button" onclick="adjustSelectedCurveBend(0.8)" title="Giảm độ uốn cong (thẳng hơn)" style="background: transparent; border: none; color: #e2e8f0; border-radius: 8px; padding: 2px 7px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='transparent'">
                 Cong -
               </button>
-              <button type="button" onclick="flipSelectedCurveBend()" title="Lật chiều uốn cong sang hướng ngược lại" style="background: rgba(216, 180, 109, 0.2); border: 1px solid rgba(216, 180, 109, 0.4); color: #d8b46d; border-radius: 8px; padding: 2px 7px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s;" onmouseover="this.style.background='rgba(216, 180, 109, 0.35)'" onmouseout="this.style.background='rgba(216, 180, 109, 0.2)'">
+              <button type="button" onclick="flipSelectedCurveBend()" title="Lật chiều uốn cong sang hướng ngược lại" style="background: rgba(116,209,207,0.2); border: 1px solid rgba(116,209,207,0.4); color: #74d1cf; border-radius: 8px; padding: 2px 7px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: all 0.2s;" onmouseover="this.style.background='rgba(116,209,207,0.35)'" onmouseout="this.style.background='rgba(116,209,207,0.2)'">
                 <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="7 16 12 21 17 16"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
                 Lật cong
               </button>
@@ -619,7 +619,7 @@
 
             <!-- Copy, Paste & Duplicate Controls -->
             <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);">
-              <button type="button" onclick="duplicateSelectedShape()" title="Nhân bản đối tượng này (Ctrl + D hoặc Ctrl + C / Ctrl + V)" style="background: rgba(216, 180, 109, 0.2); border: 1px solid rgba(216, 180, 109, 0.4); color: #d8b46d; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s;" onmouseover="this.style.background='rgba(216, 180, 109, 0.35)'" onmouseout="this.style.background='rgba(216, 180, 109, 0.2)'">
+              <button type="button" onclick="duplicateSelectedShape()" title="Nhân bản đối tượng này (Ctrl + D hoặc Ctrl + C / Ctrl + V)" style="background: rgba(116,209,207,0.2); border: 1px solid rgba(116,209,207,0.4); color: #74d1cf; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s;" onmouseover="this.style.background='rgba(116,209,207,0.35)'" onmouseout="this.style.background='rgba(116,209,207,0.2)'">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                 Nhân bản (Ctrl+D)
               </button>
@@ -644,12 +644,12 @@
               <span style="color: #718096;">•</span>
               <kbd style="background: rgba(59,130,246,0.25); color: #93c5fd; padding: 1px 4px; border-radius: 3px; font-size: 10px;">Ctrl+G: Nhóm</kbd>
               <kbd style="background: rgba(255,255,255,0.1); padding: 1px 4px; border-radius: 3px; font-size: 10px;">Ctrl+Click: Chọn nhiều</kbd>
-              <kbd style="background: rgba(216,180,109,0.16); color: #e5c77f; padding: 1px 4px; border-radius: 3px; font-size: 10px;">Alt: Tắt căn dính</kbd>
+              <kbd style="background: rgba(116,209,207,0.16); color: #8bd8d7; padding: 1px 4px; border-radius: 3px; font-size: 10px;">Alt: Tắt căn dính</kbd>
               <kbd style="background: rgba(255,255,255,0.1); padding: 1px 4px; border-radius: 3px; font-size: 10px;">Esc: Bỏ chọn</kbd>
             </span>
 
             <!-- Edit Text Button (Visible when selected shape is text) -->
-            <button id="btnEditTextShape" type="button" onclick="editSelectedTextShape()" title="Sửa nội dung hoặc định dạng chữ" style="display: none; background: rgba(216, 180, 109, 0.2); border: 1px solid rgba(216, 180, 109, 0.45); color: #d8b46d; border-radius: 12px; padding: 3px 10px; font-size: 11px; font-weight: 750; cursor: pointer; align-items: center; gap: 4px; transition: all 0.2s;" onmouseover="this.style.background='rgba(216, 180, 109, 0.35)'" onmouseout="this.style.background='rgba(216, 180, 109, 0.2)'">
+            <button id="btnEditTextShape" type="button" onclick="editSelectedTextShape()" title="Sửa nội dung hoặc định dạng chữ" style="display: none; background: rgba(116,209,207,0.2); border: 1px solid rgba(116,209,207,0.45); color: #74d1cf; border-radius: 12px; padding: 3px 10px; font-size: 11px; font-weight: 750; cursor: pointer; align-items: center; gap: 4px; transition: all 0.2s;" onmouseover="this.style.background='rgba(116,209,207,0.35)'" onmouseout="this.style.background='rgba(116,209,207,0.2)'">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
               <span id="btnEditShapeLabel">Sửa chữ</span>
             </button>
@@ -676,7 +676,7 @@
         <!-- Header -->
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px;">
           <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--primary-gradient); color: #080b11; display: grid; place-items: center; font-weight: 900; font-size: 16px; box-shadow: 0 4px 12px rgba(216,180,109,0.3); flex-shrink: 0;">
+            <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--primary-gradient); color: #080b11; display: grid; place-items: center; font-weight: 900; font-size: 16px; box-shadow: 0 4px 12px rgba(116,209,207,0.3); flex-shrink: 0;">
               T
             </div>
             <div>
@@ -690,7 +690,7 @@
         <!-- Text Input Area -->
         <div style="display: flex; flex-direction: column; gap: 6px;">
           <label style="font-size: 12px; font-weight: 750; color: var(--text-main);">Nội dung văn bản chú thích:</label>
-          <textarea id="sceneTextInput" rows="2" placeholder="Ví dụ: Xe ô tô 29A-123.45, Vệt phanh 15.2m, Hướng đi..." style="width: 100%; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg-soft, #ffffff); color: var(--text-main); padding: 10px 12px; font-size: 13.5px; font-family: inherit; resize: vertical; outline: none; transition: all 0.2s; box-sizing: border-box;" oninput="updateTextLivePreview()" onkeydown="if(event.key==='Enter' && !event.shiftKey) { event.preventDefault(); applySceneTextModal(); } else if(event.key==='Escape') { closeSceneTextModal(); }" onfocus="this.style.borderColor='var(--primary)'; this.style.boxShadow='0 0 0 3px rgba(216,180,109,0.18)';" onblur="this.style.borderColor='var(--border)'; this.style.boxShadow='none';"></textarea>
+          <textarea id="sceneTextInput" rows="2" placeholder="Ví dụ: Xe ô tô 29A-123.45, Vệt phanh 15.2m, Hướng đi..." style="width: 100%; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg-soft, #ffffff); color: var(--text-main); padding: 10px 12px; font-size: 13.5px; font-family: inherit; resize: vertical; outline: none; transition: all 0.2s; box-sizing: border-box;" oninput="updateTextLivePreview()" onkeydown="if(event.key==='Enter' && !event.shiftKey) { event.preventDefault(); applySceneTextModal(); } else if(event.key==='Escape') { closeSceneTextModal(); }" onfocus="this.style.borderColor='var(--primary)'; this.style.boxShadow='0 0 0 3px rgba(116,209,207,0.18)';" onblur="this.style.borderColor='var(--border)'; this.style.boxShadow='none';"></textarea>
         </div>
 
         <!-- Controls Row 1: Font Family & Font Size -->
@@ -711,10 +711,10 @@
           <div style="display: flex; flex-direction: column; gap: 5px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <label style="font-size: 11.5px; font-weight: 750; color: var(--text-main);">Cỡ chữ:</label>
-              <span id="sceneTextSizeBadge" style="font-size: 11.5px; font-weight: 800; color: #92691d; font-family: monospace; background: rgba(216, 180, 109, 0.16); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(216, 180, 109, 0.35);">16 px</span>
+              <span id="sceneTextSizeBadge" style="font-size: 11.5px; font-weight: 800; color: #212e68; font-family: monospace; background: rgba(116,209,207,0.16); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(116,209,207,0.35);">16 px</span>
             </div>
             <div style="display: flex; align-items: center; gap: 6px; padding-top: 4px;">
-              <input type="range" id="sceneTextSizeSlider" min="10" max="42" step="1" value="16" oninput="onTextSizeSlider(this.value)" style="flex: 1; accent-color: var(--primary, #d8b46d); cursor: pointer; height: 6px;" />
+              <input type="range" id="sceneTextSizeSlider" min="10" max="42" step="1" value="16" oninput="onTextSizeSlider(this.value)" style="flex: 1; accent-color: var(--primary, #74d1cf); cursor: pointer; height: 6px;" />
             </div>
           </div>
         </div>
@@ -732,7 +732,7 @@
           <div style="display: flex; align-items: center; gap: 4px;">
             <span style="font-size: 11px; color: var(--text-muted); margin-right: 2px;">Cỡ:</span>
             <button type="button" class="btn-text-size-chip" onclick="setTextSize(12)" style="padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-soft); font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s;">12</button>
-            <button type="button" class="btn-text-size-chip active" onclick="setTextSize(16)" style="padding: 3px 8px; border-radius: 6px; border: 1.5px solid var(--primary); background: rgba(216,180,109,0.22); color: #92691d; font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.15s;">16</button>
+            <button type="button" class="btn-text-size-chip active" onclick="setTextSize(16)" style="padding: 3px 8px; border-radius: 6px; border: 1.5px solid var(--primary); background: rgba(116,209,207,0.22); color: #212e68; font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.15s;">16</button>
             <button type="button" class="btn-text-size-chip" onclick="setTextSize(20)" style="padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-soft); font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s;">20</button>
             <button type="button" class="btn-text-size-chip" onclick="setTextSize(26)" style="padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-soft); font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s;">26</button>
           </div>
@@ -745,7 +745,7 @@
             <div onclick="setTextColor('#000000')" title="Màu đen (Tiêu chuẩn)" style="width: 22px; height: 22px; border-radius: 50%; background: #000000; border: 2px solid var(--border-strong); cursor: pointer; transition: transform 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>
             <div onclick="setTextColor('#005A9C')" title="Xanh Tasco" style="width: 22px; height: 22px; border-radius: 50%; background: #005A9C; border: 2px solid var(--border-strong); cursor: pointer; transition: transform 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>
             <div onclick="setTextColor('#dc2626')" title="Đỏ cảnh báo" style="width: 22px; height: 22px; border-radius: 50%; background: #dc2626; border: 2px solid var(--border-strong); cursor: pointer; transition: transform 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>
-            <div onclick="setTextColor('#d8b46d')" title="Vàng Gold" style="width: 22px; height: 22px; border-radius: 50%; background: #d8b46d; border: 2px solid var(--border-strong); cursor: pointer; transition: transform 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>
+            <div onclick="setTextColor('#74d1cf')" title="Vàng Gold" style="width: 22px; height: 22px; border-radius: 50%; background: #74d1cf; border: 2px solid var(--border-strong); cursor: pointer; transition: transform 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>
             <input type="color" id="sceneTextColorPicker" value="#000000" style="width: 26px; height: 26px; border: none; background: transparent; cursor: pointer; padding: 0;" title="Bảng màu khác..." onchange="setTextColor(this.value)" />
           </div>
         </div>
@@ -753,7 +753,7 @@
         <!-- Live Preview Box -->
         <div style="display: flex; flex-direction: column; gap: 5px;">
           <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 600;">Xem trước hiển thị trên sơ đồ:</span>
-          <div style="width: 100%; min-height: 52px; max-height: 85px; overflow-y: auto; background: #ffffff; border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--primary, #d8b46d); box-shadow: inset 0 2px 5px rgba(0,0,0,0.04); box-sizing: border-box;">
+          <div style="width: 100%; min-height: 52px; max-height: 85px; overflow-y: auto; background: #ffffff; border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--primary, #74d1cf); box-shadow: inset 0 2px 5px rgba(0,0,0,0.04); box-sizing: border-box;">
             <div id="sceneTextLivePreview" style="color: #000000; font-family: Arial, sans-serif; font-size: 16px; word-break: break-word; text-align: center;">Văn bản mẫu chú thích</div>
           </div>
         </div>
@@ -761,7 +761,7 @@
         <!-- Action Buttons -->
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; border-top: 1px solid var(--border); padding-top: 14px;">
           <button type="button" class="btn-secondary" onclick="closeSceneTextModal()" style="padding: 9px 20px; border-radius: 10px; font-weight: 700; font-size: 13px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-soft); cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='var(--surface-hover)';" onmouseout="this.style.background='var(--surface-soft)';">Hủy bỏ</button>
-          <button type="button" class="btn-premium" onclick="applySceneTextModal()" style="padding: 9px 22px; border-radius: 10px; font-weight: 800; font-size: 13px; width: auto; min-height: unset; box-shadow: 0 4px 14px rgba(216,180,109,0.3); cursor: pointer;">
+          <button type="button" class="btn-premium" onclick="applySceneTextModal()" style="padding: 9px 22px; border-radius: 10px; font-weight: 800; font-size: 13px; width: auto; min-height: unset; box-shadow: 0 4px 14px rgba(116,209,207,0.3); cursor: pointer;">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 6px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
             <span id="btnApplyTextLabel">Chèn văn bản</span>
           </button>
@@ -771,10 +771,10 @@
 
     <!-- Modal đánh số và giải thích ký hiệu trên sơ đồ -->
     <div id="sceneNumberNoteModalOverlay" class="p-modal-overlay" style="display: none; position: fixed; inset: 0; z-index: 100060; align-items: center; justify-content: center; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(9px); padding: 16px;">
-      <div style="width: 480px; max-width: 95vw; overflow: hidden; color: var(--text-main); border: 1px solid transparent; border-radius: 22px; background: linear-gradient(var(--surface-strong), var(--surface-strong)) padding-box, linear-gradient(145deg, rgba(245,220,156,.9), rgba(216,180,109,.2), rgba(59,130,246,.3)) border-box; box-shadow: 0 28px 75px rgba(0,0,0,.38); animation: fadeInModal .2s ease;">
+      <div style="width: 480px; max-width: 95vw; overflow: hidden; color: var(--text-main); border: 1px solid transparent; border-radius: 22px; background: linear-gradient(var(--surface-strong), var(--surface-strong)) padding-box, linear-gradient(145deg, rgba(245,220,156,.9), rgba(116,209,207,.2), rgba(59,130,246,.3)) border-box; box-shadow: 0 28px 75px rgba(0,0,0,.38); animation: fadeInModal .2s ease;">
         <div style="padding: 20px 22px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border);">
           <div style="display: flex; align-items: center; gap: 12px;">
-            <div id="sceneNumberNoteBadge" style="width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #111827; background: linear-gradient(145deg,#f8e8bd,#d8b46d); border: 2px solid #fff; outline: 1px solid #9a712b; box-shadow: 0 5px 16px rgba(216,180,109,.32); font-size: 17px; font-weight: 900;">1</div>
+            <div id="sceneNumberNoteBadge" style="width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #111827; background: linear-gradient(145deg,#f8e8bd,#74d1cf); border: 2px solid #fff; outline: 1px solid #253475; box-shadow: 0 5px 16px rgba(116,209,207,.32); font-size: 17px; font-weight: 900;">1</div>
             <div>
               <h3 id="sceneNumberNoteTitle" style="font-size: 16px; font-weight: 850; margin: 0;">Thêm chú thích số 1</h3>
               <p style="font-size: 11.5px; color: var(--text-muted); margin: 3px 0 0;">Số được đặt trên sơ đồ và giải thích tự động xuất hiện bên phải</p>
@@ -786,7 +786,7 @@
         <div style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;">
           <div style="display: flex; flex-direction: column; gap: 7px;">
             <label for="sceneNumberNoteInput" style="font-size: 12px; font-weight: 800;">Số này có ý nghĩa gì?</label>
-            <textarea id="sceneNumberNoteInput" rows="4" maxlength="180" placeholder="Ví dụ: Điểm va chạm đầu tiên; Vết phanh dài 12 m; Vị trí xe container sau tai nạn..." onkeydown="if(event.key==='Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); applySceneNumberNoteModal(); } else if(event.key==='Escape') { closeSceneNumberNoteModal(); }" style="width: 100%; box-sizing: border-box; resize: vertical; min-height: 96px; max-height: 160px; padding: 12px 14px; color: var(--text-main); background: var(--bg-soft,#fff); border: 1.5px solid var(--border); border-radius: 12px; outline: none; font: 600 13px/1.5 inherit;" onfocus="this.style.borderColor='var(--primary)';this.style.boxShadow='0 0 0 3px rgba(216,180,109,.16)'" onblur="this.style.borderColor='var(--border)';this.style.boxShadow='none'"></textarea>
+            <textarea id="sceneNumberNoteInput" rows="4" maxlength="180" placeholder="Ví dụ: Điểm va chạm đầu tiên; Vết phanh dài 12 m; Vị trí xe container sau tai nạn..." onkeydown="if(event.key==='Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); applySceneNumberNoteModal(); } else if(event.key==='Escape') { closeSceneNumberNoteModal(); }" style="width: 100%; box-sizing: border-box; resize: vertical; min-height: 96px; max-height: 160px; padding: 12px 14px; color: var(--text-main); background: var(--bg-soft,#fff); border: 1.5px solid var(--border); border-radius: 12px; outline: none; font: 600 13px/1.5 inherit;" onfocus="this.style.borderColor='var(--primary)';this.style.boxShadow='0 0 0 3px rgba(116,209,207,.16)'" onblur="this.style.borderColor='var(--border)';this.style.boxShadow='none'"></textarea>
           </div>
 
           <div style="display: flex; gap: 10px; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(59,130,246,.2); background: rgba(59,130,246,.07); color: var(--text-muted); font-size: 11.5px; line-height: 1.45;">

@@ -1,8 +1,8 @@
 /* Cổng giám định Workshop — giao diện cao cấp, gọn, chuyển động mượt (tải sau administration.css). */
 [data-garage-portal="active"] {
   --ws-ease:cubic-bezier(.22,1,.36,1);
-  --ws-gold-soft:rgba(216,180,109,.10);
-  --ws-gold-line:rgba(216,180,109,.28);
+  --ws-gold-soft:rgba(116,209,207,.10);
+  --ws-gold-line:rgba(116,209,207,.28);
   --ws-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.12);
 }
 [data-garage-portal="active"] * { -webkit-tap-highlight-color:transparent; }
@@ -13,7 +13,7 @@
 [data-garage-portal="active"] .workshop-eyebrow { font-size:9.5px; letter-spacing:.14em; }
 [data-garage-portal="active"] .workshop-hero h1 { margin:0 0 12px; font-size:18px; font-weight:750; line-height:1.35; letter-spacing:-.02em; }
 [data-garage-portal="active"] .workshop-hero .workshop-vehicle { margin:0; gap:12px; }
-[data-garage-portal="active"] .workshop-plate { padding:7px 11px; border-radius:10px; font-size:13px; letter-spacing:.02em; background:linear-gradient(180deg,rgba(216,180,109,.14),rgba(216,180,109,.06)); }
+[data-garage-portal="active"] .workshop-plate { padding:7px 11px; border-radius:10px; font-size:13px; letter-spacing:.02em; background:linear-gradient(180deg,rgba(116,209,207,.14),rgba(116,209,207,.06)); }
 [data-garage-portal="active"] .workshop-theme { transition:transform .25s var(--ws-ease),background .2s; }
 [data-garage-portal="active"] .workshop-theme:active { transform:scale(.92) rotate(-12deg); }
 
@@ -25,7 +25,7 @@
 .workshop-sticky-count em { margin:0 3px; font-style:normal; opacity:.4; }
 .workshop-sticky .garage-progress-percent { padding:5px 9px; border:1px solid var(--ws-gold-line); border-radius:9px; color:var(--primary); background:var(--ws-gold-soft); font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; }
 .workshop-sticky .workshop-progress-track { position:relative; height:6px; margin-bottom:15px; overflow:hidden; border-radius:999px; background:color-mix(in srgb,var(--text-muted) 15%,transparent); }
-.workshop-sticky #garageProgressFill { position:relative; height:100%; border-radius:inherit; background:linear-gradient(90deg,#b8914a,#e6c685); transition:width .7s var(--ws-ease); }
+.workshop-sticky #garageProgressFill { position:relative; height:100%; border-radius:inherit; background:linear-gradient(90deg,#42c0be,#91dad9); transition:width .7s var(--ws-ease); }
 .workshop-chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; align-items:stretch; }
 .workshop-chips button { min-width:0; min-height:42px; display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:5px 6px; border:1px solid var(--border); border-radius:11px; color:var(--text-muted); background:var(--surface-soft); font-family:inherit; font-size:11px; font-weight:650; line-height:1.2; cursor:pointer; white-space:nowrap; transition:background .25s var(--ws-ease),color .2s,border-color .2s,transform .15s; }
 .workshop-chips button b { color:inherit; font-size:10.5px; font-weight:800; font-variant-numeric:tabular-nums; }
@@ -38,7 +38,7 @@
 [data-garage-portal="active"] .workshop-toolbar-icon { display:none; }
 [data-garage-portal="active"] .workshop-toolbar h2 { font-size:14px; letter-spacing:-.01em; }
 [data-garage-portal="active"] .workshop-search input { height:46px; border-radius:14px; background:var(--surface-soft); border-color:transparent; transition:background .25s,border-color .25s,box-shadow .25s; }
-[data-garage-portal="active"] .workshop-search input:focus { background:var(--bg-soft); border-color:var(--ws-gold-line); box-shadow:0 0 0 4px rgba(216,180,109,.14); }
+[data-garage-portal="active"] .workshop-search input:focus { background:var(--bg-soft); border-color:var(--ws-gold-line); box-shadow:0 0 0 4px rgba(116,209,207,.14); }
 
 /* Nhóm là cấp điều hướng; danh sách thụt vào để thể hiện các hạng mục con. */
 [data-garage-portal="active"] .workshop-group-header { position:relative; grid-template-columns:40px minmax(0,1fr) 26px; gap:12px !important; min-height:100px; padding:15px !important; border:1px solid color-mix(in srgb,var(--primary) 22%,var(--border)); border-radius:17px; background:linear-gradient(125deg,color-mix(in srgb,var(--primary) 8%,var(--bg-soft)),var(--bg-soft) 70%); box-shadow:0 3px 12px rgba(31,48,40,.035); transition:border-color .2s,box-shadow .2s,background .2s; }
@@ -66,13 +66,13 @@
 [data-garage-portal="active"].is-entering .evidence-request-card:nth-child(5) { animation-delay:.12s; }
 [data-garage-portal="active"].is-entering .evidence-request-card:nth-child(n+6) { animation-delay:.15s; }
 @keyframes wsIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
-[data-garage-portal="active"] .evidence-request-card.is-next { border-color:var(--ws-gold-line) !important; background:linear-gradient(180deg,var(--ws-gold-soft),transparent 70%),var(--bg-soft); box-shadow:0 0 0 1px var(--ws-gold-line),0 14px 30px -16px rgba(179,140,67,.45) !important; }
+[data-garage-portal="active"] .evidence-request-card.is-next { border-color:var(--ws-gold-line) !important; background:linear-gradient(180deg,var(--ws-gold-soft),transparent 70%),var(--bg-soft); box-shadow:0 0 0 1px var(--ws-gold-line),0 14px 30px -16px rgba(46,64,146,.45) !important; }
 [data-garage-portal="active"] .evidence-request-card.is-complete { border-color:rgba(5,150,105,.2) !important; }
 [data-garage-portal="active"] .workshop-card-head { padding:11px 12px !important; border-radius:inherit; transition:background .2s; }
 [data-garage-portal="active"] .workshop-card-head:active { background:var(--surface-soft) !important; }
 .workshop-card-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; }
 [data-garage-portal="active"] .evidence-request-number { width:30px; height:30px; flex:0 0 30px; display:grid; place-items:center; border-radius:10px; color:var(--text-muted); background:var(--surface-soft); border:0; font-size:10.5px; font-weight:750; font-variant-numeric:tabular-nums; transition:background .3s,color .3s; }
-[data-garage-portal="active"] .is-next .evidence-request-number { color:#2a1f08; background:linear-gradient(135deg,#ecd08e,#c49a4d); }
+[data-garage-portal="active"] .is-next .evidence-request-number { color:#090d1e; background:linear-gradient(135deg,#9cdedd,#4dc4c2); }
 [data-garage-portal="active"] .is-complete .evidence-request-number { color:var(--status-completed-text); background:rgba(5,150,105,.1); }
 .workshop-card-title { min-width:0; }
 [data-garage-portal="active"] .workshop-card-head h3 { margin:0 !important; color:var(--text-main); font-size:14px !important; font-weight:650 !important; line-height:1.35; letter-spacing:-.01em; }
@@ -91,7 +91,7 @@
 .workshop-quick-camera { display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; padding:0; border:1px solid var(--ws-gold-line); border-radius:14px; color:var(--primary); background:var(--ws-gold-soft); cursor:pointer; transition:transform .2s var(--ws-ease),background .25s,box-shadow .3s,color .2s,border-color .2s; }
 .workshop-quick-camera svg { width:19px; height:19px; stroke-width:1.9; }
 .workshop-quick-camera:active { transform:scale(.9); }
-.evidence-request-card.is-next .workshop-quick-camera { color:#2a1f08; border-color:transparent; background:linear-gradient(135deg,#efd496,#c49a4d); box-shadow:0 8px 18px -6px rgba(179,140,67,.6),inset 0 1px 0 rgba(255,255,255,.5); }
+.evidence-request-card.is-next .workshop-quick-camera { color:#090d1e; border-color:transparent; background:linear-gradient(135deg,#a4e1e0,#4dc4c2); box-shadow:0 8px 18px -6px rgba(46,64,146,.6),inset 0 1px 0 rgba(255,255,255,.5); }
 .evidence-request-card.is-complete .workshop-quick-camera { color:var(--status-completed-text); border-color:rgba(5,150,105,.22); background:rgba(5,150,105,.07); box-shadow:none; }
 .workshop-chevron { width:26px !important; height:26px !important; flex:0 0 26px !important; border:0 !important; background:transparent !important; color:var(--text-muted); opacity:.7; transition:transform .35s var(--ws-ease) !important; }
 
@@ -110,7 +110,7 @@
 [data-garage-portal="active"] .evidence-request-body { padding:14px !important; background:color-mix(in srgb,var(--primary) 4%,var(--bg-soft)); }
 [data-garage-portal="active"] .evidence-upload-actions { gap:8px !important; margin-bottom:16px !important; }
 [data-garage-portal="active"] .evidence-upload-actions .btn-premium { height:44px; min-height:44px !important; border-radius:12px !important; font-size:12px; }
-[data-garage-portal="active"] .evidence-upload-actions .btn-premium:not(.btn-secondary) { color:#2a1f08 !important; background:linear-gradient(135deg,#ecd08e,#c49a4d) !important; border-color:transparent !important; box-shadow:0 8px 20px -8px rgba(179,140,67,.55),inset 0 1px 0 rgba(255,255,255,.45) !important; }
+[data-garage-portal="active"] .evidence-upload-actions .btn-premium:not(.btn-secondary) { color:#090d1e !important; background:linear-gradient(135deg,#9cdedd,#4dc4c2) !important; border-color:transparent !important; box-shadow:0 8px 20px -8px rgba(46,64,146,.55),inset 0 1px 0 rgba(255,255,255,.45) !important; }
 [data-garage-portal="active"] .evidence-upload-actions .btn-secondary { color:var(--text-main) !important; }
 [data-garage-portal="active"] .workshop-field-label { display:block; margin:0 0 7px; color:var(--text-muted); font-size:10px; font-weight:750; letter-spacing:.035em; }
 [data-garage-portal="active"] .workshop-plan-button { min-width:0; min-height:42px; border-radius:11px !important; font-size:12px !important; }
@@ -125,7 +125,7 @@
 .workshop-bottom-percent { display:none; }
 [data-garage-portal="active"] .workshop-bottom-bar { -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--surface-strong) !important; box-shadow:0 18px 40px -14px rgba(15,23,42,.3) !important; }
 .workshop-bottom-bar .mobile-bottom-bar-percentage { font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
-.workshop-bottom-bar .workshop-submit { background:linear-gradient(135deg,#ecd08e,#c49a4d) !important; color:#2a1f08 !important; box-shadow:0 8px 20px -8px rgba(179,140,67,.65),inset 0 1px 0 rgba(255,255,255,.45) !important; transition:transform .18s var(--ws-ease),box-shadow .25s; }
+.workshop-bottom-bar .workshop-submit { background:linear-gradient(135deg,#9cdedd,#4dc4c2) !important; color:#090d1e !important; box-shadow:0 8px 20px -8px rgba(46,64,146,.65),inset 0 1px 0 rgba(255,255,255,.45) !important; transition:transform .18s var(--ws-ease),box-shadow .25s; }
 .workshop-bottom-bar .btn-premium:active { transform:scale(.97); }
 
 .is-single-group .evidence-group-header { display:none !important; }
@@ -184,7 +184,7 @@ body:has([data-garage-portal="active"]) .app-container,[data-garage-portal="acti
 .gai-chips { display:flex; flex-wrap:wrap; gap:6px; margin:7px 0 16px; }
 [data-garage-portal="active"] .garage-add-item-box .gai-chip { display:inline-flex; align-items:center; justify-content:center; width:auto !important; max-width:100%; min-height:34px; padding:0 10px; border:1px solid var(--border); border-radius:9px; color:var(--text-soft); background:var(--bg-soft); font-family:inherit; font-size:11px; font-weight:650; cursor:pointer; transition:color .2s,border-color .2s,background .2s; }
 [data-garage-portal="active"] .garage-add-item-box .gai-chip:hover,[data-garage-portal="active"] .garage-add-item-box .gai-chip:focus-visible { color:var(--primary); border-color:var(--ws-gold-line); background:var(--ws-gold-soft); }
-[data-garage-portal="active"] .garage-add-item-box .gai-submit { display:flex; align-items:center; justify-content:center; gap:8px; width:100% !important; min-height:46px; padding:0 14px; border:1px solid transparent; border-radius:12px; color:#2a1f08; background:linear-gradient(135deg,#ecd08e,#c49a4d); box-shadow:0 8px 20px -8px rgba(179,140,67,.55),inset 0 1px 0 rgba(255,255,255,.45); font-family:inherit; font-size:12px; font-weight:750; cursor:pointer; transition:filter .2s,transform .15s; }
+[data-garage-portal="active"] .garage-add-item-box .gai-submit { display:flex; align-items:center; justify-content:center; gap:8px; width:100% !important; min-height:46px; padding:0 14px; border:1px solid transparent; border-radius:12px; color:#090d1e; background:linear-gradient(135deg,#9cdedd,#4dc4c2); box-shadow:0 8px 20px -8px rgba(46,64,146,.55),inset 0 1px 0 rgba(255,255,255,.45); font-family:inherit; font-size:12px; font-weight:750; cursor:pointer; transition:filter .2s,transform .15s; }
 .gai-submit svg { width:17px; height:17px; flex:0 0 auto; }
 .gai-submit:hover { filter:brightness(1.12); }
 .gai-submit:active { transform:scale(.98); }

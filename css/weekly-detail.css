@@ -1,12 +1,12 @@
 /* Bảng chi tiết hồ sơ — cùng ngôn ngữ thiết kế với thẻ "Báo cáo tuần / tháng": nền vàng nhạt, tiêu đề giữa, hàng kẻ ngang mảnh, số liệu đậm */
 #weeklyDetailCard {
   position: relative; isolation: isolate; margin-bottom: 24px; padding: 24px;
-  border: 1px solid rgba(201,154,67,.28); border-radius: 24px;
+  border: 1px solid rgba(74,194,192,.28); border-radius: 24px;
   background:
-    radial-gradient(ellipse 48% 54% at 0% 0%, rgba(201,154,67,.13), transparent 100%),
-    radial-gradient(ellipse 40% 50% at 100% 100%, rgba(216,180,109,.09), transparent 100%),
+    radial-gradient(ellipse 48% 54% at 0% 0%, rgba(74,194,192,.13), transparent 100%),
+    radial-gradient(ellipse 40% 50% at 100% 100%, rgba(116,209,207,.09), transparent 100%),
     linear-gradient(145deg, var(--surface-strong) 0%, var(--bg-soft) 55%, var(--surface-strong) 100%);
-  box-shadow: 0 20px 48px rgba(37,31,20,.075), 0 3px 12px rgba(37,31,20,.025), inset 0 1px 0 rgba(255,255,255,.68), inset 0 0 0 1px rgba(255,255,255,.18);
+  box-shadow: 0 20px 48px rgba(11,15,34,.075), 0 3px 12px rgba(11,15,34,.025), inset 0 1px 0 rgba(255,255,255,.68), inset 0 0 0 1px rgba(255,255,255,.18);
 }
 #weeklyDetailCard .weekly-report-title-block { text-align: center; margin: 0 0 16px; padding: 0 0 12px; border-bottom: 1px solid var(--border); }
 #weeklyDetailCard .weekly-report-title-block h2 { margin: 0; color: var(--ton-ink, var(--text-main)); font-size: 18px; font-weight: 800; letter-spacing: -.025em; line-height: 1.3; }
@@ -24,13 +24,13 @@
 .wkd-sum { margin: 0 0 8px 2px; font-size: 12px; font-weight: 700; color: var(--text-soft, var(--text-muted)); }
 .wkd-sum b { color: var(--primary); font-size: 13.5px; font-weight: 900; }
 
-.wkd-scroll { overflow: auto; max-height: 64vh; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-strong); box-shadow: inset 0 1px 0 rgba(255,255,255,.62), 0 1px 2px rgba(37,31,20,.03); }
+.wkd-scroll { overflow: auto; max-height: 64vh; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-strong); box-shadow: inset 0 1px 0 rgba(255,255,255,.62), 0 1px 2px rgba(11,15,34,.03); }
 .wkd-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; text-align: left; font-variant-numeric: tabular-nums; }
-.wkd-table th { position: sticky; top: 0; z-index: 3; padding: 14px 14px; color: var(--text-soft, var(--text-muted)); font-size: 10px; font-weight: 850; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; background-color: var(--surface-strong, #fff); background-image: linear-gradient(rgba(201,154,67,.10), rgba(201,154,67,.04)); background-clip: padding-box; border: 0; border-bottom: 1px solid rgba(201,154,67,.35); }
+.wkd-table th { position: sticky; top: 0; z-index: 3; padding: 14px 14px; color: var(--text-soft, var(--text-muted)); font-size: 10px; font-weight: 850; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; background-color: var(--surface-strong, #fff); background-image: linear-gradient(rgba(74,194,192,.10), rgba(74,194,192,.04)); background-clip: padding-box; border: 0; border-bottom: 1px solid rgba(74,194,192,.35); }
 .wkd-table td { padding: 13px 14px; color: var(--text-main); font-weight: 600; vertical-align: middle; border: 0; border-bottom: 1px solid var(--border); background: transparent; white-space: nowrap; }
 .wkd-table tbody tr { background: var(--surface-strong); transition: background .18s ease, box-shadow .18s ease; }
 .wkd-table tbody tr:last-child td { border-bottom: 0; }
-.wkd-table tbody tr:hover { background: rgba(201,154,67,.08); }
+.wkd-table tbody tr:hover { background: rgba(74,194,192,.08); }
 .wkd-table tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
 /* căn lề thống nhất giữa tiêu đề và dữ liệu */
 .wkd-table :is(th, td):nth-child(1), .wkd-table :is(th, td):nth-child(7), .wkd-table :is(th, td):nth-child(8) { text-align: center; }
@@ -64,14 +64,14 @@
 .wkd-funnel i { font-style: normal; font-size: 10px; font-weight: 850; }
 .wkd-clear { margin-left: 8px; padding: 2px 10px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg-soft); color: var(--primary); font: inherit; font-size: 11.5px; font-weight: 850; cursor: pointer; }
 .wkd-clear:hover { border-color: var(--primary); }
-.wkd-pop { position: absolute; z-index: 40; width: 280px; max-width: calc(100% - 16px); padding: 10px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface-strong, #fff); box-shadow: 0 18px 40px rgba(37,31,20,.16), 0 2px 8px rgba(37,31,20,.06); text-align: left; }
+.wkd-pop { position: absolute; z-index: 40; width: 280px; max-width: calc(100% - 16px); padding: 10px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface-strong, #fff); box-shadow: 0 18px 40px rgba(11,15,34,.16), 0 2px 8px rgba(11,15,34,.06); text-align: left; }
 .wkd-pop-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 4px 6px 10px; border-bottom: 1px solid var(--border); }
 .wkd-pop-clear { border: 0; background: none; color: var(--primary); font: inherit; font-size: 12px; font-weight: 850; cursor: pointer; }
 .wkd-pop-clear:disabled { opacity: .4; cursor: default; }
 .wkd-pop-list { max-height: 260px; overflow: auto; padding-top: 6px; display: grid; gap: 2px; }
 .wkd-opt { display: flex; align-items: center; gap: 9px; padding: 8px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--text-main); cursor: pointer; }
-.wkd-opt:hover { background: rgba(201,154,67,.1); }
-.wkd-opt.is-on { background: rgba(216,180,109,.16); color: var(--primary); font-weight: 850; }
+.wkd-opt:hover { background: rgba(74,194,192,.1); }
+.wkd-opt.is-on { background: rgba(116,209,207,.16); color: var(--primary); font-weight: 850; }
 .wkd-opt input { accent-color: var(--primary); }
 .wkd-opt-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wkd-opt b { font-size: 12px; color: var(--text-soft, var(--text-muted)); font-weight: 850; }

@@ -670,7 +670,7 @@ ${hasUserPermission('users', 'admin') ? `<button type="button" class="filter-pil
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
                   <div class="creation-option-card" onclick="applyTemplateToDraft('giam-dinh-xe')">
                     <div class="creation-card-watermark">01</div>
-                    <div class="creation-card-icon-wrap" style="background: rgba(216,180,109,0.12); color: var(--primary);">
+                    <div class="creation-card-icon-wrap" style="background: rgba(116,209,207,0.12); color: var(--primary);">
                       ${SVGS.CAR}
                     </div>
                     <h3 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 12px; line-height: 1.4;">1. Hồ sơ Giám định Tiêu chuẩn</h3>
@@ -682,7 +682,7 @@ ${hasUserPermission('users', 'admin') ? `<button type="button" class="filter-pil
 
                   <div class="creation-option-card" onclick="switchCreateFlow('excel')">
                     <div class="creation-card-watermark">02</div>
-                    <div class="creation-card-icon-wrap" style="background: rgba(216,180,109,0.08); color: var(--primary);">
+                    <div class="creation-card-icon-wrap" style="background: rgba(116,209,207,0.08); color: var(--primary);">
                       </div>
                     <h3 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 12px; line-height: 1.4;">2. Bổ sung hình ảnh theo hạng mục chỉ định</h3>
                     <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 28px; min-height: 60px; max-width: 280px;">
@@ -717,7 +717,7 @@ ${hasUserPermission('users', 'admin') ? `<button type="button" class="filter-pil
 
                   <div class="creation-option-card" onclick="switchCreateFlow('combined')">
                     <div class="creation-card-watermark">05</div>
-                    <div class="creation-card-icon-wrap" style="background: rgba(216,180,109,0.12); color: var(--primary);">
+                    <div class="creation-card-icon-wrap" style="background: rgba(116,209,207,0.12); color: var(--primary);">
                       ${SVGS.SPARKLES}
                     </div>
                     <h3 style="font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 12px; line-height: 1.4;">5. Bổ sung hình ảnh theo hạng mục báo giá</h3>
@@ -744,13 +744,13 @@ ${hasUserPermission('users', 'admin') ? `<button type="button" class="filter-pil
                 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
                   <div class="p-card" style="padding: 24px; cursor: pointer; transition: all var(--transition); border: 1.5px solid var(--primary);" onclick="applyTemplateToDraft('giam-dinh-xe')">
-                    <div style="width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: rgba(216,180,109,0.15); color: var(--primary); margin-bottom: 16px;">${SVGS.CAR}</div>
+                    <div style="width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: rgba(116,209,207,0.15); color: var(--primary); margin-bottom: 16px;">${SVGS.CAR}</div>
                     <h4 style="font-size: 15px; font-weight: 800; margin-bottom: 8px; color: var(--primary); display: inline-flex; align-items: center; gap: 6px;">${SVGS.SPARKLES} <span>Mẫu Giám định Xe đầy đủ</span></h4>
                     <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Bộ 13 mục chuẩn: Giấy tờ (Cà vẹt, GPLX, CCCD 2 mặt, Sổ đăng kiểm), 4 góc chéo, Tem đăng kiểm, Số khung (VIN) & Gara chụp linh hoạt.</p>
                     <button type="button" class="btn-premium" style="min-height: 36px !important; font-size: 11px;">Áp dụng mẫu này</button>
                   </div>
                   <div class="p-card" style="padding: 24px; cursor: pointer; transition: all var(--transition);" onclick="applyTemplateToDraft('dau-xe')">
-                    <div style="width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: rgba(216,180,109,0.08); color: var(--primary); margin-bottom: 16px;">${SVGS.CAR}</div>
+                    <div style="width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: rgba(116,209,207,0.08); color: var(--primary); margin-bottom: 16px;">${SVGS.CAR}</div>
                     <h4 style="font-size: 15px; font-weight: 800; margin-bottom: 8px; color: var(--text-main);">Mẫu đâm va đầu xe</h4>
                     <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Tự động tạo danh mục: Cản trước, Đèn pha trái/phải, Mặt ca lăng, Nắp ca pô, Kính chắn gió trước...</p>
                     <button type="button" class="btn-premium btn-secondary" style="min-height: 36px !important; font-size: 11px;">Áp dụng mẫu này</button>
@@ -844,7 +844,7 @@ ${hasUserPermission('users', 'admin') ? `<button type="button" class="filter-pil
                     <div id="panelOcrImage" style="display: block;">
                       <div id="ocrDropzone" onclick="document.getElementById('fileOcrInput').click()" style="border: 2px dashed var(--border); border-radius: 12px; padding: 24px; text-align: center; cursor: pointer; background: var(--bg-soft); transition: all 0.2s ease;">
                         <input id="fileOcrInput" type="file" accept="image/*,application/pdf" onchange="handleOcrImageUpload(event)" hidden />
-                        <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(216,180,109,0.12); color: var(--primary); display: grid; place-items: center; margin: 0 auto 12px auto;">
+                        <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(116,209,207,0.12); color: var(--primary); display: grid; place-items: center; margin: 0 auto 12px auto;">
                           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                         </div>
                         <strong style="font-size: 13.5px; color: var(--text-main); font-weight: 700;">Tải lên ảnh chụp hoặc file PDF báo giá của Gara</strong>

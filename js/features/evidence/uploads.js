@@ -217,7 +217,7 @@
             <img src="${escapeAttributeData(imgItem.linkAnh)}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease;" />
             ${isSelected ? `
               <div style="position: absolute; inset: 0; background: rgba(8,11,17,0.3); backdrop-filter: blur(1.5px); display: grid; place-items: center; color: #fff;">
-                <div style="width: 24px; height: 24px; border-radius: 50%; background: var(--primary); display: grid; place-items: center; box-shadow: 0 4px 10px rgba(216,180,109,0.4);">
+                <div style="width: 24px; height: 24px; border-radius: 50%; background: var(--primary); display: grid; place-items: center; box-shadow: 0 4px 10px rgba(116,209,207,0.4);">
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#080b11" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </div>
               </div>
