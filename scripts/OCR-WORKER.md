@@ -1,5 +1,12 @@
 # Worker OCR giấy tờ (máy trung gian Windows, 24/24)
 
+## Cách dùng nhanh: Trình quản lý (khuyên dùng)
+Bấm đúp **`scripts\OCR-Manager.cmd`** (hoặc `node scripts/ocr-worker-manager.mjs`). Trình duyệt mở bảng điều khiển ở `http://127.0.0.1:18320`:
+bật/tắt/khởi động lại worker (tự bật lại nếu bị dừng bất ngờ), **đổi mô hình AI** (danh sách lấy từ CLIProxyAPI, có nút **Thử mô hình**), chu kỳ quét,
+realtime, tài khoản Firebase của worker, **Quét ngay**, xem nhật ký trực tiếp và bật **Tự chạy cùng Windows** (không cần quyền quản trị).
+Bảng chỉ nghe ở máy này (127.0.0.1), mật khẩu không hiển thị. Đổi mô hình/chu kỳ/bật-tắt áp dụng trong vài giây; đổi realtime/số hồ sơ/tài khoản thì tự khởi động lại worker.
+Đóng cửa sổ quản lý là dừng cả worker. Không chạy song song với `node scripts/ocr-worker.mjs` hoặc Task Scheduler cũ (sẽ đọc trùng).
+
 Worker **lắng nghe Firebase theo thời gian thực**: garage vừa tải ảnh giấy tờ là worker nhận sự kiện, chờ ~2,5 giây cho đợt tải xong
 (tối đa 12 giây nếu garage tải liên tục) rồi đọc ngay — không ai cần mở hồ sơ. Quét định kỳ vẫn chạy làm **lưới an toàn**
 (khi mất mạng, khởi động lại; kết nối lại là quét bù ngay). Worker đọc ảnh giấy tờ garage đã tải lên bằng Antigravity (CLIProxyAPI cổng 18317 trên chính máy này)

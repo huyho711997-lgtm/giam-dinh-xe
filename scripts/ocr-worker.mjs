@@ -112,6 +112,9 @@ export function createFirebase({email, password, fetchImpl = fetch, now = Date.n
     readCase: key => request('cases/' + encodeURIComponent(key)),
     streamUrl: async limit => FIREBASE.databaseURL + '/cases.json?auth=' + encodeURIComponent(await auth()) + '&orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=' + Number(limit || 500),
     recentCases: limit => request('cases', {}, '&orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=' + Number(limit || 80)),
+    readStatus: () => request('settings/ocrWorkerStatus'),
+    // Ghi cấu hình từ trình quản lý trên máy trung gian (cùng chỗ với Cài đặt OCR trên web).
+    patchSettings: patch => request('settings/ocrWorker', {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(patch)}),
     readSettings: () => request('settings/ocrWorker'),   // cấu hình chỉnh trên web app (Admin → Cài đặt OCR)
     writeStatus: value => request('settings/ocrWorkerStatus', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(value)}),
     // clearKeys: các trường đã lưu của thông báo (thongTinTaiNan) cần bỏ để kết quả OCR mới hiện ra (đường dẫn nhiều cấp trong một PATCH, ghi nguyên tử).
