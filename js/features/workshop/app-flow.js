@@ -371,11 +371,23 @@ function gaRenderOcrCards(node) {
   const values = gaOcrValues(node), reading = !!node?.thongTinGiayTo === false;
   return GA_OCR_CARDS.map(card => {
     const state = gaOcrCardState(card, values);
-    const inputs = card.fields.map(([key, label]) => `<label class="ga-field ga-ocr-field"><span class="ga-label">${label}${values.ai[key] && values.saved[key] === undefined ? '<i class="ga-ocr-ai" title="AI đọc từ giấy tờ">AI</i>' : ''}</span><input class="ga-input" type="text" data-ga-ocr="${key}" value="${escapeAttributeData(values.data[key] || '')}" placeholder="${/From|To$|Hang$/.test(key) ? (key === 'gplxHang' ? 'VD: B2' : 'dd/mm/yyyy') : 'Chưa có'}" autocomplete="off" oninput="gaOcrDirty(this)"></label>`).join('');
+    const inputs = card.fields.map(([key, label]) => `<div class="ga-field ga-ocr-field"><label class="ga-label" for="gaOcr_${key}">${label}${values.ai[key] && values.saved[key] === undefined ? '<i class="ga-ocr-ai" title="AI đọc từ giấy tờ">AI</i>' : ''}</label><div class="ga-ocr-input-wrap"><input id="gaOcr_${key}" class="ga-input" type="text" data-ga-ocr="${key}" value="${escapeAttributeData(values.data[key] || '')}" placeholder="${/From|To$|Hang$/.test(key) ? (key === 'gplxHang' ? 'VD: B2' : 'dd/mm/yyyy') : 'Chưa có'}" autocomplete="off" oninput="gaOcrDirty(this)"><button type="button" class="ga-ocr-clear" aria-label="Xóa ${label}" title="Xóa ${label}" onclick="gaOcrClear(this)"${values.data[key] ? '' : ' hidden'}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>`).join('');
     return `<section class="ga-card ga-ocr-card" data-ga-ocr-card="${card.id}"><header class="ga-ocr-head"><span class="ga-task-icon ga-tone-${card.tone}">${gaIcon(GA_ICONS[card.icon] || GA_ICONS.info, 18)}</span><div><strong>${card.title}</strong><small>${reading && state.cls === 'is-empty' ? 'Đang chờ AI đọc ' + card.hint.toLowerCase() + '…' : 'Thông tin đọc từ ' + card.hint.toLowerCase()}</small></div><span class="ga-ocr-state ${state.cls}" data-ga-ocr-state>${state.text}</span></header><div class="ga-ocr-grid">${inputs}</div><div class="ga-ocr-foot"><small>Kiểm tra và sửa nếu AI đọc chưa đúng.</small><button type="button" class="ga-btn ga-btn-primary ga-btn-sm" data-ga-ocr-save onclick="gaSaveOcrCard('${card.id}')" disabled>Lưu thay đổi</button></div></section>`;
   }).join('');
 }
+function gaOcrUpdateClear(input) {
+  const button = input?.parentElement?.querySelector('.ga-ocr-clear');
+  if (button) button.hidden = !input.value;
+}
+function gaOcrClear(button) {
+  const input = button.closest('.ga-ocr-input-wrap')?.querySelector('[data-ga-ocr]');
+  if (!input) return;
+  input.value = '';
+  input.focus();
+  input.dispatchEvent(new Event('input', {bubbles: true}));
+}
 function gaOcrDirty(input) {
+  gaOcrUpdateClear(input);
   input.dataset.dirty = '1';
   const card = input.closest('[data-ga-ocr-card]'), button = card && card.querySelector('[data-ga-ocr-save]');
   if (button) button.disabled = false;
@@ -390,6 +402,7 @@ function gaSyncOcrCards() {
     card.fields.forEach(([key]) => {
       const input = box.querySelector(`[data-ga-ocr="${key}"]`);
       if (input && input !== document.activeElement && input.dataset.dirty !== '1') input.value = values.data[key] || '';
+      if (input) gaOcrUpdateClear(input);
     });
     const state = gaOcrCardState(card, values), chip = box.querySelector('[data-ga-ocr-state]');
     if (chip) { chip.className = `ga-ocr-state ${state.cls}`; chip.textContent = state.text; }

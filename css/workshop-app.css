@@ -370,6 +370,12 @@ body:not(.light-mode) #modalOverlay.ga-submit-confirm { --ga-confirm-card:#151c3
 .ga-ocr-state.is-edited { background: var(--ga-blue-bg); color: var(--ga-blue); }
 .ga-ocr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ga-ocr-field { margin: 0; min-width: 0; }
+.ga-ocr-input-wrap { position:relative; min-width:0; }
+.ga-app .ga-ocr-input-wrap .ga-input { padding-right:44px; }
+.ga-ocr-clear { position:absolute; right:3px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:38px; height:38px; padding:0; border:0; border-radius:10px; background:transparent; color:var(--ga-soft); cursor:pointer; }
+.ga-ocr-clear[hidden] { display:none; }
+.ga-ocr-clear:hover, .ga-ocr-clear:focus-visible { color:var(--ga-text); background:color-mix(in srgb,var(--ga-text) 8%,transparent); }
+.ga-ocr-clear:focus-visible { outline:2px solid var(--ga-accent); outline-offset:-2px; }
 .ga-ocr-field:first-child { grid-column: 1 / -1; }
 .ga-ocr-ai { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--ga-ok-bg); color: var(--ga-ok); font-style: normal; font-size: 8.8px; font-weight: 800; letter-spacing: .04em; vertical-align: 1px; }
 .ga-ocr-foot { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
