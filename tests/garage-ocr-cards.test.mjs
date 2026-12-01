@@ -65,3 +65,20 @@ test('màn Thông tin chi tiết có hai thẻ và portal cập nhật khi AI đ
   assert.match(app, /function gaRenderInfo[^]*gaRenderOcrCards\(node\)/);
   assert.match(portal, /gaSyncOcrCards/);
 });
+
+
+test('xóa nhanh đánh dấu ô đã sửa và bật lưu, nút chỉ hiện khi có giá trị', () => {
+  const save={disabled:true}, clear={hidden:false}, input={value:'DK-123',dataset:{},focus(){this.focused=true;},parentElement:{querySelector:()=>clear},closest:()=>({querySelector:()=>save})};
+  const c=load({Event:class {constructor(type,options){this.type=type;this.bubbles=options.bubbles;}}});
+  input.dispatchEvent=event=>{assert.equal(event.type,'input');assert.equal(event.bubbles,true);c.gaOcrDirty(input);};
+  c.gaOcrClear({closest:()=>({querySelector:()=>input})});
+  assert.equal(input.value,'');assert.equal(input.focused,true);assert.equal(input.dataset.dirty,'1');assert.equal(save.disabled,false);assert.equal(clear.hidden,true);
+  input.value='Mới';c.gaOcrDirty(input);assert.equal(clear.hidden,false);
+});
+
+test('mỗi ô OCR có nút xóa có nhãn và ô trống không hiện nút', () => {
+  const html=load().gaRenderOcrCards(node);
+  assert.equal((html.match(/class="ga-ocr-clear"/g)||[]).length,8);
+  assert.match(html,/aria-label="Xóa Số đăng kiểm"/);
+  assert.match(html,/aria-label="Xóa Có hiệu lực từ"[^>]* hidden/);
+});
