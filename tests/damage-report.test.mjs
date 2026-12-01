@@ -124,3 +124,15 @@ test('bản BB đã lưu với chuỗi hãng xe nguyên bản được sửa l�
   assert.equal(api.buildData({thongTinVuTonThat: {hangXe: raw}, thongTinBienBan: {nhanHieu: raw}}, []).nhanHieu, 'VINFAST');
   assert.equal(api.buildData({thongTinVuTonThat: {hangXe: raw}, thongTinBienBan: {nhanHieu: 'HYUNDAI'}}, []).nhanHieu, 'HYUNDAI');
 });
+
+
+test('nhiều giám định viên: dữ liệu cũ tương thích, lưu hiển thị và xuất đủ tên, số', () => {
+  const api=load();
+  const old=api.buildData({...NODE,thongTinBienBan:{gdvName:'Hồ Quang Huy',gdvPhone:'0917828538'}},[]);
+  assert.equal(old.gdvName,'Hồ Quang Huy'); assert.equal(old.extraInspectors.length,0);
+  const node={...NODE,thongTinBienBan:{gdvName:'Hồ Quang Huy',gdvPhone:'0917828538',extraInspectors:[{name:'Lê & An',phone:'0901234567'},{name:'Nguyễn B',phone:''}]}};
+  const data=api.buildData(node,[]), html=api.renderPane(node,[]);
+  assert.equal(data.extraInspectors.length,2);assert.match(html,/Thêm giám định viên/);assert.match(html,/Lê &amp; An/);assert.equal((html.match(/data-bb-inspector>/g)||[]).length,2);
+  const xml=api.fillReportXml(docXml(),data),txt=text(xml);
+  assert.match(txt,/Hồ Quang Huy\s*Lê & An\s*Nguyễn B/);assert.match(txt,/0917828538\s*0901234567/);assert.ok(xml.includes('Lê &amp; An'));
+});

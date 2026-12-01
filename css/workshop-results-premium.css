@@ -370,6 +370,16 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 @media (max-width:1100px) { .results-page .bb-form .an-field:has([data-bb="place"], [data-bb="soKhungMay"], [data-bb="noiTaiNan"]) { grid-column:auto; } }
 .results-page .bb-form .an-field:has([data-bb="gdvName"], [data-bb="gdvPhone"], [data-bb="ownerName"], [data-bb="ownerPhone"]) { grid-column:span 2; }
 @media (max-width:1100px) { .results-page .bb-form .an-field:has([data-bb="gdvName"], [data-bb="gdvPhone"], [data-bb="ownerName"], [data-bb="ownerPhone"]) { grid-column:auto; } }
+.results-page .bb-inspectors { grid-column:1 / -1; display:grid; gap:10px; }
+.results-page #bbInspectors { display:grid; gap:12px; }
+.results-page .bb-inspector-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px; align-items:end; gap:12px; }
+.results-page .bb-inspector-row .an-field { min-width:0; }
+.results-page .bb-inspector-row input { border-style:solid; border-color:var(--rs-line); background:var(--rs-soft); }
+.results-page .bb-inspector-add { justify-self:start; color:var(--rs-gold); border-color:color-mix(in srgb,var(--rs-gold) 35%,var(--rs-line)); }
+.results-page .bb-inspector-remove { width:36px; height:40px; border:1px solid var(--rs-line); border-radius:10px; background:var(--rs-paper); color:var(--rs-muted); font-size:20px; cursor:pointer; }
+.results-page .bb-inspector-remove:hover { border-color:var(--rs-red); color:var(--rs-red); }
+.results-page .bb-inspector-remove:focus-visible { outline:2px solid var(--rs-gold); outline-offset:2px; }
+@media (max-width:640px) { .results-page .bb-inspector-row { grid-template-columns:minmax(0,1fr) 36px; } .results-page .bb-inspector-row .an-field { grid-column:1; } .results-page .bb-inspector-remove { grid-column:2; grid-row:1 / 3; align-self:center; } }
 .results-page .bb-ico { font-size:13px; font-weight:800; font-style:normal; }
 .results-page .bb-items { min-width:0; overflow-x:auto; padding-bottom:4px; }
 .results-page .bb-table { width:100%; border-collapse:separate; border-spacing:0 10px; min-width:760px; }
