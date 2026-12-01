@@ -136,3 +136,10 @@ test('nhiều giám định viên: dữ liệu cũ tương thích, lưu hiển t
   const xml=api.fillReportXml(docXml(),data),txt=text(xml);
   assert.match(txt,/Hồ Quang Huy\s*Lê & An\s*Nguyễn B/);assert.match(txt,/0917828538\s*0901234567/);assert.ok(xml.includes('Lê &amp; An'));
 });
+
+test('mẫu biên bản có dấu tích xanh xác nhận của giám định viên', () => {
+  const xml = docXml();
+  assert.match(xml, /r:embed="rIdCheck"/);
+  assert.ok(fs.readFileSync('assets/templates/bien-ban-giam-dinh.docx').includes('word/media/check.png'));
+  assert.match(load().fillReportXml(xml, {items: []}), /r:embed="rIdCheck"/);
+});
