@@ -326,3 +326,12 @@ body:not(.light-mode) .ga-app .ga-plan-eyebrow:not(.is-set) { color: #ff8a80; }
 .ga-app .ga-damage .ga-pill[aria-pressed="true"] { background: var(--ga-navy); border-color: var(--ga-navy); color: #fff; }
 /* Nút Phương án ở hàng thao tác: nhẹ hơn khi đang mở */
 .ga-app .ga-plan-btn.is-open { background: color-mix(in srgb, var(--ga-accent) 8%, transparent); }
+
+/* Gợi ý tên bộ phận khi nhập + thu gọn khoảng trống phía trên form khi chưa có hạng mục */
+.ga-suggest { display: flex; flex-direction: column; border: 1px solid var(--ga-line); border-radius: 12px; overflow: hidden; background: var(--ga-card); }
+.ga-suggest[hidden] { display: none; }
+.ga-suggest-item { text-align: left; padding: 11px 12px; border: 0; border-bottom: 1px solid var(--ga-line); background: transparent; color: var(--ga-text); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.ga-suggest-item:last-child { border-bottom: 0; }
+.ga-suggest-item:active { background: var(--ga-todo-bg); }
+.ga-add.is-empty { margin-top: 0; }
+.ga-add.is-empty .ga-add-form { padding: 12px; gap: 8px; }

@@ -269,24 +269,61 @@ function gaToggleAddItem(open) {
   if (show && input) setTimeout(() => input.focus(), 50);
 }
 
+// Gợi ý tên bộ phận: danh mục mẫu + các tên gara đã từng thêm trên máy này (lưu localStorage, lỗi thì bỏ qua).
+const GA_PART_DEFAULTS = ['Vè trước trái', 'Vè trước phải', 'Vè sau trái', 'Vè sau phải', 'Cản trước', 'Cản sau', 'Đèn pha trái', 'Đèn pha phải', 'Đèn hậu trái', 'Đèn hậu phải', 'Gương chiếu hậu trái', 'Gương chiếu hậu phải', 'Cánh cửa trước trái', 'Cánh cửa trước phải', 'Cánh cửa sau trái', 'Cánh cửa sau phải', 'Mui xe', 'Nắp capo', 'Cốp sau', 'Kính chắn gió trước', 'Kính hậu', 'Ba đờ sốc trước', 'Ba đờ sốc sau', 'Lazang', 'Lốp xe', 'Ốp hông trái', 'Ốp hông phải', 'Lưới tản nhiệt', 'Két nước', 'Trụ A', 'Trụ B', 'Trụ C'];
+const GA_PART_KEY = 'gaPartNameHistory';
+function gaFold(text) { return String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().trim(); }
+function gaPartHistory() {
+  try { const list = JSON.parse(localStorage.getItem(GA_PART_KEY) || '[]'); return Array.isArray(list) ? list.filter(x => typeof x === 'string') : []; } catch (_) { return []; }
+}
+function gaRememberPart(name) {
+  const clean = String(name || '').trim();
+  if (!clean || clean.length > 60) return;
+  try {
+    const list = gaPartHistory().filter(x => gaFold(x) !== gaFold(clean));
+    list.unshift(clean);
+    localStorage.setItem(GA_PART_KEY, JSON.stringify(list.slice(0, 80)));
+  } catch (_) { /* không lưu được thì thôi, không ảnh hưởng thêm hạng mục */ }
+}
+function gaPartSuggestions(query) {
+  const key = gaFold(query);
+  if (!key) return [];
+  const existing = new Set((window.localActiveRequestedItems || localActiveRequestedItems || []).map(item => gaFold(item && item.tenHangMuc)));
+  const seen = new Set(), out = [];
+  [...gaPartHistory(), ...GA_PART_DEFAULTS].forEach(name => {
+    const f = gaFold(name);
+    if (seen.has(f) || existing.has(f) || !f.includes(key)) return;
+    seen.add(f); out.push(name);
+  });
+  return out.sort((a, b) => (gaFold(a).startsWith(key) ? 0 : 1) - (gaFold(b).startsWith(key) ? 0 : 1)).slice(0, 6);
+}
+function gaOnPartInput(input) {
+  const box = document.getElementById('gaSuggest');
+  if (!box || !input) return;
+  const list = gaPartSuggestions(input.value);
+  box.hidden = !list.length;
+  box.innerHTML = list.map(name => `<button type="button" class="ga-suggest-item" data-name="${escapeAttributeData(name)}" onclick="gaQuickAddItem(this.dataset.name)">${escapeHtmlOutput(name)}</button>`).join('');
+}
+function gaSubmitNewItem() {
+  const input = document.getElementById('txtGarageNewItemName');
+  const name = input ? input.value.trim() : '';
+  triggerAddNewGarageItemFromPortal();
+  gaRememberPart(name);
+}
 function gaQuickAddItem(name) {
   const input = document.getElementById('txtGarageNewItemName');
   if (!input) return;
   input.value = name;
-  triggerAddNewGarageItemFromPortal();
+  gaSubmitNewItem();
 }
 
 function gaAddItemBox(isEmpty) {
-  const existing = new Set(localActiveRequestedItems.map(item => String(item.tenHangMuc || '').trim().toLowerCase()));
-  const chips = ['Vè trước trái', 'Cản trước', 'Đèn pha', 'Gương chiếu hậu', 'Cánh cửa', 'Mui xe', 'Cản sau']
-    .filter(name => !existing.has(name.toLowerCase()))
-    .map(name => `<button type="button" class="ga-chip-btn" data-name="${escapeAttributeData(name)}" onclick="gaQuickAddItem(this.dataset.name)">${gaIcon(GA_ICONS.plus, 13)}${escapeHtmlOutput(name)}</button>`).join('');
   return `<section class="ga-add${isEmpty ? ' is-open is-empty' : ''}" id="gaAddWrap" aria-label="Thêm hạng mục giám định">
     ${isEmpty ? '' : `<button type="button" class="ga-add-toggle" onclick="gaToggleAddItem()">${gaIcon(GA_ICONS.plus, 18)}<span>Thêm hạng mục giám định</span></button>`}
     <div class="ga-add-form">
-      <div class="ga-add-row"><input id="txtGarageNewItemName" class="ga-input" type="text" enterkeyhint="done" autocomplete="off" aria-label="Tên bộ phận" placeholder="Nhập tên bộ phận..." onkeydown="if(event.key==='Enter'){event.preventDefault();triggerAddNewGarageItemFromPortal();}">
-        <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="triggerAddNewGarageItemFromPortal()">${gaIcon(GA_ICONS.plus, 17)}<span>Thêm</span></button></div>
-      ${chips ? `<span class="ga-label">Chạm để thêm nhanh</span><div class="ga-chips">${chips}</div>` : ''}
+      <div class="ga-add-row"><input id="txtGarageNewItemName" class="ga-input" type="text" enterkeyhint="done" autocomplete="off" aria-label="Tên bộ phận" placeholder="Nhập tên bộ phận..." oninput="gaOnPartInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();gaSubmitNewItem();}">
+        <button type="button" class="ga-btn ga-btn-primary ga-btn-sm" onclick="gaSubmitNewItem()">${gaIcon(GA_ICONS.plus, 17)}<span>Thêm</span></button></div>
+      <div class="ga-suggest" id="gaSuggest" hidden></div>
     </div></section>`;
 }
 
@@ -298,7 +335,7 @@ function gaRenderTask(key) {
   const empty = indices.length || key === 'damages' ? '' : '<p class="ga-empty">Chưa có hạng mục nào trong nhóm này.</p>';
   return `${gaAppbar('Quy trình giám định', { back: true })}
     <main class="ga-scroll"><section class="ga-card ga-task-head"><span class="ga-task-icon ga-tone-${key === 'documents' ? 'blue' : key === 'overall' ? 'green' : 'amber'}">${gaIcon(group.icon, 20)}</span><div><strong>${group.title}</strong><small id="gaTaskCount">${stats.done}/${stats.total} hạng mục đã chụp</small></div></section>
-      <ol class="ga-steps">${steps}</ol>${empty}${key === 'damages' ? gaAddItemBox(!indices.length) : ''}</main>${gaFooter(key)}`;
+      ${steps ? `<ol class="ga-steps">${steps}</ol>` : ''}${empty}${key === 'damages' ? gaAddItemBox(!indices.length) : ''}</main>${gaFooter(key)}`;
 }
 
 /* ---------- Bể ảnh & thông tin ---------- */
@@ -398,5 +435,7 @@ window.gaTogglePlanPanel = gaTogglePlanPanel;
 window.gaToggleGallery = gaToggleGallery;
 window.gaToggleAddItem = gaToggleAddItem;
 window.gaQuickAddItem = gaQuickAddItem;
+window.gaOnPartInput = gaOnPartInput;
+window.gaSubmitNewItem = gaSubmitNewItem;
 window.renderGarageApp = renderGarageApp;
 window.syncGarageAppFlow = syncGarageAppFlow;
