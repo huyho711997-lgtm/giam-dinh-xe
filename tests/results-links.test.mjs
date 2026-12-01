@@ -79,3 +79,14 @@ test('hộp thoại xác nhận rich hiển thị thông tin hồ sơ và đư�
   assert.equal(await p, true);
   assert.ok(!box.cls.has('p-modal--rich')); assert.ok(created.every(n => n.removed));
 });
+
+test('tên hạng mục được viết hoa chữ cái đầu', () => {
+  const src = source('js/features/workshop/results.js');
+  const a = src.indexOf('function capitalizeFirstLetter'), b = src.indexOf('window.capitalizeFirstLetter');
+  const c = {}; vm.createContext(c); vm.runInContext(src.slice(a, b) + '\nthis.f=capitalizeFirstLetter;', c);
+  assert.equal(c.f('cản trước phía dưới'), 'Cản trước phía dưới');
+  assert.equal(c.f('  ưu tiên '), 'Ưu tiên');
+  assert.equal(c.f('Vè trước phải'), 'Vè trước phải');
+  assert.equal(c.f(undefined), '');
+  assert.match(src, /capitalizeFirstLetter\(item\.tenHangMuc\)/);
+});

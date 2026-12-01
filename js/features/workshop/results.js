@@ -52,6 +52,13 @@
     }
     window.switchResultsTab = switchResultsTab;
 
+    // Viết hoa chữ cái đầu của tên hạng mục (giữ nguyên phần còn lại; an toàn với tiếng Việt).
+    function capitalizeFirstLetter(value) {
+      const text = String(value == null ? '' : value).trim();
+      return text ? text.charAt(0).toLocaleUpperCase('vi') + text.slice(1) : '';
+    }
+    window.capitalizeFirstLetter = capitalizeFirstLetter;
+
     // ── Liên kết Garage / kết quả & trả lại trạng thái ──────────────────────
     function caseShareLinks(caseId) {
       const base = `${getCleanOriginBaseUrl()}?idCa=${encodeURIComponent(caseId)}`;
@@ -173,7 +180,7 @@
             <td data-label="#" class="rs-col-num"><div class="evidence-request-number rs-num">${String(index+1).padStart(2,'0')}</div></td>
             <td data-label="Hạng mục" class="rs-col-item">
               ${getCategoryBadgeMarkup(item.tenHangMuc, item.taoBoiGara)}
-              <strong class="rs-item-name">${escapeHtmlOutput(item.tenHangMuc || `Hạng mục ${index+1}`)}</strong>
+              <strong class="rs-item-name">${escapeHtmlOutput(capitalizeFirstLetter(item.tenHangMuc) || `Hạng mục ${index+1}`)}</strong>
             </td>
             <td data-label="Hình ảnh minh chứng">${urls.length ? renderThumbs(urls, index) : '<span class="rs-empty">Garage chưa cung cấp ảnh</span>'}</td>
             <td data-label="Thông tin Garage" class="rs-col-note">
