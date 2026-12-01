@@ -401,3 +401,7 @@ body:not(.light-mode) #modalOverlay.ga-submit-confirm { --ga-confirm-card:#151c3
 .ga-document-download { display:grid; place-items:center; flex:none; width:32px; height:32px; color:var(--ga-accent); }
 .ga-documents-status { margin:10px 0 0; color:var(--ga-soft); font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
 .ga-documents-status:empty { display:none; }
+
+/* Thông báo Garage ở gần cạnh dưới để không che thanh điều hướng. */
+body:has(.ga-app) #toastContainer[popover] { inset:auto auto calc(18px + env(safe-area-inset-bottom, 0px)) 50%; width:min(390px, calc(100vw - 32px)); transform:translateX(-50%); }
+body:has(.ga-app .ga-footer) #toastContainer[popover] { bottom:calc(112px + env(safe-area-inset-bottom, 0px)); }
