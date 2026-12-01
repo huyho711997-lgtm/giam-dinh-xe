@@ -54,5 +54,5 @@ test('sidebar chỉ hiện nút trả lại khi hồ sơ đã giám định', ()
   const s = source('js/features/workshop/results.js');
   assert.match(s, /statusDone && canManageCaseNode\(node\) \? `<button[^`]*reopenCaseForGarage/);
   assert.match(s, /copyCaseShareLink\('garage'\)/);
-  assert.match(s, /copyCaseShareLink\('result'\)/);
+  assert.doesNotMatch(s, /<b>Liên kết kết quả<\/b>/);
 });

@@ -301,7 +301,6 @@
               ${node.idCa ? `<section class="rs-side-card rs-links-card">
                 <h4>Liên kết &amp; trạng thái</h4>
                 <div class="rs-link-row"><div><b>Liên kết Garage</b><small>${statusDone ? 'Đang khóa vì Garage đã gửi hồ sơ' : 'Garage nhập hạng mục và tải ảnh'}</small></div><span><button type="button" class="rs-btn" onclick="copyCaseShareLink('garage')">Sao chép</button><button type="button" class="rs-btn rs-btn-icon" aria-label="Mở liên kết Garage" title="Mở liên kết Garage" onclick="openCaseShareLink('garage')">↗</button></span></div>
-                <div class="rs-link-row"><div><b>Liên kết kết quả</b><small>Giám định viên xem &amp; đối chiếu</small></div><span><button type="button" class="rs-btn" onclick="copyCaseShareLink('result')">Sao chép</button><button type="button" class="rs-btn rs-btn-icon" aria-label="Mở liên kết kết quả" title="Mở liên kết kết quả" onclick="openCaseShareLink('result')">↗</button></span></div>
               </section>` : ''}
               <section class="rs-side-card">
                 <h4>Tiến độ bổ sung ảnh</h4>
