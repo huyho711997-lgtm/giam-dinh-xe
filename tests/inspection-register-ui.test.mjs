@@ -38,16 +38,14 @@ const caseEntry = (over = {}) => ['case-1', {
   ...over
 }];
 
-test('trang hồ sơ giám định có ba thẻ tổng quan bấm để lọc', () => {
+test('trang hồ sơ giám định không còn khối thẻ tổng quan, chỉ còn thanh lọc', () => {
   const html = build().renderInspectionRegisterPage();
-  for (const key of ['all', 'pending', 'completed']) {
-    assert.match(html, new RegExp(`data-inspection-filter="${key}"`), `thiếu thẻ lọc ${key}`);
-  }
-  for (const id of ['lblTotalCases', 'lblPendingCases', 'lblCompletedCases']) {
-    assert.match(html, new RegExp(`id="${id}"`), `thiếu mốc đếm ${id}`);
-  }
-  assert.match(html, /aria-label="Lọc nhanh hồ sơ theo trạng thái"/);
-  assert.match(html, /class="claims-metric-card inspection-metric/);
+  assert.doesNotMatch(html, /inspection-metrics/);
+  assert.doesNotMatch(html, /inspection-metric\b/);
+  assert.match(html, /id="inspectionStatusFilter"/);
+  assert.match(html, /<option value="all">Tất cả trạng thái<\/option>/);
+  assert.match(html, /<option value="pending">Chờ giám định<\/option>/);
+  assert.match(html, /<option value="completed">Đã giám định<\/option>/);
 });
 
 test('trang giữ nguyên các mốc điều khiển bảng mà runtime đang dùng', () => {
@@ -55,8 +53,6 @@ test('trang giữ nguyên các mốc điều khiển bảng mà runtime đang d�
   for (const id of ['caseSearchInput', 'inspectionStatusFilter', 'inspectionPerPage', 'casePaginationRange', 'casePaginationTotal', 'casePaginationControls', 'tblCasesBodyContainer']) {
     assert.match(html, new RegExp(`id="${id}"`), `thiếu mốc ${id}`);
   }
-  assert.match(html, /data-inspection-share/);
-  assert.match(html, /claims-metric-track/);
 });
 
 test('dòng hồ sơ hiển thị trạng thái, tiến độ ảnh và thao tác', () => {
