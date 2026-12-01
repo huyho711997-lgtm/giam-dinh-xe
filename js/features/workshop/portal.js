@@ -40,6 +40,7 @@
         } else if (garagePortalMounted && document.querySelector('[data-garage-portal="active"]')) {
           refreshGarageProgressUI();
           refreshAllEvidenceCardsFromState();
+          if (typeof gaSyncOcrCards === 'function') gaSyncOcrCards();   // AI vừa đọc xong giấy tờ → cập nhật thẻ đăng kiểm / GPLX
         } else {
           renderPortalGarageInteractiveInputView();
         }

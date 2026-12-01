@@ -356,3 +356,21 @@ body:not(.light-mode) #modalOverlay.ga-submit-confirm { --ga-confirm-card:#151c3
 #modalOverlay.ga-submit-confirm #modalConfirm { border:1px solid var(--ga-confirm-accent); background:var(--ga-confirm-accent); color:#fff; }
 #modalOverlay.ga-submit-confirm .p-modal-btns button:focus-visible { outline:2px solid #647ff0; outline-offset:3px; }
 @media (max-width:360px) { #modalOverlay.ga-submit-confirm { padding:14px; } #modalOverlay.ga-submit-confirm .p-modal { padding:22px; } #modalOverlay.ga-submit-confirm .p-modal-btns .btn-premium { font-size:12px; } }
+
+/* Thẻ thông tin OCR (Đăng kiểm / GPLX) ở màn Thông tin chi tiết */
+.ga-ocr-card { display: flex; flex-direction: column; gap: 14px; padding: 14px; }
+.ga-ocr-head { display: flex; align-items: center; gap: 12px; }
+.ga-ocr-head > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ga-ocr-head strong { font-size: 14px; font-weight: 800; color: var(--ga-text); }
+.ga-ocr-head small { font-size: 10.8px; color: var(--ga-soft); line-height: 1.4; }
+.ga-ocr-state { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 10.2px; font-weight: 800; background: var(--ga-todo-bg); color: var(--ga-todo); white-space: nowrap; }
+.ga-ocr-state.is-ai { background: var(--ga-ok-bg); color: var(--ga-ok); }
+.ga-ocr-state.is-edited { background: var(--ga-blue-bg); color: var(--ga-blue); }
+.ga-ocr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ga-ocr-field { margin: 0; min-width: 0; }
+.ga-ocr-field:first-child { grid-column: 1 / -1; }
+.ga-ocr-ai { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--ga-ok-bg); color: var(--ga-ok); font-style: normal; font-size: 8.8px; font-weight: 800; letter-spacing: .04em; vertical-align: 1px; }
+.ga-ocr-foot { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.ga-ocr-foot small { flex: 1; font-size: 10.6px; color: var(--ga-soft); line-height: 1.45; }
+.ga-ocr-foot .ga-btn { flex: none; }
+@media (max-width: 360px) { .ga-ocr-grid { grid-template-columns: 1fr; } .ga-ocr-foot { flex-direction: column; align-items: stretch; } }

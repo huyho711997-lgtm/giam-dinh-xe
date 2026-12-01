@@ -353,10 +353,68 @@ function gaRenderPool() {
   return `${gaAppbar('Đối chiếu ảnh hiện trạng', { back: true })}<main class="ga-scroll"><p class="ga-lead">Kho ảnh hiện trạng do giám định viên tải lên. Đối chiếu với các hạng mục khi chụp tại xưởng.</p>${body}</main>${gaFooter('pool')}`;
 }
 
+/* Thông tin OCR từ giấy tờ (đăng kiểm, GPLX): hiển thị tách thẻ, gara/giám định viên chỉnh tay được.
+   Dữ liệu = OCR (thongTinGiayTo.truong) bị chỉnh tay (thongTinTaiNan) đè lên — cùng nguồn với Thông báo tai nạn, nên sửa ở đây là sửa ở đó. */
+const GA_OCR_CARDS = [
+  {id: 'dangkiem', title: 'Đăng kiểm', hint: 'Sổ/tem đăng kiểm', icon: 'check', tone: 'green', fields: [['dkSo', 'Số đăng kiểm'], ['dkFrom', 'Ngày kiểm định'], ['dkTo', 'Hạn kiểm định']]},
+  {id: 'gplx', title: 'Giấy phép lái xe', hint: 'GPLX', icon: 'user', tone: 'blue', fields: [['driver', 'Họ tên'], ['gplxSo', 'Số GPLX'], ['gplxHang', 'Hạng'], ['gplxFrom', 'Có hiệu lực từ'], ['gplxTo', 'Có giá trị đến']]}
+];
+function gaOcrValues(node) {
+  const api = window.AccidentNotice, data = api && api.buildData ? api.buildData(node || {}) : {}, ai = node?.thongTinGiayTo?.truong || {}, saved = node?.thongTinTaiNan || {};
+  return {data, ai, saved};
+}
+function gaOcrCardState(card, values) {
+  const fromAi = card.fields.some(([key]) => values.ai[key] && values.saved[key] === undefined), edited = card.fields.some(([key]) => values.saved[key] !== undefined && String(values.saved[key] || '') !== String(values.ai[key] || ''));
+  return edited ? {cls: 'is-edited', text: 'Đã chỉnh tay'} : fromAi ? {cls: 'is-ai', text: 'AI đã đọc'} : {cls: 'is-empty', text: 'Chưa có dữ liệu'};
+}
+function gaRenderOcrCards(node) {
+  const values = gaOcrValues(node), reading = !!node?.thongTinGiayTo === false;
+  return GA_OCR_CARDS.map(card => {
+    const state = gaOcrCardState(card, values);
+    const inputs = card.fields.map(([key, label]) => `<label class="ga-field ga-ocr-field"><span class="ga-label">${label}${values.ai[key] && values.saved[key] === undefined ? '<i class="ga-ocr-ai" title="AI đọc từ giấy tờ">AI</i>' : ''}</span><input class="ga-input" type="text" data-ga-ocr="${key}" value="${escapeAttributeData(values.data[key] || '')}" placeholder="${/From|To$|Hang$/.test(key) ? (key === 'gplxHang' ? 'VD: B2' : 'dd/mm/yyyy') : 'Chưa có'}" autocomplete="off" oninput="gaOcrDirty(this)"></label>`).join('');
+    return `<section class="ga-card ga-ocr-card" data-ga-ocr-card="${card.id}"><header class="ga-ocr-head"><span class="ga-task-icon ga-tone-${card.tone}">${gaIcon(GA_ICONS[card.icon] || GA_ICONS.info, 18)}</span><div><strong>${card.title}</strong><small>${reading && state.cls === 'is-empty' ? 'Đang chờ AI đọc ' + card.hint.toLowerCase() + '…' : 'Thông tin đọc từ ' + card.hint.toLowerCase()}</small></div><span class="ga-ocr-state ${state.cls}" data-ga-ocr-state>${state.text}</span></header><div class="ga-ocr-grid">${inputs}</div><div class="ga-ocr-foot"><small>Kiểm tra và sửa nếu AI đọc chưa đúng.</small><button type="button" class="ga-btn ga-btn-primary ga-btn-sm" data-ga-ocr-save onclick="gaSaveOcrCard('${card.id}')" disabled>Lưu thay đổi</button></div></section>`;
+  }).join('');
+}
+function gaOcrDirty(input) {
+  input.dataset.dirty = '1';
+  const card = input.closest('[data-ga-ocr-card]'), button = card && card.querySelector('[data-ga-ocr-save]');
+  if (button) button.disabled = false;
+}
+// Làm mới giá trị khi AI vừa đọc xong (dữ liệu Firebase đổi), không đụng vào ô đang gõ hoặc đã sửa dở.
+function gaSyncOcrCards() {
+  const node = window.localActiveCaseNode || (typeof localActiveCaseNode !== 'undefined' ? localActiveCaseNode : null);
+  if (!node || !document.querySelector('[data-ga-ocr-card]')) return;
+  const values = gaOcrValues(node);
+  GA_OCR_CARDS.forEach(card => {
+    const box = document.querySelector(`[data-ga-ocr-card="${card.id}"]`); if (!box) return;
+    card.fields.forEach(([key]) => {
+      const input = box.querySelector(`[data-ga-ocr="${key}"]`);
+      if (input && input !== document.activeElement && input.dataset.dirty !== '1') input.value = values.data[key] || '';
+    });
+    const state = gaOcrCardState(card, values), chip = box.querySelector('[data-ga-ocr-state]');
+    if (chip) { chip.className = `ga-ocr-state ${state.cls}`; chip.textContent = state.text; }
+  });
+}
+async function gaSaveOcrCard(id) {
+  const card = GA_OCR_CARDS.find(item => item.id === id), box = document.querySelector(`[data-ga-ocr-card="${id}"]`), node = typeof localActiveCaseNode !== 'undefined' ? localActiveCaseNode : null;
+  if (!card || !box || !node || !node.idCa || typeof dbNodeInstance === 'undefined' || !dbNodeInstance) return;
+  const button = box.querySelector('[data-ga-ocr-save]'), update = {};
+  card.fields.forEach(([key]) => { const input = box.querySelector(`[data-ga-ocr="${key}"]`); if (input) update[key] = String(input.value || '').replace(/\s+/g, ' ').trim().slice(0, 200); });
+  if (button) button.disabled = true;
+  try {
+    await dbNodeInstance.ref(`cases/${node.idCa}/thongTinTaiNan`).update(update);   // chỉ ghi các trường của thẻ này, giữ nguyên phần còn lại
+    box.querySelectorAll('[data-dirty]').forEach(input => { delete input.dataset.dirty; });
+    if (typeof triggerToast === 'function') triggerToast(`Đã lưu thông tin ${card.title.toLowerCase()}.`, 'success');
+  } catch (error) {
+    if (button) button.disabled = false;
+    if (typeof triggerToast === 'function') triggerToast('Không lưu được: ' + (error.message || error), 'warning');
+  }
+}
+
 function gaRenderInfo(node) {
   const info = gaRequesterInfo(node);
   const row = (label, value) => `<div class="ga-info-row"><dt>${label}</dt><dd>${escapeHtmlOutput(value)}</dd></div>`;
-  return `${gaAppbar('Thông tin chi tiết', { back: true })}<main class="ga-scroll"><dl class="ga-card ga-info">${row('Số hồ sơ', info.caseId)}${row('Biển số / Xe', info.plate)}${row('Garage', info.garage)}${row('Người yêu cầu', info.name)}${row('Thời gian yêu cầu', info.when)}${node.ghiChu ? row('Ghi chú', node.ghiChu) : ''}</dl></main>${gaFooter('info')}`;
+  return `${gaAppbar('Thông tin chi tiết', { back: true })}<main class="ga-scroll"><dl class="ga-card ga-info">${row('Số hồ sơ', info.caseId)}${row('Biển số / Xe', info.plate)}${row('Garage', info.garage)}${row('Người yêu cầu', info.name)}${row('Thời gian yêu cầu', info.when)}${node.ghiChu ? row('Ghi chú', node.ghiChu) : ''}</dl>${gaRenderOcrCards(node)}</main>${gaFooter('info')}`;
 }
 
 /* ---------- Điều phối ---------- */
@@ -430,6 +488,12 @@ function syncGarageAppFlow() {
 }
 
 window.garageGoto = garageGoto;
+window.gaOcrDirty = gaOcrDirty;
+window.gaSaveOcrCard = gaSaveOcrCard;
+window.gaSyncOcrCards = gaSyncOcrCards;
+window.gaOcrValues = gaOcrValues;
+window.gaOcrCardState = gaOcrCardState;
+window.gaRenderOcrCards = gaRenderOcrCards;
 window.gaRefreshDamageControls = gaRefreshDamageControls;
 window.gaTogglePlanPanel = gaTogglePlanPanel;
 window.gaToggleGallery = gaToggleGallery;
