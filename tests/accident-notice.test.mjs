@@ -102,15 +102,17 @@ test('thao tác thông báo nằm riêng trên thanh trên và đọc lại ch�
 });
 
 
-test('nơi sửa chữa nằm dưới diễn biến tai nạn', () => {
-  const pane = load().renderPane(NODE);
-  const date = pane.indexOf('data-an="ngayGio"');
-  const location = pane.indexOf('data-an="diaDiem"');
-  const repair = pane.indexOf('data-an="deXuat"');
-  const details = pane.indexOf('data-an="dienBien"');
-  assert.ok(date >= 0 && date < location && location < details && details < repair);
+test('ẩn nơi sửa chữa nhưng giữ giá trị khi lưu và xuất', async () => {
+  let saved;
+  const c = {window:{activeResultsCaseKey:'case1'}, document:{getElementById:()=>null,querySelectorAll:()=>[]}, localStorage:{getItem:()=>null},
+    localActiveCaseNode:{tenGara:'Gara mặc định',thongTinTaiNan:{deXuat:'Sửa chữa tại: Gara đã lưu'}},
+    dbNodeInstance:{ref:()=>({child:()=>({set:async value=>{saved=value;}})})}};
+  vm.createContext(c); vm.runInContext(fs.readFileSync('js/features/documents/accident-notice.js','utf8'), c);
+  assert.doesNotMatch(c.window.AccidentNotice.renderPane(c.localActiveCaseNode), /data-an="deXuat"|Nơi sửa chữa/);
+  assert.equal(c.window.AccidentNotice.buildData(c.localActiveCaseNode).deXuat, 'Sửa chữa tại: Gara đã lưu');
+  await c.window.accidentNoticeSave();
+  assert.equal(saved.deXuat, 'Sửa chữa tại: Gara đã lưu');
 });
-
 
 test('loại hình bảo hiểm nằm trước các trường bảo hiểm', () => {
   const pane = load().renderPane(NODE);

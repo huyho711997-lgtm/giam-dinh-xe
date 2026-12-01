@@ -10,9 +10,9 @@
     ['Lái xe', [['driver', 'Họ tên lái xe'], ['driverPhone', 'SĐT lái xe'], ['gplxSo', 'GPLX số'], ['gplxHang', 'Hạng'], ['gplxFrom', 'Hiệu lực từ'], ['gplxTo', 'Hiệu lực đến']]],
     ['Đăng kiểm', [['dkSo', 'Đăng kiểm số'], ['dkFrom', 'Đăng kiểm từ'], ['dkTo', 'Đăng kiểm đến']]],
     ['Bảo hiểm', [['bhBbSo', 'GCN bắt buộc số'], ['bhBbFrom', 'Bắt buộc từ'], ['bhBbTo', 'Bắt buộc đến'], ['bhTnSo', 'GCN tự nguyện số'], ['bhTnFrom', 'Tự nguyện từ'], ['bhTnTo', 'Tự nguyện đến']]],
-    ['Tai nạn', [['ngayGio', 'Ngày, giờ xảy ra'], ['diaDiem', 'Địa điểm'], ['dienBien', 'Diễn biến & nguyên nhân', 'area'], ['deXuat', 'Nơi sửa chữa']]]
+    ['Tai nạn', [['ngayGio', 'Ngày, giờ xảy ra'], ['diaDiem', 'Địa điểm'], ['dienBien', 'Diễn biến & nguyên nhân', 'area']]]
   ];
-  const KEYS = SECTIONS.flatMap(section => section[1].map(field => field[0]));
+  const KEYS = [...SECTIONS.flatMap(section => section[1].map(field => field[0])), 'deXuat'];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
   const clean = value => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
   const norm = value => String(value ?? '').replace(/đ/g, 'd').replace(/Đ/g, 'D').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[ \s]+/g, ' ').trim().toLowerCase();
@@ -482,7 +482,7 @@
     } finally { running = false; const btn = document.getElementById('anRun'); if (btn) btn.disabled = false; setTimeout(paintCheck, 150); }
   }
   function readForm() {
-    const data = {loaiHinh: {}};
+    const data = {deXuat: buildData(caseNode()).deXuat, loaiHinh: {}};
     document.querySelectorAll('[data-an]').forEach(el => { data[el.dataset.an] = clean(el.value); });
     document.querySelectorAll('[data-an-box]').forEach(el => { data.loaiHinh[el.dataset.anBox] = el.checked; });
     return data;

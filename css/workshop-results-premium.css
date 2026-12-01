@@ -229,6 +229,7 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 .results-page .an-field.is-filled input, .results-page .an-field.is-filled textarea { border-style:solid; border-color:var(--rs-line); background:var(--rs-soft); }
 .results-page .an-field input::placeholder, .results-page .an-field textarea::placeholder { color:color-mix(in srgb,var(--rs-muted) 60%,transparent); font-weight:500; }
 .results-page .an-field input:focus, .results-page .an-field textarea:focus { outline:0; border-style:solid; border-color:var(--rs-gold); background:var(--rs-paper); box-shadow:0 0 0 3px color-mix(in srgb,var(--rs-gold) 20%,transparent); }
+.results-page .an-field:not(.is-filled) input[data-an], .results-page .an-field:not(.is-filled) textarea[data-an] { border-color:#d94a48; border-style:solid; }
 .results-page .an-chips { display:flex; flex-wrap:wrap; gap:8px; }
 .results-page .an-chip { position:relative; cursor:pointer; }
 .results-page .an-chip input { position:absolute; opacity:0; inset:0; }

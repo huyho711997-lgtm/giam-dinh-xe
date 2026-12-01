@@ -314,6 +314,7 @@
         el.innerHTML = markup;
         el.querySelectorAll('[data-an]').forEach(field => { if (field.dataset.an in dirty) field.value = dirty[field.dataset.an]; });
         el.querySelectorAll('[data-an-box]').forEach(field => { if (field.dataset.anBox in dirtyBoxes) field.checked = dirtyBoxes[field.dataset.anBox]; });
+        if (typeof window.accidentNoticeTouch === 'function') window.accidentNoticeTouch();
         if (activeTab) el.querySelector(`.rs-tab[data-tab="${activeTab}"]`)?.click();
         const input = el.querySelector('#searchHangMucInput');
         if (input && search) { input.value = search; filterHangMucRows(search); }
