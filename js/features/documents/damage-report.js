@@ -129,9 +129,14 @@
     // Thứ tự theo biên bản: thời gian, các bên, phương tiện, hạng mục, nhận xét, ý kiến KH, đơn vị sửa chữa
     const ordered = [sections[0], sections[1], sections[2], itemsCard, sections[3], opinion, sections[4]].join('');
     return '<div class="bb-bar"><p id="bbStatus" class="an-status" role="status" aria-live="polite">' + esc(hint) + '</p>'
-      + '<div class="bb-actions"><button type="button" class="rs-btn an-action-btn" onclick="damageReportSave()"><span>Lưu</span></button>'
-      + '<button type="button" class="rs-btn rs-btn-primary an-download-btn" onclick="damageReportDownload()" aria-label="Tải biên bản giám định (.docx)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg><span>Tải biên bản</span><small>DOCX</small></button></div></div>'
+      + '</div>'
       + '<div class="an-form bb-form" oninput="damageReportTouch()">' + ordered + '</div>';
+  }
+  // Nút trên thanh trên của trang (giống tab Thông báo tai nạn); chỉ hiện khi đang ở tab BB giám định (CSS).
+  function renderActions() {
+    return '<div class="an-top-actions bb-top-actions" role="group" aria-label="Biên bản giám định"><div class="an-action-group an-document-actions" role="group">'
+      + '<button type="button" class="rs-btn an-action-btn an-save-btn" onclick="damageReportSave()"><span>Lưu</span></button>'
+      + '<button type="button" class="rs-btn rs-btn-primary an-download-btn" aria-label="Tải biên bản giám định (.docx)" onclick="damageReportDownload()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg><span>Tải biên bản</span><small>DOCX</small></button></div></div>';
   }
   function readFormRaw() { return readForm(true); }
   function readForm(keepEmpty) {
@@ -182,5 +187,5 @@
     } catch (error) { setStatus(error.message); toast(error.message, 'warning'); }
   }
   Object.assign(window, {damageReportSave: () => save(false).catch(error => toast('Không lưu được biên bản: ' + (error.message || error), 'warning')), damageReportDownload: download, damageReportAddItem: addItem, damageReportRemoveItem: removeItem, damageReportTouch: touch});
-  window.DamageReport = {buildData, baseFromNode, itemsFromCase, fillReportXml, buildReportBlob, renderPane, snapshot, restore, KEYS};
+  window.DamageReport = {buildData, baseFromNode, itemsFromCase, fillReportXml, buildReportBlob, renderPane, renderActions, snapshot, restore, KEYS};
 })();

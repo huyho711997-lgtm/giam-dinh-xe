@@ -88,6 +88,7 @@ test('tab BB giám định: ô nhập, bảng hạng mục sửa được, nút 
   ['gdvName', 'plate', 'nguyenNhan', 'yKien', 'donViSc', 'soPhuLuc'].forEach(key => assert.match(html, new RegExp('data-bb="' + key + '"')));
   assert.match(html, /data-bb-radio="loaiTt" value="vcx" checked/); assert.match(html, /data-bb-radio="yKienKh" value="dongY"/);
   assert.equal((html.match(/data-bb-item/g) || []).length, 2); assert.match(html, /<option value="thay" selected>/);
-  assert.match(html, /damageReportSave\(\)/); assert.match(html, /damageReportDownload\(\)/); assert.match(html, /damageReportAddItem\(\)/);
+  assert.match(html, /damageReportAddItem\(\)/); assert.doesNotMatch(html, /damageReportDownload/);
+  const actions = api.renderActions(); assert.match(actions, /bb-top-actions/); assert.match(actions, /damageReportSave\(\)/); assert.match(actions, /damageReportDownload\(\)/);
   assert.doesNotMatch(html, /<img src=x/); assert.match(html, /&lt;img/);
 });

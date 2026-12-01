@@ -229,6 +229,7 @@
               <h1>Hồ sơ giám định từ xa</h1>
             </div>
             ${window.AccidentNotice ? window.AccidentNotice.renderActions() : ''}
+            ${window.DamageReport ? window.DamageReport.renderActions() : ''}
             ${completedEvidenceItems > 0 ? `<button type="button" class="rs-btn rs-zip-btn" aria-label="Tải toàn bộ ảnh (.ZIP)" onclick="downloadAllCategoriesZip()">${ICON_DOWNLOAD}<span>Tải toàn bộ ảnh (.ZIP)</span></button>` : ''}
           </header>
           <div class="rs-layout">

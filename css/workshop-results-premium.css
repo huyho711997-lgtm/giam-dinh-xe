@@ -199,7 +199,7 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 
 /* Tab Thông báo tai nạn */
 .results-page .an-top-actions { display:none; align-items:center; gap:12px; }
-.results-page:has(.rs-tab[data-tab="notice"].is-active) .an-top-actions { display:flex; }
+.results-page:has(.rs-tab[data-tab="notice"].is-active) .an-top-actions:not(.bb-top-actions), .results-page:has(.rs-tab[data-tab="bb"].is-active) .bb-top-actions { display:flex; }
 .results-page .an-action-group { display:flex; align-items:center; gap:4px; }
 .results-page .an-ocr-actions { padding:4px; border:1px solid var(--rs-line); border-radius:13px; background:var(--rs-soft); }
 .results-page .an-action-label { padding:0 8px; color:var(--rs-muted); font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
@@ -366,7 +366,6 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 /* ---- Tab BB giám định ---- */
 .results-page .bb-bar { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
 .results-page .bb-bar .an-status { flex:1 1 320px; margin:0; }
-.results-page .bb-actions { display:flex; gap:8px; align-items:center; }
 .results-page .bb-ico { font-size:13px; font-weight:800; font-style:normal; }
 .results-page .bb-items { min-width:0; overflow-x:auto; }
 .results-page .bb-table { width:100%; border-collapse:separate; border-spacing:0 8px; min-width:640px; }
