@@ -73,7 +73,7 @@
       const id = localActiveCaseNode?.idCa;
       if (!id) return triggerToast('Không xác định được mã hồ sơ.', 'error');
       const links = caseShareLinks(id);
-      executeTextCopyToClipboardRawString(links[kind] || links.garage, kind === 'result' ? 'Đã sao chép liên kết xem kết quả.' : 'Đã sao chép liên kết Garage.');
+      executeTextCopyToClipboardRawString(window.TascoChrome.shareText(kind === 'result' ? 'result' : 'garage', localActiveCaseNode?.bienSo, links[kind] || links.garage), kind === 'result' ? 'Đã sao chép liên kết xem kết quả.' : 'Đã sao chép liên kết Garage.');
     }
     function openCaseShareLink(kind) {
       const id = localActiveCaseNode?.idCa;

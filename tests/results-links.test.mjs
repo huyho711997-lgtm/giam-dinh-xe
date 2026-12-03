@@ -17,6 +17,7 @@ function setup({node, user = {uid:'u1', email:'a@x.vn'}, role = 'user', confirm 
     logUserActivity:(...a)=>calls.log.push(a), console
   };
   vm.createContext(c);
+  vm.runInContext(source('js/core/open-in-chrome.js'), c);
   const src = source('js/features/workshop/results.js');
   const start = src.indexOf('function caseShareLinks');
   const end = src.indexOf('window.reopenCaseForGarage');
@@ -25,10 +26,10 @@ function setup({node, user = {uid:'u1', email:'a@x.vn'}, role = 'user', confirm 
 }
 
 test('lấy lại liên kết Garage và liên kết kết quả đúng định dạng', () => {
-  const {calls, f} = setup({node:{idCa:'CASE_1 A', trangThai:'Đã điền'}});
+  const {calls, f} = setup({node:{idCa:'CASE_1 A', bienSo:'49A-490.13', trangThai:'Đã điền'}});
   f.copyCaseShareLink('garage'); f.copyCaseShareLink('result'); f.openCaseShareLink('result');
-  assert.equal(calls.copy[0][0], 'https://app.test/?idCa=CASE_1%20A');
-  assert.equal(calls.copy[1][0], 'https://app.test/?idCa=CASE_1%20A&view=result');
+  assert.equal(calls.copy[0][0], 'Link giám định tổn thất 49A49013:\nhttps://app.test/?idCa=CASE_1%20A');
+  assert.equal(calls.copy[1][0], 'Link kết quả giám định tổn thất 49A49013:\nhttps://app.test/?idCa=CASE_1%20A&view=result');
   assert.equal(calls.open[0][0], 'https://app.test/?idCa=CASE_1%20A&view=result');
 });
 
