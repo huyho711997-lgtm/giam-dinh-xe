@@ -451,7 +451,30 @@ function triggerCustomCameraCapture() {
 }
 
 
+    // Một số trình duyệt nhúng trên iPhone (mini-app, webview) bỏ qua playsinline: video camera tự nhảy sang trình phát toàn màn hình
+    // của iOS ("TRỰC TIẾP", xoay ngang, tự dừng). Khi phát hiện, tắt camera tích hợp và chuyển sang camera hệ thống; nhớ lựa chọn cho các lần sau.
+    const CAMERA_INLINE_BROKEN_KEY = 'tasco-camera-inline-broken';
+    const cameraInlineBroken = () => { try { return localStorage.getItem(CAMERA_INLINE_BROKEN_KEY) === '1'; } catch (_) { return false; } };
+    function openNativeCameraInput(requestIndex) {
+      const fileInput = document.getElementById(`garageEvidenceInput_${requestIndex}`);
+      if (!fileInput) return false;
+      fileInput.setAttribute('capture', 'environment');
+      fileInput.dataset.sourceType = 'camera';
+      fileInput.click();
+      fileInput.removeAttribute('capture');
+      return true;
+    }
+    function handleCameraFullscreenTakeover(video) {
+      try { if (video.webkitDisplayingFullscreen && video.webkitExitFullscreen) video.webkitExitFullscreen(); } catch (_) { /* bỏ qua */ }
+      try { localStorage.setItem(CAMERA_INLINE_BROKEN_KEY, '1'); } catch (_) { /* bỏ qua */ }
+      const requestIndex = customCameraRequestIndex;
+      closeCustomCameraModal(false);
+      triggerToast('Trình duyệt này không hiển thị được camera tích hợp. Đã chuyển sang camera của máy.', 'warning');
+      setTimeout(() => openNativeCameraInput(requestIndex), 350);
+    }
+
     async function openCustomCameraModal(requestIndex) {
+      if (cameraInlineBroken() && openNativeCameraInput(requestIndex)) return;
       customCameraRequestIndex = requestIndex;
       customCameraPhotos = [];
       customCameraDeviceId = null; cameraDigitalZoom = 1; cameraLens.level = 1; cameraLens.zoomCaps = null;
@@ -480,8 +503,16 @@ function triggerCustomCameraCapture() {
       if (!video) return;
       
       video.setAttribute('playsinline', 'true');
+      video.setAttribute('webkit-playsinline', 'true');
       video.setAttribute('autoplay', 'true');
+      video.setAttribute('disablepictureinpicture', '');
+      video.disablePictureInPicture = true;
+      video.controls = false;
       video.muted = true;
+      if (!video.fsGuard && typeof video.addEventListener === 'function') {
+        video.fsGuard = true;
+        video.addEventListener('webkitbeginfullscreen', () => handleCameraFullscreenTakeover(video));
+      }
 
       const constraintOptions = [
         ...(customCameraDeviceId && customCameraFacingMode === 'environment' ? [{ video: { deviceId: { exact: customCameraDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 24, max: 24 } }, audio: false }] : []),
