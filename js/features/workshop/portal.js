@@ -470,7 +470,6 @@
 
 
     function triggerUploadFromGallery(index) {
-      prefetchGpsCoordinates();
       const inputEl = document.getElementById(`garageEvidenceInput_${index}`);
       if (inputEl) {
         inputEl.removeAttribute('capture');

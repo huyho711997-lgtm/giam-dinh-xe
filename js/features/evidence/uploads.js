@@ -114,9 +114,11 @@
       const categoryName = localActiveRequestedItems[requestIndex].tenHangMuc || `H\u1ea1ng m\u1ee5c ${requestIndex + 1}`;
       setEvidenceUploadUI(requestIndex, true, `\u0110ang x\u1eed l\u00fd ${incomingFiles.length} \u1ea3nh`, 5);
 
-      setEvidenceUploadUI(requestIndex, true, 'Đang đóng dấu ngày giờ & toạ độ...', 10);
+      // Ảnh tải từ máy (thư viện) giữ nguyên, không đóng dấu ngày giờ / vị trí; chỉ ảnh chụp bằng camera mới đóng dấu.
+      const stampPhotos = isCameraSource;
+      if (stampPhotos) setEvidenceUploadUI(requestIndex, true, 'Đang đóng dấu ngày giờ & toạ độ...', 10);
       const processedFiles = await Promise.all(
-        incomingFiles.map(file => addWatermarkToImageFile(file, categoryName,{isCameraSource}))
+        incomingFiles.map(file => stampPhotos ? addWatermarkToImageFile(file, categoryName,{isCameraSource}) : file)
       );
 
       const currentUrls = normalizeEvidenceImageUrls(localActiveRequestedItems[requestIndex]);
