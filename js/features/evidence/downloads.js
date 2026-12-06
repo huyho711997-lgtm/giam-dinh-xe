@@ -123,6 +123,25 @@
     }
 
 
+    // Cấu trúc ZIP: 3 thư mục lớn (theo nhóm của hồ sơ) → thư mục con theo từng hạng mục → ảnh.
+    // Tiền tố số giữ đúng thứ tự Tổng thể → Giấy tờ → Ảnh tổn thất khi mở bằng File Explorer.
+    const ZIP_GROUP_FOLDERS = { overall: '01_tong_the', documents: '02_giay_to', damages: '03_anh_ton_that' };
+    function buildEvidenceZipPlan(items, groupOf, urlsOf, toAscii) {
+      const used = {}, plan = [];
+      (items || []).forEach((item, index) => {
+        const urls = urlsOf(item);
+        if (!urls.length) return;
+        const groupKey = ZIP_GROUP_FOLDERS[groupOf(item)] ? groupOf(item) : 'damages';
+        const groupFolder = ZIP_GROUP_FOLDERS[groupKey];
+        const base = toAscii(item.tenHangMuc || `hang_muc_${index + 1}`) || `hang_muc_${index + 1}`;
+        const taken = used[groupFolder] || (used[groupFolder] = {});
+        taken[base] = (taken[base] || 0) + 1;
+        const folder = taken[base] > 1 ? `${base}_${taken[base]}` : base;   // hai hạng mục trùng tên trong cùng nhóm không được đè ảnh của nhau
+        urls.forEach((url, i) => plan.push({ url, path: `${groupFolder}/${folder}/${base}_${String(i + 1).padStart(2, '0')}`, group: groupKey }));
+      });
+      return plan;
+    }
+
     async function downloadAllCategoriesZip() {
       if (!localActiveRequestedItems || !localActiveRequestedItems.length) {
         triggerToast('Không có hạng mục nào để tải!', 'warning');
@@ -151,34 +170,25 @@
         const plateNo = removeVietnameseTones(localActiveCaseNode?.bienSo || 'ho_so');
         const fetchPromises = [];
         
-        localActiveRequestedItems.forEach((item, index) => {
-          const urls = normalizeEvidenceImageUrls(item);
-          if (urls.length === 0) return;
-          
-          const rawCategoryName = item.tenHangMuc || `hang_muc_${index+1}`;
-          const safeCategoryName = removeVietnameseTones(rawCategoryName);
-          
-          urls.forEach((url, i) => {
-            const fetchPromise = (async () => {
-              try {
-                const response = await fetch(url);
-                const blob = await response.blob();
-                let ext = 'jpg';
-                const urlPath = url.split('?')[0];
-                const match = urlPath.match(/\.(png|jpe?g|webp|heic|heif)$/i);
-                if (match) {
-                  ext = match[1].toLowerCase();
-                }
-                const imageName = `${safeCategoryName}_${String(i+1).padStart(2, '0')}.${ext}`;
-                zip.folder(safeCategoryName).file(imageName, blob);
-              } catch (err) {
-                console.error(`Failed to download ${url}:`, err);
-              }
-            })();
-            fetchPromises.push(fetchPromise);
-          });
+        const plan = buildEvidenceZipPlan(
+          localActiveRequestedItems,
+          item => getCategoryGroupInfo(item.tenHangMuc, !!item.taoBoiGara, item).key,
+          normalizeEvidenceImageUrls,
+          removeVietnameseTones
+        );
+        plan.forEach(entry => {
+          fetchPromises.push((async () => {
+            try {
+              const response = await fetch(entry.url);
+              const blob = await response.blob();
+              const match = entry.url.split('?')[0].match(/\.(png|jpe?g|webp|heic|heif)$/i);
+              zip.file(`${entry.path}.${match ? match[1].toLowerCase() : 'jpg'}`, blob);
+            } catch (err) {
+              console.error(`Failed to download ${entry.url}:`, err);
+            }
+          })());
         });
-        
+
         await Promise.all(fetchPromises);
         
         const content = await zip.generateAsync({ type: 'blob' });
