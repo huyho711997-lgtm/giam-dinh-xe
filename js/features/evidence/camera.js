@@ -234,11 +234,16 @@ async function addWatermarkToImageFile(file,categoryName,options={}) {
           let y=h-padding;
           for(let index=lines.length-1;index>=0;index--){
             const row=lines[index];
-            // Dòng thương hiệu TASCO DLK màu xanh navy (có viền sáng để vẫn đọc được trên nền tối); các dòng còn lại màu trắng.
-            if(row.brand){ctx.fillStyle=CAMERA_WATERMARK_BRAND_COLOR;ctx.shadowColor='rgba(255,255,255,.85)';}
-            else{ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.9)';}
-            ctx.shadowBlur=shadowSize;ctx.shadowOffsetX=shadowOffset;ctx.shadowOffsetY=shadowOffset;
-            ctx.fillText(row.text,w-padding,y);y-=lineHeight;
+            if(row.brand){
+              // Dòng thương hiệu TASCO DLK: xanh navy đặc, nét sắc (không đổ bóng mờ). Viền trắng mảnh phía sau để vẫn đọc được trên nền tối.
+              ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+              if(typeof ctx.strokeText==='function'){ctx.lineJoin='round';ctx.lineWidth=Math.max(2,fontSize/7);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(row.text,w-padding,y);}
+              ctx.fillStyle=CAMERA_WATERMARK_BRAND_COLOR;ctx.fillText(row.text,w-padding,y);
+            }else{
+              ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=shadowSize;ctx.shadowOffsetX=shadowOffset;ctx.shadowOffsetY=shadowOffset;
+              ctx.fillText(row.text,w-padding,y);
+            }
+            y-=lineHeight;
           }
           canvas.toBlob(blob=>{if(!blob){resolve(file);return;}const stamped=new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:metadata.capturedAt});cameraPhotoMetadata.set(stamped,metadata);resolve(stamped);},'image/jpeg',.92);
         }catch(_){resolve(file);}

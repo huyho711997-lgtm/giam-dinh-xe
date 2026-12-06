@@ -73,4 +73,5 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 | **TASK-041** | Tên thư mục/ảnh trong ZIP dùng tiếng Việt có dấu (NFC, loại ký tự cấm Windows) | `js/features/evidence/downloads.js`, `index.html`, `tests/evidence-zip-structure.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
 | **TASK-042** | Dấu ngày giờ khi chụp: bỏ giây, thêm dòng toạ độ cuối | `js/features/evidence/camera.js`, `index.html`, `tests/codex-garage-camera.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
 | **TASK-043** | Chữ TASCO DLK trên dấu ảnh chụp màu xanh navy theo mẫu | `js/features/evidence/camera.js`, `index.html`, `tests/codex-garage-camera.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
+| **TASK-044** | Chữ TASCO DLK navy nét sắc, bỏ glow mờ, viền trắng mảnh | `js/features/evidence/camera.js`, `index.html`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
 *(Thêm dòng mới vào bảng khi có yêu cầu hoặc ý tưởng phát triển mới)*
