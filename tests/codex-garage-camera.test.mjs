@@ -120,3 +120,16 @@ test('dấu ngày giờ: TASCO DLK, ngày giờ không giây, địa chỉ, dòn
   const none = JSON.parse(JSON.stringify(c.cameraWatermarkLines({status:'denied'}, t, 'camera')));
   assert.ok(!none.some(l => l.startsWith('Toạ độ')));
 });
+
+test('dòng TASCO DLK màu xanh navy, các dòng còn lại màu trắng', async () => {
+  const draws = [];
+  const ctx = {font: '', measureText(s) {return {width: s.length * 5};}, drawImage() {}, fillText(text) {draws.push({text, color: this.fillStyle});}};
+  class Reader {readAsDataURL() {this.onload({target: {result: 'data:'}});}}class ImageMock {set src(_) {this.naturalWidth = 1200;this.naturalHeight = 1600;this.onload();}}class FileMock {constructor(_p, name) {this.name = name;}}
+  const canvas = {getContext: () => ctx, toBlob: cb => cb({})};
+  const c = context({FileReader: Reader, Image: ImageMock, File: FileMock, cameraPhotoMetadata: new Map(), document: {createElement: () => canvas}});load(c, 'js/features/evidence/camera.js');
+  const file = {name: 'p.jpg'};c.cameraPhotoMetadata.set(file, {capturedAt: Date.now(), source: 'camera', locationPromise: Promise.resolve({address: 'A', hasWard: true, coords: {latitude: '1', longitude: '2'}})});
+  await c.addWatermarkToImageFile(file, '');
+  const brand = draws.find(d => d.text === 'TASCO DLK');
+  assert.equal(brand.color, '#1B3355');
+  assert.ok(draws.filter(d => d.text !== 'TASCO DLK').every(d => d.color === '#fff'));
+});

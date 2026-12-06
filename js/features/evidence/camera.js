@@ -180,6 +180,7 @@ function createCameraPhotoMetadata(capturedAt=Date.now()) {
   return {capturedAt,source:'camera',locationPromise:ensureRealtimeGpsCoordinates().catch(()=>cameraLocationError('unavailable'))};
 }
 
+const CAMERA_WATERMARK_BRAND_COLOR='#1B3355';
 function cameraWatermarkLines(location,time,source) {
   const when=new Date(time),pad=value=>String(value).padStart(2,'0');
   const lines=['TASCO DLK',pad(when.getDate())+'/'+pad(when.getMonth()+1)+'/'+when.getFullYear()+' '+pad(when.getHours())+':'+pad(when.getMinutes())];
@@ -224,14 +225,21 @@ async function addWatermarkToImageFile(file,categoryName,options={}) {
           const texts=cameraWatermarkLines(location,metadata.capturedAt,metadata.source);
           do {
             ctx.font='bold '+fontSize+'px sans-serif';lineHeight=fontSize*1.35;
-            lines=texts.flatMap(line=>wrapCameraWatermarkText(ctx,line,Math.max(1,w-padding*2)));
+            lines=texts.flatMap((line,lineIndex)=>wrapCameraWatermarkText(ctx,line,Math.max(1,w-padding*2)).map(text=>({text,brand:lineIndex===0})));
             if(lines.length*lineHeight<=h-padding*2||fontSize<=1)break;
             fontSize--;
           } while(true);
-          ctx.fillStyle='#fff';ctx.textBaseline='bottom';ctx.textAlign='right';
-          ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=Math.max(2,Math.round(fontSize/7));ctx.shadowOffsetX=Math.max(1,Math.round(fontSize/12));ctx.shadowOffsetY=ctx.shadowOffsetX;
+          ctx.textBaseline='bottom';ctx.textAlign='right';
+          const shadowSize=Math.max(2,Math.round(fontSize/7)),shadowOffset=Math.max(1,Math.round(fontSize/12));
           let y=h-padding;
-          for(let index=lines.length-1;index>=0;index--){ctx.fillText(lines[index],w-padding,y);y-=lineHeight;}
+          for(let index=lines.length-1;index>=0;index--){
+            const row=lines[index];
+            // Dòng thương hiệu TASCO DLK màu xanh navy (có viền sáng để vẫn đọc được trên nền tối); các dòng còn lại màu trắng.
+            if(row.brand){ctx.fillStyle=CAMERA_WATERMARK_BRAND_COLOR;ctx.shadowColor='rgba(255,255,255,.85)';}
+            else{ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.9)';}
+            ctx.shadowBlur=shadowSize;ctx.shadowOffsetX=shadowOffset;ctx.shadowOffsetY=shadowOffset;
+            ctx.fillText(row.text,w-padding,y);y-=lineHeight;
+          }
           canvas.toBlob(blob=>{if(!blob){resolve(file);return;}const stamped=new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:metadata.capturedAt});cameraPhotoMetadata.set(stamped,metadata);resolve(stamped);},'image/jpeg',.92);
         }catch(_){resolve(file);}
       };img.src=event.target.result;
