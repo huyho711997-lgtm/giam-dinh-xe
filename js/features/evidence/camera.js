@@ -182,10 +182,14 @@ function createCameraPhotoMetadata(capturedAt=Date.now()) {
 
 function cameraWatermarkLines(location,time,source) {
   const when=new Date(time),pad=value=>String(value).padStart(2,'0');
-  const lines=['TASCO DLK',pad(when.getDate())+'/'+pad(when.getMonth()+1)+'/'+when.getFullYear()+' '+pad(when.getHours())+':'+pad(when.getMinutes())+':'+pad(when.getSeconds())];
+  const lines=['TASCO DLK',pad(when.getDate())+'/'+pad(when.getMonth()+1)+'/'+when.getFullYear()+' '+pad(when.getHours())+':'+pad(when.getMinutes())];
   if(location?.address)lines.push((source==='gallery'?'Vị trí tải ảnh: ':'')+location.address);
   else if(location?.coords)lines.push('Chưa tra được tên địa điểm');
   if(location?.address&&location.hasWard===false)lines.push('Chưa xác định phường/xã');
+  if(location?.coords){
+    const lat=Number(location.coords.latitude),lon=Number(location.coords.longitude);
+    if(Number.isFinite(lat)&&Number.isFinite(lon))lines.push('Toạ độ: '+lat.toFixed(6)+', '+lon.toFixed(6));   // dòng cuối, dưới địa chỉ
+  }
   if(!location?.coords){
     const labels={denied:'Chưa cấp quyền vị trí',timeout:'Định vị quá thời gian',insecure:'Trang chưa hỗ trợ quyền định vị',unsupported:'Thiết bị không hỗ trợ định vị',invalid:'Vị trí không hợp lệ',unavailable:'Chưa lấy được vị trí'};
     lines.push(labels[location?.status]||labels.unavailable);

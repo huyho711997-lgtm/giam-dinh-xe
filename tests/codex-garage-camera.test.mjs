@@ -109,3 +109,14 @@ test('xác nhận gửi hồ sơ dùng giao diện Garage và dọn trạng thá
  load(c,'js/features/evidence/uploads.js');assert.equal(await c.confirmGarageSubmission(),false);assert.equal(cls.contains('ga-submit-confirm'),false);assert.equal(calls[0][2],'Gửi hồ sơ');assert.equal(calls[0][3],'Kiểm tra lại');assert.match(calls[0][1],/liên kết chụp ảnh sẽ khóa/);
  c.showConfirmModal=async()=>{throw Error('lỗi');};await assert.rejects(c.confirmGarageSubmission());assert.equal(cls.contains('ga-submit-confirm'),false);
 });
+
+test('dấu ngày giờ: TASCO DLK, ngày giờ không giây, địa chỉ, dòng toạ độ cuối cùng', () => {
+  const c = context({});load(c,'js/features/evidence/camera.js');
+  const t = new Date(2026, 11, 1, 11, 9, 47).getTime();
+  const lines = JSON.parse(JSON.stringify(c.cameraWatermarkLines({address:'31 Nguyễn Tất Thành, Buôn Ma Thuột', hasWard:true, coords:{latitude:'12.6712345', longitude:'108.0389'}}, t, 'camera')));
+  assert.deepEqual(lines, ['TASCO DLK','01/12/2026 11:09','31 Nguyễn Tất Thành, Buôn Ma Thuột','Toạ độ: 12.671235, 108.038900']);
+  const noName = JSON.parse(JSON.stringify(c.cameraWatermarkLines({coords:{latitude:'12.5',longitude:'108.5'}}, t, 'camera')));
+  assert.equal(noName.at(-1), 'Toạ độ: 12.500000, 108.500000'); assert.ok(noName.includes('Chưa tra được tên địa điểm'));
+  const none = JSON.parse(JSON.stringify(c.cameraWatermarkLines({status:'denied'}, t, 'camera')));
+  assert.ok(!none.some(l => l.startsWith('Toạ độ')));
+});

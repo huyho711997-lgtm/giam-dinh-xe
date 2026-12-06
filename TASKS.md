@@ -71,4 +71,5 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 | **TASK-033** | Realtime đọc liền: chờ 1,5s, lọc sự kiện bằng dữ liệu đầy đủ, ghi log "⚡ có thay đổi" và hiện sự kiện gần nhất trên trình quản lý | `scripts/ocr-worker.mjs`, `scripts/ocr-worker-manager.mjs`, `scripts/OCR-WORKER.md`, `tests/ocr-worker.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-01 |
 | **TASK-040** | ZIP tải toàn bộ ảnh gom 3 thư mục lớn (Tổng thể / Giấy tờ / Ảnh tổn thất) + thư mục con theo hạng mục | `js/features/evidence/downloads.js`, `index.html`, `tests/evidence-zip-structure.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
 | **TASK-041** | Tên thư mục/ảnh trong ZIP dùng tiếng Việt có dấu (NFC, loại ký tự cấm Windows) | `js/features/evidence/downloads.js`, `index.html`, `tests/evidence-zip-structure.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
+| **TASK-042** | Dấu ngày giờ khi chụp: bỏ giây, thêm dòng toạ độ cuối | `js/features/evidence/camera.js`, `index.html`, `tests/codex-garage-camera.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
 *(Thêm dòng mới vào bảng khi có yêu cầu hoặc ý tưởng phát triển mới)*
