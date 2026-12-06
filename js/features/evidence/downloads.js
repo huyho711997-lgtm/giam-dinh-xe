@@ -125,7 +125,18 @@
 
     // Cấu trúc ZIP: 3 thư mục lớn (theo nhóm của hồ sơ) → thư mục con theo từng hạng mục → ảnh.
     // Tiền tố số giữ đúng thứ tự Tổng thể → Giấy tờ → Ảnh tổn thất khi mở bằng File Explorer.
-    const ZIP_GROUP_FOLDERS = { overall: '01_tong_the', documents: '02_giay_to', damages: '03_anh_ton_that' };
+    // Tên thư mục giữ nguyên tiếng Việt có dấu (JSZip ghi UTF-8), chỉ loại ký tự Windows không cho phép.
+    const ZIP_GROUP_FOLDERS = { overall: '01_Tổng thể', documents: '02_Giấy tờ', damages: '03_Ảnh tổn thất' };
+    function toViFolderName(str) {
+      return String(str == null ? '' : str)
+        .normalize('NFC')                                   // gộp dấu rời (macOS/Zalo) về dạng dựng sẵn để không bị vỡ chữ
+        .replace(/[\u0000-\u001f<>:"/\\|?*]/g, ' ')          // ký tự cấm trong tên file/thư mục trên Windows
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/[. ]+$/g, '')                             // Windows không cho tên kết thúc bằng dấu chấm/khoảng trắng
+        .slice(0, 80)
+        .trim();
+    }
     function buildEvidenceZipPlan(items, groupOf, urlsOf, toAscii) {
       const used = {}, plan = [];
       (items || []).forEach((item, index) => {
@@ -133,10 +144,11 @@
         if (!urls.length) return;
         const groupKey = ZIP_GROUP_FOLDERS[groupOf(item)] ? groupOf(item) : 'damages';
         const groupFolder = ZIP_GROUP_FOLDERS[groupKey];
-        const base = toAscii(item.tenHangMuc || `hang_muc_${index + 1}`) || `hang_muc_${index + 1}`;
+        const base = toAscii(item.tenHangMuc || '') || `Hạng mục ${index + 1}`;
         const taken = used[groupFolder] || (used[groupFolder] = {});
-        taken[base] = (taken[base] || 0) + 1;
-        const folder = taken[base] > 1 ? `${base}_${taken[base]}` : base;   // hai hạng mục trùng tên trong cùng nhóm không được đè ảnh của nhau
+        const key = base.toLowerCase();                       // Windows không phân biệt hoa/thường
+        taken[key] = (taken[key] || 0) + 1;
+        const folder = taken[key] > 1 ? `${base}_${taken[key]}` : base;   // hai hạng mục trùng tên trong cùng nhóm không được đè ảnh của nhau
         urls.forEach((url, i) => plan.push({ url, path: `${groupFolder}/${folder}/${base}_${String(i + 1).padStart(2, '0')}`, group: groupKey }));
       });
       return plan;
@@ -167,14 +179,14 @@
         }
         
         const zip = new JSZip();
-        const plateNo = removeVietnameseTones(localActiveCaseNode?.bienSo || 'ho_so');
+        const zipPlate = toViFolderName(localActiveCaseNode?.bienSo || 'Hồ sơ').replace(/\s+/g, '') || 'Hồ sơ';
         const fetchPromises = [];
         
         const plan = buildEvidenceZipPlan(
           localActiveRequestedItems,
           item => getCategoryGroupInfo(item.tenHangMuc, !!item.taoBoiGara, item).key,
           normalizeEvidenceImageUrls,
-          removeVietnameseTones
+          toViFolderName
         );
         plan.forEach(entry => {
           fetchPromises.push((async () => {
@@ -196,7 +208,7 @@
         
         const a = document.createElement('a');
         a.href = blobUrl;
-        a.download = `${plateNo}_tat_ca_anh_minh_chung.zip`;
+        a.download = `${zipPlate}_Tất cả ảnh minh chứng.zip`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
