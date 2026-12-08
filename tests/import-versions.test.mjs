@@ -191,3 +191,18 @@ test('non-admins cannot read history, apply or restore', async () => {
   await assert.rejects(ctx.V.restore('x'), /quản trị viên/);
   assert.deepEqual(plain(db.data.pending_claims || {}), {}, 'nothing written');
 });
+
+test('plan keepMissing: hồ sơ ngoài file được giữ nguyên, không gỡ; vẫn thêm mới và cập nhật', () => {
+  const claims = {
+    c1:{id:'c1', soHoSoBoiThuong:'A1', bienSo:'49A80132', trangThai:'moi', khachHang:'KHÁCH A1', duPhongBoiThuong:'1000'},
+    c2:{id:'c2', soHoSoBoiThuong:'A2', bienSo:'51K11111', trangThai:'moi'}
+  };
+  const file = V.rowsFromFile([row('A1', {status:'da_gdct'}), row('A3')]);
+  const p = V.plan(claims, file, null, {keepMissing:true});
+  assert.deepEqual(plain(p.summary), {added:1, changed:1, removed:0, unchanged:0, kept:1, duplicates:0, total:2});
+  assert.equal(p.kept[0].id, 'c2');
+  const out = V.updates(p, {now:1, versionId:'v1', newId:() => 'n1'});
+  assert(!('pending_claims/c2' in out), 'hồ sơ ngoài file không bị ghi/gỡ');
+  assert.equal(out['pending_claims/c1/trangThai'], 'da_gdct');
+  assert.equal(V.plan(claims, file, null).summary.removed, 1, 'mặc định vẫn gỡ như cũ');
+});

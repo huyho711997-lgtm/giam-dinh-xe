@@ -67,7 +67,9 @@ const ClaimImportUI = (() => {
   }
 
   // ---- Xem trước khi nhập ----------------------------------------------------------------------
+  let keepMissingChoice = false, lastPreview = null;
   async function renderPreview(parsedRows, fileName) {
+    lastPreview = {parsedRows, fileName};
     const box = document.getElementById('excelPreviewContainer'), submit = document.getElementById('btnSubmitImportExcel');
     if (!box) return;
     pendingImport = null; submit.disabled = true;
@@ -78,8 +80,8 @@ const ClaimImportUI = (() => {
       const history = await V().list();
       const previous = history[0] ? await rowsOf(history[0].id) : null;
       const claims = typeof cachedPendingClaimsPayload !== 'undefined' ? cachedPendingClaimsPayload : {};
-      const planned = V().plan(claims, file, previous);
-      pendingImport = {file, fileName};
+      const planned = V().plan(claims, file, previous, {keepMissing:keepMissingChoice});
+      pendingImport = {file, fileName, keepMissing:keepMissingChoice};
       const s = planned.summary;
       document.getElementById('lblSubmitCount').textContent = s.total.toLocaleString('vi-VN');
       submit.disabled = !s.total;
@@ -87,25 +89,26 @@ const ClaimImportUI = (() => {
       if (planned.duplicates) notes.push(planned.duplicates + ' dòng trùng khóa hồ sơ – dùng dòng cuối cùng trong file.');
       if (planned.skipped) notes.push(planned.skipped + ' dòng không có Số HSBT, Mã VTT hoặc Biển số – bỏ qua.');
       if (s.removed) notes.push(s.removed + ' hồ sơ không còn trong file sẽ được gỡ khỏi danh sách. Có thể khôi phục từ Lịch sử cập nhật.');
-      box.innerHTML = '<div class="cim-file"><span class="cim-file-icon">' + ICON.file + '</span><div><strong>' + esc(fileName || 'Tệp Excel') + '</strong><small>' + s.total.toLocaleString('vi-VN') + ' hồ sơ trong file' + (history[0] ? ' · so với lần cập nhật ' + when(history[0].createdAt) : ' · lần cập nhật đầu tiên có lưu phiên bản') + '</small></div></div>'
+      box.innerHTML = '<label class="cim-keep-opt" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;cursor:pointer;font-size:13px"><input type="checkbox" data-cim-keepmissing' + (keepMissingChoice ? ' checked' : '') + ' style="margin-top:3px"><span><strong>Chỉ thêm mới &amp; cập nhật — không gỡ hồ sơ ngoài file</strong><br><small>Dùng khi file chỉ chứa một phần hồ sơ (ví dụ dữ liệu từ phần mềm mới). Hồ sơ không có trong file được giữ nguyên.</small></span></label><div class="cim-file"><span class="cim-file-icon">' + ICON.file + '</span><div><strong>' + esc(fileName || 'Tệp Excel') + '</strong><small>' + s.total.toLocaleString('vi-VN') + ' hồ sơ trong file' + (history[0] ? ' · so với lần cập nhật ' + when(history[0].createdAt) : ' · lần cập nhật đầu tiên có lưu phiên bản') + '</small></div></div>'
         + stats([['add','plus','Thêm mới',s.added],['change','edit','Thay đổi',s.changed],['remove','minus','Gỡ khỏi danh sách',s.removed],['same','equal','Không đổi',s.unchanged],['keep','lock','Giữ nguyên',s.kept,'tạo trong ứng dụng']])
         + (notes.length ? '<div class="cim-note">' + ICON.alert + '<div>' + notes.map(text => '<p>' + esc(text) + '</p>').join('') + '</div></div>' : '')
         + tabs('pv', [
           {key:'changed', label:'Thay đổi', count:s.changed, html:itemList(planned.changed.filter(item => !item.silent), item => '<li><div class="cim-item-head"><strong>' + esc(title(item.claim)) + '</strong><small>' + esc(subtitle(item.claim)) + '</small><span class="cim-count">' + item.changes.filter(change => !MIRRORS.has(change.field)).length + ' trường</span></div>' + changeLines(item.changes) + '</li>', 'Không có hồ sơ nào thay đổi.')},
           {key:'added', label:'Thêm mới', count:s.added, html:itemList(planned.added, item => '<li><div class="cim-item-head"><strong>' + esc(title(item.data)) + '</strong><small>' + esc(subtitle(item.data)) + '</small></div></li>', 'Không có hồ sơ mới.')},
           {key:'removed', label:'Gỡ khỏi danh sách', count:s.removed, html:itemList(planned.removed, item => '<li class="is-removed"><div class="cim-item-head"><strong>' + esc(title(item.claim)) + '</strong><small>' + esc(subtitle(item.claim)) + '</small></div></li>', 'Không có hồ sơ nào bị gỡ.')},
-          {key:'kept', label:'Giữ nguyên', count:s.kept, html:'<p class="cim-hint">Hồ sơ tạo trong ứng dụng, chưa có Số HSBT và chưa từng có trong file: không bị thay đổi hoặc gỡ.</p>' + itemList(planned.kept, item => '<li><div class="cim-item-head"><strong>' + esc(title(item.claim)) + '</strong><small>' + esc(subtitle(item.claim)) + '</small></div></li>', 'Không có.')}
+          {key:'kept', label:'Giữ nguyên', count:s.kept, html:'<p class="cim-hint">Hồ sơ tạo trong ứng dụng (chưa có Số HSBT) và, khi bật "không gỡ", cả hồ sơ ngoài file: không bị thay đổi hoặc gỡ.</p>' + itemList(planned.kept, item => '<li><div class="cim-item-head"><strong>' + esc(title(item.claim)) + '</strong><small>' + esc(subtitle(item.claim)) + '</small></div></li>', 'Không có.')}
         ]);
       bindTabs(box);
+      box.querySelector('[data-cim-keepmissing]')?.addEventListener('change', event => { keepMissingChoice = event.target.checked; renderPreview(lastPreview.parsedRows, lastPreview.fileName); });
     } catch (error) {
       box.innerHTML = '<div class="cim-note is-error">' + ICON.alert + '<div><p>' + esc(error.message) + '</p></div></div>';
     }
   }
   async function applyPending(progress) {
     if (!guard() || !pendingImport) return null;
-    const {file, fileName} = pendingImport;
+    const {file, fileName, keepMissing} = pendingImport;
     pendingImport = null;
-    const result = await V().apply(file, {fileName, onProgress:progress});
+    const result = await V().apply(file, {fileName, keepMissing, onProgress:progress});
     rowsCache.set(result.entry.id, Promise.resolve(file.rows));
     return result;
   }

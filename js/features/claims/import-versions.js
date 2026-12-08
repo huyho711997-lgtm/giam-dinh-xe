@@ -89,7 +89,8 @@ const ClaimImportVersions = (() => {
   //   claims   : pending_claims hiện tại {id → claim}
   //   file     : kết quả rowsFromFile
   //   previous : rows của lần nhập trước (để biết giá trị nào do file cũ ghi → được phép xóa khi file mới để trống)
-  function plan(claims, file, previous = null) {
+  //   options.keepMissing : true → hồ sơ không có trong file được GIỮ NGUYÊN (chỉ thêm mới / cập nhật), không gỡ.
+  function plan(claims, file, previous = null, options = {}) {
     const byKey = new Map(), kept = [], present = new Set(file.present);
     for (const [id, claim] of Object.entries(claims || {})) {
       if (!claim || typeof claim !== 'object') continue;
@@ -115,7 +116,8 @@ const ClaimImportVersions = (() => {
       if (changes.length) changed.push({key, id:current.id, claim:current.claim, changes, needsKey:current.claim.importKey !== key});
       else { unchanged++; if (current.claim.importKey !== key) changed.push({key, id:current.id, claim:current.claim, changes:[], needsKey:true, silent:true}); }
     }
-    for (const [key, current] of byKey) removed.push({key, id:current.id, claim:current.claim});
+    // Chế độ không gỡ: hồ sơ ngoài file được giữ nguyên (xếp vào nhóm "giữ nguyên"), không đụng tới.
+    for (const [key, current] of byKey) (options.keepMissing ? kept : removed).push(options.keepMissing ? {id:current.id, claim:current.claim, missing:true} : {key, id:current.id, claim:current.claim});
     const visibleChanged = changed.filter(item => !item.silent);
     return {added, changed, removed, kept, unchanged, duplicates:file.duplicates, skipped:file.skipped,
       summary:{added:added.length, changed:visibleChanged.length, removed:removed.length, unchanged, kept:kept.length, duplicates:file.duplicates, total:Object.keys(file.rows).length}};
@@ -218,17 +220,17 @@ const ClaimImportVersions = (() => {
     return snapshot.val() || {};
   }
   // Áp dụng file mới: sao lưu → ghi theo khối 300 đường dẫn.
-  async function apply(file, {fileName, onProgress} = {}) {
+  async function apply(file, {fileName, onProgress, keepMissing = false} = {}) {
     requireAdmin();
     const history = await list();
     const latest = history[0] || null;
     const previousRows = latest ? await blob(latest.id, 'rows') : null;
     onProgress?.(5, 'Đang sao lưu dữ liệu hiện tại…');
     const claims = await currentClaims();
-    const planned = plan(claims, file, previousRows);
+    const planned = plan(claims, file, previousRows, {keepMissing});
     const versionId = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
     // createdAt luôn tăng dần để "phiên bản mới nhất" không bao giờ mơ hồ.
-    const entry = await saveVersion({id:versionId, kind:'import', createdAt:Math.max(Date.now(), (latest?.createdAt || 0) + 1), fileName:fileName || 'Tệp Excel', rowCount:planned.summary.total, summary:planned.summary, prevVersionId:latest?.id || ''}, {rows:file.rows, before:claims});
+    const entry = await saveVersion({id:versionId, kind:'import', createdAt:Math.max(Date.now(), (latest?.createdAt || 0) + 1), fileName:(fileName || 'Tệp Excel') + (keepMissing ? ' (không gỡ hồ sơ ngoài file)' : ''), rowCount:planned.summary.total, summary:planned.summary, prevVersionId:latest?.id || ''}, {rows:file.rows, before:claims});
     const changes = updates(planned, {versionId}), keys = Object.keys(changes);
     for (let i = 0; i < keys.length; i += 300) {
       const chunk = {}; for (const key of keys.slice(i, i + 300)) chunk[key] = changes[key];
