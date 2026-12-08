@@ -66,7 +66,7 @@ const TascoAITools = (() => {
   const ageDays = (day, today) => Math.floor((dayMs(today) - dayMs(day)) / 86400000);
   const todayNumber = override => { const fixed = isoDay(override); if (fixed) return fixed; const now = new Date(); return now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate(); };
   // Hồ sơ đã xong việc của người xử lý nên không tính là "tồn": đã duyệt HSBT, KT duyệt, đã thanh toán, từ chối.
-  const CLOSED_STATUSES = ['da_duyet_hsbt', 'kt_duyet', 'da_thanh_toan', 'tu_choi'];
+  const CLOSED_STATUSES = ['da_duyet_hsbt', 'da_duyet_bao_lanh', 'kt_duyet', 'da_thanh_toan', 'tu_choi'];
   const dayText = day => day ? String(day % 100).padStart(2, '0') + '/' + String(Math.floor(day / 100) % 100).padStart(2, '0') + '/' + Math.floor(day / 10000) : '';
   // "1.234.567 đ", "1,234,567", 1234567 → 1234567 (đơn vị: đồng).
   const moneyOf = value => { if (typeof value === 'number') return Number.isFinite(value) ? value : 0; const digits = String(value ?? '').replace(/[^\d-]/g, ''); return digits && digits !== '-' ? Number(digits) : 0; };

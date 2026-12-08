@@ -14,6 +14,7 @@ const WeeklyReportEngine = (() => {
     'da_duyet_pasc': 'Đã duyệt PASC',
     'cho_duyet_hsbt': 'Chờ duyệt HSBT',
     'da_duyet_hsbt': 'Đã duyệt HSBT',
+    'da_duyet_bao_lanh': 'Đã duyệt bảo lãnh',
     'cho_duyet_dntt': 'Chờ duyệt ĐNTT',
     'cho_kt_duyet': 'Chờ KT duyệt',
     'kt_duyet': 'KT duyệt',
@@ -25,7 +26,7 @@ const WeeklyReportEngine = (() => {
     phatSinhExcludes: 'tu_choi',
     tndsKeywords: 'tnds,trách nhiệm dân sự',
     unpaidStatuses: 'da_thanh_toan,da thanh toán,da_hoan_thanh,da hoàn thành,tu_choi',
-    approvedStatuses: 'da_duyet_hsbt,cho_duyet_dntt,cho_kt_duyet,kt_duyet,da_thanh_toan',
+    approvedStatuses: 'da_duyet_hsbt,da_duyet_bao_lanh,cho_duyet_dntt,cho_kt_duyet,kt_duyet,da_thanh_toan',
     chuyenDnttStatuses: '',
     hsDpbtStatuses: 'moi,cho_giam_dinh_ht,da_giam_dinh_ht,cho_gdct,da_gdct,cho_duyet_pasc',
     onlyApprovedStatuses: 'da_duyet_hsbt,cho_kt_duyet',
@@ -248,7 +249,7 @@ const WeeklyReportEngine = (() => {
 
   function isDuyetHsbtApproved(c, rules) {
     if (!c) return false;
-    const approvedHsbtStatuses = getRuleArray(rules.approvedStatuses || 'da_duyet_hsbt,cho_duyet_dntt,cho_kt_duyet,kt_duyet,da_thanh_toan');
+    const approvedHsbtStatuses = getRuleArray(rules.approvedStatuses || 'da_duyet_hsbt,da_duyet_bao_lanh,cho_duyet_dntt,cho_kt_duyet,kt_duyet,da_thanh_toan');
     if (approvedHsbtStatuses.length === 0) return false;
     const rawSt = String(c.trangThai || '').trim();
     const lowerSt = rawSt.toLowerCase();

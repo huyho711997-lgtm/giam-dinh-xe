@@ -36,3 +36,11 @@ test('engine báo cáo tuần: hồ sơ ghi "Nguyễn Quang Huy" được tính 
   assert.equal(list[0].gdvName, 'Nguyễn Quang Huy_DL');
   assert.equal(list[0].phatSinh, 2);
 });
+
+test('engine báo cáo: "Đã duyệt bảo lãnh" được tính vào cột Đã duyệt HSBT theo cài đặt mặc định', () => {
+  const claims = {a:{gdvTiepNhan:'Hồ Quang Huy', ngayMoHs:'04/12/2026', trangThai:'da_duyet_bao_lanh'}, b:{gdvTiepNhan:'Hồ Quang Huy', ngayMoHs:'04/12/2026', trangThai:'da_gdct'}};
+  const period = {startDate:new Date(2026, 11, 1), endDate:new Date(2026, 11, 11, 23, 59, 59, 999)};
+  const row = Engine.compute({claims, users:{}, rules:{}, period}).list.find(item => item.gdvName === 'Hồ Quang Huy');
+  assert.equal(row.daDuyetHsb, 1);
+  assert.equal(row.phatSinh, 2);
+});

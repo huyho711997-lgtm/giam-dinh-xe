@@ -49,12 +49,12 @@ const OfficialLetterDossier = (() => {
     ['Ngày tổn thất', ['ngayTonThat', 'ngayVTT']], ['Địa điểm tổn thất', ['diaDiemTonThat', 'diaDiemVTT']], ['Nguyên nhân / diễn biến', ['nguyenNhan', 'dienBienTonThat', 'moTaTonThat']],
     ['Số GCNBH / hợp đồng', ['soGcn', 'soGCN', 'soHd']], ['Gara sửa chữa', ['garaSuaChua', 'tenGara', 'gara']]];
   const STATUS = {moi: 'Mới', cho_giam_dinh_ht: 'Chờ giám định hiện trường', da_giam_dinh_ht: 'Đã giám định hiện trường', cho_gdct: 'Chờ giám định chi tiết', da_gdct: 'Đã giám định chi tiết',
-    cho_duyet_pasc: 'Chờ duyệt PASC', da_duyet_pasc: 'Đã duyệt PASC', cho_duyet_hsbt: 'Chờ duyệt HSBT', da_duyet_hsbt: 'Đã duyệt HSBT', cho_duyet_dntt: 'Chờ duyệt ĐNTT',
+    cho_duyet_pasc: 'Chờ duyệt PASC', da_duyet_pasc: 'Đã duyệt PASC', cho_duyet_hsbt: 'Chờ duyệt HSBT', da_duyet_hsbt: 'Đã duyệt HSBT', da_duyet_bao_lanh: 'Đã duyệt bảo lãnh', cho_duyet_dntt: 'Chờ duyệt ĐNTT',
     cho_kt_duyet: 'Chờ kế toán duyệt', kt_duyet: 'Kế toán đã duyệt', da_thanh_toan: 'Đã thanh toán', tu_choi: 'Từ chối'};
   const NEXT = {moi: 'tổ chức giám định hiện trường / liên hệ khách hàng', cho_giam_dinh_ht: 'giám định hiện trường', da_giam_dinh_ht: 'giám định chi tiết, thu thập báo giá',
     cho_gdct: 'giám định chi tiết tại gara', da_gdct: 'lập và trình phương án sửa chữa (PASC)', cho_duyet_pasc: 'chờ duyệt PASC', da_duyet_pasc: 'sửa chữa, thu thập đủ chứng từ, trình HSBT',
-    cho_duyet_hsbt: 'chờ duyệt hồ sơ bồi thường', da_duyet_hsbt: 'đề nghị thanh toán', cho_duyet_dntt: 'chờ duyệt đề nghị thanh toán', cho_kt_duyet: 'chờ kế toán duyệt chi', kt_duyet: 'chi trả bồi thường'};
-  const CLOSED = new Set(['da_duyet_hsbt', 'kt_duyet', 'da_thanh_toan', 'tu_choi']);
+    cho_duyet_hsbt: 'chờ duyệt hồ sơ bồi thường', da_duyet_hsbt: 'đề nghị thanh toán', da_duyet_bao_lanh: 'đề nghị thanh toán', cho_duyet_dntt: 'chờ duyệt đề nghị thanh toán', cho_kt_duyet: 'chờ kế toán duyệt chi', kt_duyet: 'chi trả bồi thường'};
+  const CLOSED = new Set(['da_duyet_hsbt', 'da_duyet_bao_lanh', 'kt_duyet', 'da_thanh_toan', 'tu_choi']);
 
   const clip = (value, max) => { const text = String(value ?? '').replace(/\s+/g, ' ').trim(); return text.length > max ? text.slice(0, max - 1) + '…' : text; };
   const blank = value => value === null || value === undefined || (typeof value === 'string' && (!value.trim() || /^[-—–]+$/.test(value.trim())));

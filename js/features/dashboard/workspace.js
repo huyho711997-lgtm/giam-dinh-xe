@@ -211,7 +211,7 @@
           phatSinhExcludes: 'tu_choi',
           tndsKeywords: 'tnds,trách nhiệm dân sự',
           unpaidStatuses: 'da_thanh_toan,da thanh toán,da_hoan_thanh,da hoàn thành,tu_choi',
-          approvedStatuses: 'da_duyet_hsbt,cho_duyet_dntt,cho_kt_duyet,kt_duyet,da_thanh_toan',
+          approvedStatuses: 'da_duyet_hsbt,da_duyet_bao_lanh,cho_duyet_dntt,cho_kt_duyet,kt_duyet,da_thanh_toan',
           chuyenDnttStatuses: '',
           hsDpbtStatuses: 'moi,cho_giam_dinh_ht,da_giam_dinh_ht,cho_gdct,da_gdct,cho_duyet_pasc',
           onlyApprovedStatuses: 'da_duyet_hsbt,cho_kt_duyet',

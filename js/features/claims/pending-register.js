@@ -635,7 +635,7 @@
 
         if (st === 'da_duyet_pasc') {
           rawDate = item.pascNgayDuyet || '';
-        } else if (st === 'da_duyet_hsbt') {
+        } else if (st === 'da_duyet_hsbt' || st === 'da_duyet_bao_lanh') {
           rawDate = item.toTrinhNgayDuyet || '';
         } else if (st === 'cho_duyet_dntt') {
           rawDate = item.ngayNhanDuHoSo || '';

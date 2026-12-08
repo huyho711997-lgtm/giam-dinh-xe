@@ -102,6 +102,7 @@
           'da_duyet_pasc', 'đã duyệt pasc',
           'cho_duyet_hsbt', 'chờ duyệt hsbt',
           'da_duyet_hsbt', 'đã duyệt hsbt',
+          'da_duyet_bao_lanh', 'đã duyệt bảo lãnh',
           'cho_duyet_dntt', 'chờ duyệt đntt',
           'cho_kt_duyet', 'chờ kt duyệt',
           'kt_duyet', 'kt duyệt',
@@ -761,7 +762,7 @@ const fullList = getCarBrandLossData();
       const claimsList = Object.values(cachedPendingClaimsPayload || {});
       const garas = new Set();
       claimsList.forEach(c => {
-        if (c.trangThai === 'da_duyet_hsbt') {
+        if (c.trangThai === 'da_duyet_hsbt' || c.trangThai === 'da_duyet_bao_lanh') {
           if (activeGdvReportDaysRange !== 'all') {
             const duyetDateStr = c.toTrinhNgayDuyet || c.pascNgayDuyet || c.ngayDuyetHsbt || '—';
             const daysCount = calculateDaysSinceApproved(duyetDateStr);
@@ -798,7 +799,7 @@ const fullList = getCarBrandLossData();
       const claimsList = Object.values(cachedPendingClaimsPayload || {});
       
       const filtered = claimsList.filter(c => {
-        if (c.trangThai !== 'da_duyet_hsbt') return false;
+        if (c.trangThai !== 'da_duyet_hsbt' && c.trangThai !== 'da_duyet_bao_lanh') return false;
         if (ignoreFilters) return true;
 
         let yr = null;
@@ -1114,7 +1115,7 @@ const fullList = getCarBrandLossData();
       }
       const claimsList = Object.values(cachedPendingClaimsPayload || {});
       const filtered = claimsList.filter(c => {
-        if (c.trangThai !== 'da_duyet_hsbt') return false;
+        if (c.trangThai !== 'da_duyet_hsbt' && c.trangThai !== 'da_duyet_bao_lanh') return false;
 
         let yr = null;
         let mo = null;

@@ -325,7 +325,7 @@
 
     function isDuyetHsbtApproved(c) {
       if (!c) return false;
-      const approvedHsbtStatuses = getRuleArray(cachedReportRules.approvedStatuses || 'da_duyet_hsbt,cho_duyet_dntt,cho_kt_duyet,kt_duyet,da_thanh_toan');
+      const approvedHsbtStatuses = getRuleArray(cachedReportRules.approvedStatuses || 'da_duyet_hsbt,da_duyet_bao_lanh,cho_duyet_dntt,cho_kt_duyet,kt_duyet,da_thanh_toan');
       if (approvedHsbtStatuses.length === 0) return false;
       const rawSt = String(c.trangThai || '').trim();
       const lowerSt = rawSt.toLowerCase();
@@ -492,7 +492,7 @@
                   </div>
                 </div>
                 <p style="font-size:13px; color:var(--text-soft); margin-bottom:12px;">Chỉ những hồ sơ có trạng thái tích dưới đây mới được đếm vào cột này.</p>
-                ${buildCheckboxList('rs_approvedStatuses', cachedReportRules.approvedStatuses || 'da_duyet_hsbt,cho_duyet_dntt,cho_kt_duyet,kt_duyet,da_thanh_toan')}
+                ${buildCheckboxList('rs_approvedStatuses', cachedReportRules.approvedStatuses || 'da_duyet_hsbt,da_duyet_bao_lanh,cho_duyet_dntt,cho_kt_duyet,kt_duyet,da_thanh_toan')}
               </div>
 
               <!-- 2: Chuyen DNTT -->
@@ -621,7 +621,7 @@
       document.body.appendChild(m);
 
       window.selectStandardApprovedStatuses = function() {
-        const standardKeys = ['da_duyet_hsbt', 'cho_duyet_dntt', 'cho_kt_duyet', 'kt_duyet', 'da_thanh_toan'];
+        const standardKeys = ['da_duyet_hsbt', 'da_duyet_bao_lanh', 'cho_duyet_dntt', 'cho_kt_duyet', 'kt_duyet', 'da_thanh_toan'];
         document.querySelectorAll('.rs_approvedStatuses_chk').forEach(chk => {
           chk.checked = standardKeys.includes(chk.value);
         });

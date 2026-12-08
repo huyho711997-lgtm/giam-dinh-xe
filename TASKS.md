@@ -15,6 +15,7 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 
 | Mã Task | Tiêu đề / Nhiệm vụ | Phân hệ / File ảnh hưởng | Agent phụ trách | Trạng thái | Cập nhật lần cuối |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **TASK-038** | Thêm trạng thái "Đã duyệt bảo lãnh" (nhập Excel, cài đặt báo cáo, công nợ/dự phòng, trợ lý, công văn) | `js/core/runtime.js`, `js/features/dashboard/workspace.js`, `js/features/reports/*`, `js/features/claims/excel-import.js`, `js/features/claims/pending-register.js`, `js/features/ai/assistant-tools.js`, `js/features/documents/official-letter-dossier.js`, `index.html`, `tests/*`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-08 |
 | **TASK-037** | Nhập Excel nhận đủ trạng thái phần mềm mới (Chờ GĐHT, Đã duyệt bảo lãnh, HSBT hủy, …) | `js/features/claims/excel-import.js`, `tests/claim-money-import.test.mjs`, `index.html`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-08 |
 | **TASK-036** | Gộp tên GĐV "Nguyễn Quang Huy" = "Nguyễn Quang Huy_DL" (báo cáo, engine app điện thoại, nhập Excel) | `js/core/gdv-alias.js`, `js/features/dashboard/workspace.js`, `js/features/reports/weekly-engine.js`, `js/features/claims/excel-import.js`, `tests/gdv-alias.test.mjs`, `index.html`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-08 |
 | **TASK-035** | Chế độ nhập Excel "chỉ thêm mới & cập nhật, không gỡ hồ sơ ngoài file" | `js/features/claims/import-versions.js`, `js/features/claims/import-history.js`, `tests/import-versions.test.mjs`, `index.html`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-08 |
