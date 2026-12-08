@@ -377,7 +377,7 @@ function formatDateDisplay(val) {
         tongBoiThuongSauThue: -1, vat: -1, ngayNhanDuHoSo: -1, ngayDuyetDnttDauTien: -1,
         ngayDuyetDnttCuoiCung: -1, ngayKtXacNhan: -1, soTienDaThanhToan: -1, ngayThanhToan: -1,
         ghiChu: -1, lyDoHuy: -1, agentUniqCode: -1, garageUniqCode: -1, zoneBoiThuong: -1,
-        khuVucGiamDinh: -1, tenGaraVietTat: -1, vtt: -1, vcx: -1, tnds: -1, ttbtTongSoTienBoiThuong: -1
+        khuVucGiamDinh: -1, giamDinhHienTruong: -1, tenGaraVietTat: -1, vtt: -1, vcx: -1, tnds: -1, ttbtTongSoTienBoiThuong: -1
       };
 
       for (let i = 0; i < Math.min(10, rows.length); i++) {
@@ -386,7 +386,8 @@ function formatDateDisplay(val) {
 
         row.forEach((cell, colIdx) => {
           const text = String(cell || '').trim().toLowerCase().replace(/[\u2013\u2014]/g, '-');
-          if (text.includes('chi nhánh xử lý')) colMap.chiNhanhXuly = colIdx;
+          if (text.includes('giám định hiện trường') || text.includes('giam dinh hien truong')) colMap.giamDinhHienTruong = colIdx; // cột Có/Không; phải đứng đầu chuỗi để không bị nhánh khác nuốt
+          else if (text.includes('chi nhánh xử lý')) colMap.chiNhanhXuly = colIdx;
           else if (text.includes('chi nhánh')) colMap.chiNhanh = colIdx;
           else if (text.includes('ttkd')) colMap.ttkd = colIdx;
           else if (text.includes('phòng ban')) colMap.phongBan = colIdx;
@@ -633,6 +634,7 @@ function formatDateDisplay(val) {
           garageUniqCode: getVal(r, colMap.garageUniqCode),
           zoneBoiThuong: getVal(r, colMap.zoneBoiThuong),
           khuVucGiamDinh: getVal(r, colMap.khuVucGiamDinh),
+          giamDinhHienTruong: getVal(r, colMap.giamDinhHienTruong),
           tenGaraVietTat: getVal(r, colMap.tenGaraVietTat)
         };
 

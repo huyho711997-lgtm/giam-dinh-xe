@@ -40,3 +40,20 @@ test('nhập Excel: map đủ các trạng thái của phần mềm mới', () =
   assert.equal(rows.length, names.length);
   names.forEach((name, i) => assert.equal(rows[i].targetStatus, expected[name], name));
 });
+
+test('nhập Excel: cột "Giám định hiện trường" (Có/Không) vào trường giamDinhHienTruong, không lẫn với trạng thái/hiện trường khác', () => {
+  const context = vm.createContext({
+    console, cachedPendingClaimsPayload:{}, parsedExcelBatchRows:[], excelImportFileName:'mẫu.xlsx',
+    PENDING_STATUS_MAP:{}, ClaimImportUI:{renderPreview(){}}, document:{getElementById:() => ({})}
+  });
+  vm.runInContext(fs.readFileSync(new URL('../js/features/claims/excel-import.js', import.meta.url), 'utf8'), context);
+  context.processParsedExcelData([
+    ['Biển số xe','Số hồ sơ bồi thường','Trạng thái hồ sơ','Giám định hiện trường'],
+    ['47A11111','HSBT-HT-1','Chờ GĐCT','Có'],
+    ['47A22222','HSBT-HT-2','Đã GĐCT','Không']
+  ]);
+  const rows = context.parsedExcelBatchRows;
+  assert.equal(rows[0].fullRowMeta.giamDinhHienTruong, 'Có');
+  assert.equal(rows[1].fullRowMeta.giamDinhHienTruong, 'Không');
+  assert.equal(rows[0].targetStatus, 'cho_gdct');
+});

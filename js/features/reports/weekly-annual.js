@@ -7,7 +7,7 @@
     
     function renderWeeklyZoneReportTableHtml() {
       const { period, list } = getWeeklyZoneReportData();
-      let sumPhatSinh = 0, sumDaDuyet = 0, sumChuaDuyet = 0, sumTonHoaDon = 0, sumChuyenDntt = 0, sumCarpla = 0, sumTndsTon = 0;
+      let sumPhatSinh = 0, sumDaDuyet = 0, sumChuaDuyet = 0, sumTonHoaDon = 0, sumChuyenDntt = 0, sumCarpla = 0, sumTndsTon = 0, sumHienTruong = 0;
       let sumHsTonOver30 = 0, sumHsDuPhongOver50M = 0, totalSumAmtUnder10M = 0, totalCountUnder10M = 0, sumCarplaCumulativeRev = 0;
 
       const currentMonth = (period.startDate ? period.startDate.getMonth() + 1 : (new Date().getMonth() + 1));
@@ -20,6 +20,7 @@
         sumTonHoaDon += r.tonHoaDon;
         sumChuyenDntt += r.chuyenDntt;
         sumCarpla += r.carplaCount;
+        sumHienTruong += r.hienTruong || 0;
         sumTndsTon += r.tndsTonLuyKe;
 
         sumHsTonOver30 += r.hsTonOver30Days || 0;
@@ -102,6 +103,7 @@
                 <div class="weekly-cols-list">
                   ${[
                   { id: 'PHAT_SINH', label: 'Phát sinh' },
+                  { id: 'HIEN_TRUONG', label: 'Hồ sơ có hiện trường' },
                   { id: 'DA_DUYET', label: 'Đã duyệt HSBT' },
                   { id: 'CHUA_DUYET', label: 'Chưa duyệt PASC' },
                   { id: 'CHUYEN_DNTT', label: 'Chuyển ĐNTT' },
@@ -168,6 +170,7 @@
                   <th style="padding: 14px 12px; border: 1px solid var(--border-strong); font-size: 13px; font-weight: 850; color: var(--text-main); width: 50px;">STT</th>
                   <th style="padding: 14px 14px; border: 1px solid var(--border-strong); font-size: 13px; font-weight: 850; color: var(--text-main); text-align: left; min-width: 170px;">GDV</th>
                   <th style="display: ${activeWeeklyReportCols.includes('PHAT_SINH') ? 'table-cell' : 'none'}; padding: 14px 12px; border: 1px solid var(--border-strong); font-size: 13px; font-weight: 850; color: #3b82f6;">PHÁT SINH</th>
+                  <th style="display: ${activeWeeklyReportCols.includes('HIEN_TRUONG') ? 'table-cell' : 'none'}; padding: 14px 12px; border: 1px solid var(--border-strong); font-size: 13px; font-weight: 850; color: #8b5cf6;">HỒ SƠ CÓ HIỆN TRƯỜNG</th>
                   <th style="display: ${activeWeeklyReportCols.includes('DA_DUYET') ? 'table-cell' : 'none'}; padding: 14px 12px; border: 1px solid var(--border-strong); font-size: 13px; font-weight: 850; color: #10b981;">ĐÃ DUYỆT HSBT</th>
                   <th style="display: ${activeWeeklyReportCols.includes('CHUA_DUYET') ? 'table-cell' : 'none'}; padding: 14px 12px; border: 1px solid var(--border-strong); font-size: 13px; font-weight: 850; color: #f59e0b;">CHƯA DUYỆT PASC</th>
                   <th style="display: ${activeWeeklyReportCols.includes('CHUYEN_DNTT') ? 'table-cell' : 'none'}; padding: 14px 12px; border: 1px solid var(--border-strong); font-size: 13px; font-weight: 850; color: #ec4899;">CHUYỂN ĐNTT</th>
@@ -196,6 +199,7 @@
                       <td style="padding: 16px 12px; border: 1px solid var(--border); font-weight: 850; color: var(--primary); font-size: 14.5px;">${idx + 1}</td>
                       <td style="padding: 16px 14px; border: 1px solid var(--border); text-align: left; font-weight: 850; color: var(--text-main); font-size: 14.5px;">${escapeHtmlOutput(r.gdvName)}</td>
                       <td style="display: ${activeWeeklyReportCols.includes('PHAT_SINH') ? 'table-cell' : 'none'}; padding: 16px 12px; border: 1px solid var(--border); font-weight: 850; font-size: 14.5px; color: #3b82f6; ">${r.phatSinh}</td>
+                      <td style="display: ${activeWeeklyReportCols.includes('HIEN_TRUONG') ? 'table-cell' : 'none'}; padding: 16px 12px; border: 1px solid var(--border); font-weight: 800; font-size: 14.5px; color: #8b5cf6; ">${r.hienTruong || 0}</td>
                       <td style="display: ${activeWeeklyReportCols.includes('DA_DUYET') ? 'table-cell' : 'none'}; padding: 16px 12px; border: 1px solid var(--border); font-weight: 850; font-size: 14.5px; color: #10b981; ">${r.daDuyetHsb}</td>
                       <td style="display: ${activeWeeklyReportCols.includes('CHUA_DUYET') ? 'table-cell' : 'none'}; padding: 16px 12px; border: 1px solid var(--border); font-weight: 850; font-size: 14.5px; color: #f59e0b; ">${chuaDuyetVal}</td>
                       <td style="display: ${activeWeeklyReportCols.includes('CHUYEN_DNTT') ? 'table-cell' : 'none'}; padding: 16px 12px; border: 1px solid var(--border); font-weight: 800; font-size: 14.5px; color: #ec4899; ">${r.chuyenDntt || 0}</td>
@@ -214,6 +218,7 @@
                   <td style="padding: 16px 12px; border: 1px solid var(--border); color: #3b82f6;"></td>
                   <td style="padding: 18px 14px; border: 1px solid var(--border); text-align: left; color: #3b82f6; font-size: 15.5px; font-weight: 900;">Tổng Cộng</td>
                   <td style="display: ${activeWeeklyReportCols.includes('PHAT_SINH') ? 'table-cell' : 'none'}; padding: 18px 12px; border: 1px solid var(--border); font-size: 15.5px; font-weight: 900; color: #3b82f6;">${sumPhatSinh}</td>
+                  <td style="display: ${activeWeeklyReportCols.includes('HIEN_TRUONG') ? 'table-cell' : 'none'}; padding: 18px 12px; border: 1px solid var(--border); font-size: 15.5px; font-weight: 900; color: #8b5cf6;">${sumHienTruong}</td>
                   <td style="display: ${activeWeeklyReportCols.includes('DA_DUYET') ? 'table-cell' : 'none'}; padding: 18px 12px; border: 1px solid var(--border); font-size: 15.5px; font-weight: 900; color: #10b981;">${sumDaDuyet}</td>
                   <td style="display: ${activeWeeklyReportCols.includes('CHUA_DUYET') ? 'table-cell' : 'none'}; padding: 18px 12px; border: 1px solid var(--border); font-size: 15.5px; font-weight: 900; color: #f59e0b;">${sumChuaDuyet}</td>
                   <td style="display: ${activeWeeklyReportCols.includes('CHUYEN_DNTT') ? 'table-cell' : 'none'}; padding: 18px 12px; border: 1px solid var(--border); font-size: 15.5px; font-weight: 900; color: #ec4899;">${sumChuyenDntt}</td>
@@ -1033,7 +1038,13 @@
 
 
     // opts.period: kỳ chỉ định (mặc định = kỳ đang chọn trên giao diện); opts.all: bỏ lọc GĐV của giao diện (dùng khi đồng bộ sang điện thoại).
-    function getWeeklyZoneReportData(opts) {
+    // Cột "Giám định hiện trường" (Có/Không) của phần mềm mới. Song song với WeeklyReportEngine.hasScene.
+function isSceneClaim(c) {
+  const v = String((c && c.giamDinhHienTruong) ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim().toLowerCase();
+  return ['co', 'yes', 'true', '1', 'x', 'y'].includes(v);
+}
+
+function getWeeklyZoneReportData(opts) {
       const period = (opts && opts.period) || getWeeklyZoneReportPeriod();
       window._currentCarplaClaimsData = [];
       const claimsList = Object.entries(cachedPendingClaimsPayload || {}).map(([k,v]) => { v._id = k; return v; });
@@ -1050,14 +1061,14 @@
       rawUserEntries.forEach(u => {
         const name = (u.profile?.displayName || u.displayName || u.name || '').trim();
         if (name && !gdvMap[name]) {
-          gdvMap[name] = { gdvName: name, phatSinh: 0, daDuyetHsb: 0, chuaDuyetPasc: 0, tonHoaDon: 0, chuyenDntt: 0, carplaCount: 0, tndsTonLuyKe: 0, hsTonOver30Days: 0, hsDuPhongOver50M: 0, sumAmtUnder10M: 0, countUnder10M: 0, carplaCumulativeRevenue: 0 };
+          gdvMap[name] = { gdvName: name, phatSinh: 0, daDuyetHsb: 0, chuaDuyetPasc: 0, tonHoaDon: 0, chuyenDntt: 0, carplaCount: 0, hienTruong: 0, tndsTonLuyKe: 0, hsTonOver30Days: 0, hsDuPhongOver50M: 0, sumAmtUnder10M: 0, countUnder10M: 0, carplaCumulativeRevenue: 0 };
         }
       });
 
       claimsList.forEach(c => {
         const gdvName = (c.gdvTiepNhan || c.canBoXuLy || c.gdvHo || c.canBoBoiThuong || c.gdvName || c.createdByName || 'Chưa phân công').trim();
         if (!gdvMap[gdvName]) {
-          gdvMap[gdvName] = { gdvName, phatSinh: 0, daDuyetHsb: 0, chuaDuyetPasc: 0, tonHoaDon: 0, chuyenDntt: 0, carplaCount: 0, tndsTonLuyKe: 0, hsTonOver30Days: 0, hsDuPhongOver50M: 0, sumAmtUnder10M: 0, countUnder10M: 0, carplaCumulativeRevenue: 0 };
+          gdvMap[gdvName] = { gdvName, phatSinh: 0, daDuyetHsb: 0, chuaDuyetPasc: 0, tonHoaDon: 0, chuyenDntt: 0, carplaCount: 0, hienTruong: 0, tndsTonLuyKe: 0, hsTonOver30Days: 0, hsDuPhongOver50M: 0, sumAmtUnder10M: 0, countUnder10M: 0, carplaCumulativeRevenue: 0 };
         }
 
         const item = gdvMap[gdvName];
@@ -1125,6 +1136,7 @@
         // 5. PHÁT SINH
         if (isPhatSinhPeriod && isPhatSinh(c)) {
           item.phatSinh++;
+          if (isSceneClaim(c)) item.hienTruong++;
         }
 
         // 6. ĐÃ DUYỆT HSBT
@@ -1579,12 +1591,12 @@
             }
           }
           return 'BÁO CÁO TUẦN / THÁNG';
-        })(), '', '', '', '', '', '', ''],
-        ['', '', '', period.label, '', '', '', '', '', '', '', ''],
-        ['STT', 'GDV', 'PHÁT SINH', 'ĐÃ DUYỆT HSBT', 'CHƯA DUYỆT PASC', 'CHUYỂN ĐNTT', 'LƯỢNG XE CARPLA', 'HỒ SƠ TNDS TỒN LŨY KẾ', `HS TỒN > ${cachedReportRules.hsTonDays} NGÀY`, `HS DPBT > ${cachedReportRules.hsDpbtAmount/1000000}TR`, `SỐ TIỀN BÌNH QUÂN DƯỚI ${cachedReportRules.avgAmount/1000000}TR`, `DOANH SỐ CARPLA LŨY KẾ THÁNG ${currentMonth}`]
+        })(), '', '', '', '', '', '', '', ''],
+        ['', '', '', period.label, '', '', '', '', '', '', '', '', ''],
+        ['STT', 'GDV', 'PHÁT SINH', 'HỒ SƠ CÓ HIỆN TRƯỜNG', 'ĐÃ DUYỆT HSBT', 'CHƯA DUYỆT PASC', 'CHUYỂN ĐNTT', 'LƯỢNG XE CARPLA', 'HỒ SƠ TNDS TỒN LŨY KẾ', `HS TỒN > ${cachedReportRules.hsTonDays} NGÀY`, `HS DPBT > ${cachedReportRules.hsDpbtAmount/1000000}TR`, `SỐ TIỀN BÌNH QUÂN DƯỚI ${cachedReportRules.avgAmount/1000000}TR`, `DOANH SỐ CARPLA LŨY KẾ THÁNG ${currentMonth}`]
       ];
 
-      let sumPhatSinh = 0, sumDaDuyet = 0, sumChuaDuyet = 0, sumTonHoaDon = 0, sumChuyenDntt = 0, sumCarpla = 0, sumTndsTon = 0;
+      let sumPhatSinh = 0, sumDaDuyet = 0, sumChuaDuyet = 0, sumTonHoaDon = 0, sumChuyenDntt = 0, sumCarpla = 0, sumTndsTon = 0, sumHienTruong = 0;
       let sumHsTonOver30 = 0, sumHsDuPhongOver50M = 0, totalSumAmtUnder10M = 0, totalCountUnder10M = 0, sumCarplaCumulativeRev = 0;
 
       list.forEach((r, idx) => {
@@ -1597,6 +1609,7 @@
         sumTonHoaDon += r.tonHoaDon;
         sumChuyenDntt += r.chuyenDntt;
         sumCarpla += r.carplaCount;
+        sumHienTruong += r.hienTruong || 0;
         sumTndsTon += r.tndsTonLuyKe;
 
         sumHsTonOver30 += r.hsTonOver30Days || 0;
@@ -1609,6 +1622,7 @@
           idx + 1,
           r.gdvName,
           r.phatSinh,
+          r.hienTruong || 0,
           r.daDuyetHsb,
           chuaDuyetVal,
           r.chuyenDntt || 0,
@@ -1627,6 +1641,7 @@
         '',
         'Tổng Cộng',
         sumPhatSinh,
+        sumHienTruong,
         sumDaDuyet,
         sumChuaDuyet,
         sumChuyenDntt,

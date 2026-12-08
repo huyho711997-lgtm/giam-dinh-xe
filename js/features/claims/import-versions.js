@@ -31,7 +31,7 @@ const ClaimImportVersions = (() => {
     thuDoiDongBhTyLe:'Thu đòi ĐBH – tỷ lệ', thuDoiDongBhSoTien:'Thu đòi ĐBH – số tiền', dongBhFollowTyLe:'ĐBH follow – tỷ lệ', dongBhFollowSoTien:'ĐBH follow – số tiền',
     tongBoiThuongSauThue:'Tổng BT sau thuế', vat:'VAT', ngayNhanDuHoSo:'Ngày nhận đủ HS', ngayDuyetDnttDauTien:'Ngày duyệt ĐNTT đầu', ngayDuyetDnttCuoiCung:'Ngày duyệt ĐNTT cuối',
     ngayKtXacNhan:'Ngày KT xác nhận', soTienDaThanhToan:'Số tiền đã thanh toán', ngayThanhToan:'Ngày thanh toán', ghiChu:'Ghi chú', lyDoHuy:'Lý do hủy',
-    agentUniqCode:'Agent code', garageUniqCode:'Garage code', zoneBoiThuong:'Zone bồi thường', khuVucGiamDinh:'Khu vực giám định'
+    agentUniqCode:'Agent code', garageUniqCode:'Garage code', zoneBoiThuong:'Zone bồi thường', khuVucGiamDinh:'Khu vực giám định', giamDinhHienTruong:'Giám định hiện trường (Có/Không)'
   };
   // Trường quan trọng: hiện trước khi xem thay đổi.
   const KEY_FIELDS = ['trangThai','soTienDuyetBT','ttbtTongSoTienBoiThuong','duPhongBoiThuong','pascSoTienDuyet','garaSuaChua','gdvTiepNhan','ngayThanhToan','soTienDaThanhToan'];

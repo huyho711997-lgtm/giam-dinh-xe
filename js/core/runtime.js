@@ -571,14 +571,21 @@ document.getElementById('customCameraVideo')?.addEventListener('loadedmetadata',
 
     let activeOpenDropdownId = null;
 
-    const DEFAULT_WEEKLY_REPORT_COLS = ['PHAT_SINH', 'DA_DUYET', 'CHUA_DUYET', 'CHUYEN_DNTT', 'LGN_CARPLA', 'TNDS_TON', 'HS_TON_30', 'HS_DPBT_50', 'AVG_10', 'REV_CARPLA'];
+    const DEFAULT_WEEKLY_REPORT_COLS = ['PHAT_SINH', 'HIEN_TRUONG', 'DA_DUYET', 'CHUA_DUYET', 'CHUYEN_DNTT', 'LGN_CARPLA', 'TNDS_TON', 'HS_TON_30', 'HS_DPBT_50', 'AVG_10', 'REV_CARPLA'];
 
     let activeWeeklyReportCols = (function() {
       try {
         const saved = localStorage.getItem('claimvision-weekly-report-cols');
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            // Cột mới "Hồ sơ có hiện trường": người dùng đã lưu cấu hình cũ thì bật 1 lần (sau đó tắt/bật tuỳ ý).
+            if (!localStorage.getItem('claimvision-weekly-cols-ht-v1')) {
+              localStorage.setItem('claimvision-weekly-cols-ht-v1', '1');
+              if (!parsed.includes('HIEN_TRUONG')) { const i = parsed.indexOf('PHAT_SINH'); parsed.splice(i >= 0 ? i + 1 : 0, 0, 'HIEN_TRUONG'); localStorage.setItem('claimvision-weekly-report-cols', JSON.stringify(parsed)); }
+            }
+            return parsed;
+          }
         }
       } catch (e) {
         console.error('Lỗi khi đọc cấu hình cột báo cáo tuần từ localStorage:', e);

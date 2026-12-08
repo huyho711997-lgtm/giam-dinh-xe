@@ -213,6 +213,12 @@ const WeeklyReportEngine = (() => {
     return 0;
   }
 
+  // Cột "Giám định hiện trường" của phần mềm mới: Có / Không (chấp nhận thêm co/yes/true/1/x).
+  function hasScene(c) {
+    const v = String((c && c.giamDinhHienTruong) ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim().toLowerCase();
+    return ['co', 'yes', 'true', '1', 'x', 'y'].includes(v);
+  }
+
   function isPhatSinh(c, rules) {
     if (!c) return false;
     const st = String(c.trangThai || '').toLowerCase();
@@ -281,7 +287,7 @@ const WeeklyReportEngine = (() => {
     return inc.some(e => st.includes(e));
   }
 
-  const newItem = gdvName => ({ gdvName, phatSinh: 0, daDuyetHsb: 0, chuaDuyetPasc: 0, tonHoaDon: 0, chuyenDntt: 0, carplaCount: 0, tndsTonLuyKe: 0, hsTonOver30Days: 0, hsDuPhongOver50M: 0, sumAmtUnder10M: 0, countUnder10M: 0, carplaCumulativeRevenue: 0 });
+  const newItem = gdvName => ({ gdvName, phatSinh: 0, daDuyetHsb: 0, chuaDuyetPasc: 0, tonHoaDon: 0, chuyenDntt: 0, carplaCount: 0, hienTruong: 0, tndsTonLuyKe: 0, hsTonOver30Days: 0, hsDuPhongOver50M: 0, sumAmtUnder10M: 0, countUnder10M: 0, carplaCumulativeRevenue: 0 });
 
   // claims: {id: claim}; users: {uid: user}; period: {startDate, endDate} (Date); rawRules: settings/reportRules; nowMs: thời điểm tính "tồn quá hạn".
   // Trả về {list} y hệt getWeeklyZoneReportData của webapp (đã sắp phát sinh giảm dần, chưa lọc GĐV).
@@ -324,7 +330,7 @@ const WeeklyReportEngine = (() => {
         const excluded = r.carplaExcludedClaims && r.carplaExcludedClaims[c._id];
         if (!excluded) item.carplaCumulativeRevenue += amtVal;
       }
-      if (inRange(phatSinhMs) && isPhatSinh(c, r)) item.phatSinh++;
+      if (inRange(phatSinhMs) && isPhatSinh(c, r)) { item.phatSinh++; if (hasScene(c)) item.hienTruong++; }
       if (inRange(daDuyetMs) && isApproved) item.daDuyetHsb++;
       if (inRange(avgAmountMs) && isApproved && amtVal > 0 && amtVal < r.avgAmount) { item.sumAmtUnder10M += amtVal; item.countUnder10M++; }
 
@@ -378,12 +384,12 @@ const WeeklyReportEngine = (() => {
 
   // Rút gọn danh sách → hàng + tổng gọn cho giao diện điện thoại. Bình quân chung = tổng tiền / tổng số hồ sơ.
   const num = v => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };
-  const KEYS = ['ps', 'dd', 'cd', 'dntt', 'carpla', 'tnds', 'ton', 'dpbt', 'avg', 'rev'];
+  const KEYS = ['ps', 'ht', 'dd', 'cd', 'dntt', 'carpla', 'tnds', 'ton', 'dpbt', 'avg', 'rev'];
   function summarize(list) {
     let sumAmt = 0, cntAmt = 0;
     const rows = (list || []).map(item => {
       sumAmt += Number(item.sumAmtUnder10M) || 0; cntAmt += Number(item.countUnder10M) || 0;
-      return { gdv: String(item.gdvName || 'Chưa phân công'), ps: num(item.phatSinh), dd: num(item.daDuyetHsb),
+      return { gdv: String(item.gdvName || 'Chưa phân công'), ps: num(item.phatSinh), ht: num(item.hienTruong), dd: num(item.daDuyetHsb),
         cd: num(item.chuaDuyetPasc || Math.max(0, (item.phatSinh || 0) - (item.daDuyetHsb || 0))), dntt: num(item.chuyenDntt), carpla: num(item.carplaCount), tnds: num(item.tndsTonLuyKe), ton: num(item.hsTonOver30Days),
         dpbt: num(item.hsDuPhongOver50M), avg: item.countUnder10M > 0 ? num(item.sumAmtUnder10M / item.countUnder10M) : 0, rev: num(item.carplaCumulativeRevenue) };
     });
@@ -454,5 +460,5 @@ const WeeklyReportEngine = (() => {
     return { year, rows, totals, total: totals.reduce((a, b) => a + b, 0), typeTotals };
   }
 
-  return { compute, summarize, makePeriod, presets, mergeRules, annual, allGdvNames, DEFAULT_RULES, STATUS_LABEL };
+  return { hasScene, compute, summarize, makePeriod, presets, mergeRules, annual, allGdvNames, DEFAULT_RULES, STATUS_LABEL };
 })();

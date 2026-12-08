@@ -23,7 +23,7 @@ const app = vm.createContext({});
 vm.runInContext(['var window = globalThis;', statusMap, 'let cachedReportRules, cachedPendingClaimsPayload, cachedUsersPayload, cachedAccountingTransfersPayload, activeSelectedGdvNames = [];',
   ...['parseDateParts', 'getClaimToTrinhDuyetDate'].map(n => fnSource(excel, n)),
   ...['getRuleArray', 'isPhatSinh', 'isChuyenDntt', 'isTndsClaim', 'isUnpaidClaim', 'isDuyetHsbtApproved', 'isOnlyDaDuyetHsbt', 'isHsDuPhongOver50M'].map(n => fnSource(filters, n)),
-  ...['getClaimDateMs', 'getClaimTimestamp', 'getWeeklyZoneReportData', 'getAllAvailableGdvNames', 'getAnnualGdvClaimsData'].map(n => fnSource(weekly, n)), fnSource(excel, 'getClaimGdvName')].join('\n'), app);
+  ...['isSceneClaim', 'getClaimDateMs', 'getClaimTimestamp', 'getWeeklyZoneReportData', 'getAllAvailableGdvNames', 'getAnnualGdvClaimsData'].map(n => fnSource(weekly, n)), fnSource(excel, 'getClaimGdvName')].join('\n'), app);
 
 // ---- engine
 const eng = vm.createContext({});
@@ -51,6 +51,7 @@ function rndClaim() {
     ttbtTongSoTienBoiThuong: pick(['0', '3.500.000', '9.999.999', '12000000', '85,000,000', '']), duPhongBoiThuong: pick(['0', '60.000.000', '10.000.000', undefined]),
     tenGaraVietTat: pick(['Carpla Buôn Ma Thuột', 'Gara An Phát', '', 'CARPLA 2']), loaiHoSo: pick(['TNDS', 'Vật chất', 'trách nhiệm dân sự', '']), ngayThanhToan: pick([undefined, '10/11/2026']) };
   if (rnd() < .15) c['Tờ trình – Ngày duyệt'] = rndDate();
+  c.giamDinhHienTruong = pick(['Có', 'Không', 'có', 'CÓ', 'co', 'Yes', '', undefined, 'Khong']);
   return c;
 }
 
@@ -97,4 +98,25 @@ test('báo cáo năm theo GĐV: engine khớp webapp (getAnnualGdvClaimsData) tr
       assert.deepEqual(got, expected);
       if (year === 2026 && !names.length) assert.ok(got.total > 0);
     }
+});
+
+test('cột "Hồ sơ có hiện trường": đếm hồ sơ phát sinh trong kỳ có Giám định hiện trường = Có (web, engine, danh sách chi tiết)', () => {
+  const day = '08/12/2026';
+  const claims = {
+    a: {trangThai: 'cho_gdct', gdvTiepNhan: 'Hồ Quang Huy', ngayMoHs: day, giamDinhHienTruong: 'Có'},
+    b: {trangThai: 'cho_gdct', gdvTiepNhan: 'Hồ Quang Huy', ngayMoHs: day, giamDinhHienTruong: 'Không'},
+    c: {trangThai: 'da_gdct', gdvTiepNhan: 'Hồ Quang Huy', ngayMoHs: day},
+    d: {trangThai: 'cho_gdct', gdvTiepNhan: 'Hồ Quang Huy', ngayMoHs: '01/11/2026', giamDinhHienTruong: 'Có'}   // ngoài kỳ
+  };
+  const period = WeeklyReportEngine.makePeriod('2026-12-01', '2026-12-11');
+  const out = WeeklyReportEngine.compute({claims, users: {}, rules: {}, period, nowMs: new Date(2026, 11, 9).getTime()});
+  const row = out.list.find(x => x.gdvName === 'Hồ Quang Huy');
+  assert.equal(row.phatSinh, 3);
+  assert.equal(row.hienTruong, 1);
+  const sum = WeeklyReportEngine.summarize(out.list);
+  assert.equal(sum.rows[0].ht, 1);
+  assert.equal(sum.totals.ht, 1);
+  assert.equal(WeeklyReportEngine.hasScene({giamDinhHienTruong: ' CÓ '}), true);
+  assert.equal(WeeklyReportEngine.hasScene({giamDinhHienTruong: 'Không'}), false);
+  assert.equal(WeeklyReportEngine.hasScene({}), false);
 });

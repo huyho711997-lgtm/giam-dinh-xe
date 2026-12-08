@@ -97,3 +97,15 @@ test('lọc nhiều giá trị theo cột và liệt kê giá trị khả dụng
   assert.ok(groups.includes('Phát sinh'));
   assert.ok(W.applyColumnFilters(rows, { groups: ['Carpla'] }, ctx).every(row => row.buckets.carpla));
 });
+
+test('nhóm "Có hiện trường": hồ sơ phát sinh trong kỳ có Giám định hiện trường = Có', () => {
+  const extra = {
+    x1: { soHoSoBoiThuong: 'X1', gdvTiepNhan: 'Huy', trangThai: 'cho_gdct', ngayMoHs: day(6, 11), giamDinhHienTruong: 'Có' },
+    x2: { soHoSoBoiThuong: 'X2', gdvTiepNhan: 'Huy', trangThai: 'cho_gdct', ngayMoHs: day(6, 11), giamDinhHienTruong: 'Không' },
+    x3: { soHoSoBoiThuong: 'X3', gdvTiepNhan: 'Huy', trangThai: 'tu_choi', ngayMoHs: day(6, 11), giamDinhHienTruong: 'Có' },    // hủy: không phát sinh
+    x4: { soHoSoBoiThuong: 'X4', gdvTiepNhan: 'Huy', trangThai: 'cho_gdct', ngayMoHs: day(1, 8), giamDinhHienTruong: 'Có' }     // ngoài kỳ
+  };
+  const { rows, counts } = W.build({ claims: extra, period, rules: { hsTonDays: 30 }, h, now: day(28, 11) });
+  assert.equal(counts.hienTruong, 1);
+  assert.equal(rows.filter(row => row.buckets.hienTruong).map(row => row.claim.soHoSoBoiThuong).join(','), 'X1');
+});

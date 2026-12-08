@@ -6,6 +6,7 @@ const WeeklyDetail = (() => {
   const BUCKETS = [
     {id: 'phatSinh', label: 'Phát sinh', color: '#3b82f6'},
     {id: 'daDuyet', label: 'Đã duyệt HSBT', color: '#10b981'},
+    {id: 'hienTruong', label: 'Có hiện trường', color: '#8b5cf6'},
     {id: 'chuaDuyet', label: 'Chưa duyệt PASC', color: '#f59e0b'},
     {id: 'carpla', label: 'Carpla', color: '#06b6d4'},
     {id: 'tndsTon', label: 'TNDS tồn', color: '#6366f1'},
@@ -19,6 +20,7 @@ const WeeklyDetail = (() => {
     const st = String(value || '').toLowerCase().trim();
     return CHUA_DUYET_KEYS.includes(st) || st === 'mới' || CHUA_DUYET_TEXT.some(text => st.includes(text));
   };
+  const isScene = c => ['co', 'yes', 'true', '1', 'x', 'y'].includes(String(c.giamDinhHienTruong ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').trim().toLowerCase());
   const gdvOf = c => String(c.gdvTiepNhan || c.canBoXuLy || c.gdvHo || c.canBoBoiThuong || c.gdvName || c.createdByName || 'Chưa phân công').trim();
   const amountOf = c => parseInt(String(c.ttbtTongSoTienBoiThuong || '0').replace(/[^0-9]/g, ''), 10) || 0;
   const norm = value => String(value ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
@@ -42,6 +44,7 @@ const WeeklyDetail = (() => {
       const b = {
         phatSinh: inRange(dateOf('phatSinhDateField', 'ngayMoHs')) && !!h.isPhatSinh(c),
         daDuyet: inRange(dateOf('daDuyetDateField', 'ngayMoHs')) && !!h.isDuyetHsbtApproved(c),
+        hienTruong: inRange(dateOf('phatSinhDateField', 'ngayMoHs')) && !!h.isPhatSinh(c) && isScene(c),
         chuaDuyet: stamp >= start && stamp <= end && isChuaDuyetStatus(c.trangThai),
         carpla: inRange(dateOf('carplaDateField', 'toTrinhNgayDuyet')) && String(c.tenGaraVietTat || '').toLowerCase().includes('carpla'),
         tndsTon: inRange(dateOf('tndsTonDateField', 'none')) && !!h.isTndsClaim(c) && !!h.isUnpaidClaim(c),
