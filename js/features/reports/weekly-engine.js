@@ -43,6 +43,11 @@ const WeeklyReportEngine = (() => {
     avgAmountDateField: 'toTrinhNgayDuyet'
   };
   const mergeRules = fromDb => ({ ...DEFAULT_RULES, ...(fromDb && typeof fromDb === 'object' ? fromDb : {}) });
+  // Gộp tên GĐV viết lệch (bản sao của js/core/gdv-alias.js — engine chạy độc lập trên app điện thoại).
+  const GDV_CANON = ['Hồ Quang Huy', 'Huỳnh Văn Phúc', 'Nguyễn Quang Huy_DL'];
+  const gdvKey = v => String(v || '').normalize('NFC').replace(/_(DL|HO|GDV)\s*$/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const GDV_BY_KEY = new Map(GDV_CANON.map(n => [gdvKey(n), n]));
+  const canonGdv = name => (typeof name === 'string' ? (GDV_BY_KEY.get(gdvKey(name.trim())) || name) : name);
   const getRuleArray = str => String(str || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 
   function parseDateParts(dateInput) {
@@ -292,7 +297,7 @@ const WeeklyReportEngine = (() => {
       if (name && !gdvMap[name]) gdvMap[name] = newItem(name);
     });
     claimsList.forEach(c => {
-      const gdvName = (c.gdvTiepNhan || c.canBoXuLy || c.gdvHo || c.canBoBoiThuong || c.gdvName || c.createdByName || 'Chưa phân công').trim();
+      const gdvName = canonGdv((c.gdvTiepNhan || c.canBoXuLy || c.gdvHo || c.canBoBoiThuong || c.gdvName || c.createdByName || 'Chưa phân công').trim());
       if (!gdvMap[gdvName]) gdvMap[gdvName] = newItem(gdvName);
       const item = gdvMap[gdvName];
       const inRange = ms => (ms === -1) || (ms >= startTime && ms <= endTime);
@@ -394,10 +399,10 @@ const WeeklyReportEngine = (() => {
     for (const cand of candidates) {
       if (cand && typeof cand === 'string') {
         const clean = cand.trim();
-        if (clean && clean !== '—' && clean !== '-' && clean !== 'Chưa phân công' && clean !== 'Hệ thống Excel') return clean;
+        if (clean && clean !== '—' && clean !== '-' && clean !== 'Chưa phân công' && clean !== 'Hệ thống Excel') return canonGdv(clean);
       }
     }
-    return (c.gdvTiepNhan || c.canBoXuLy || c.toTrinhNguoiDuyet || c.gdvHo || '').trim();
+    return canonGdv((c.gdvTiepNhan || c.canBoXuLy || c.toTrinhNguoiDuyet || c.gdvHo || '').trim());
   }
   function allGdvNames(claims, users) {
     const set = new Set(['Hồ Quang Huy', 'Huỳnh Văn Phúc', 'Nguyễn Quang Huy_DL']);

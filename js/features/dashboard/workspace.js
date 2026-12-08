@@ -114,6 +114,7 @@
       const wasLoaded = Boolean(typeof isPendingClaimsLoaded !== 'undefined' && isPendingClaimsLoaded);
       const hadClaims = Object.keys(cachedPendingClaimsPayload || {}).length > 0;
 
+      if (window.GdvAlias) GdvAlias.normalizeClaims(safeVal); // "Nguyễn Quang Huy" = "Nguyễn Quang Huy_DL" (chỉ trong bộ nhớ)
       rawPendingClaimsPayload = safeVal;
       if (typeof ClaimsMirror !== 'undefined') ClaimsMirror.schedule(safeVal); // bản rút gọn sang Supabase cho trang Tasco DLK (một chiều)
       const currentUser = firebase.auth().currentUser;
