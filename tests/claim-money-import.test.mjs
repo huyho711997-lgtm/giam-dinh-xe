@@ -21,3 +21,22 @@ test('nhập Excel làm tròn ô tiền dạng số, không làm thay đổi chu
   assert.equal(rows[1].fullRowMeta.duPhongBoiThuong, '1.234.567');
   assert.equal(rows[1].fullRowMeta.ttbtTongSoTienBoiThuong, '12.000.000');
 });
+
+test('nhập Excel: map đủ các trạng thái của phần mềm mới', () => {
+  const context = vm.createContext({
+    console, cachedPendingClaimsPayload:{}, parsedExcelBatchRows:[], excelImportFileName:'mẫu.xlsx',
+    PENDING_STATUS_MAP:{}, ClaimImportUI:{renderPreview(){}}, document:{getElementById:() => ({})}
+  });
+  vm.runInContext(fs.readFileSync(new URL('../js/features/claims/excel-import.js', import.meta.url), 'utf8'), context);
+  const expected = {
+    'Chờ duyệt HSBT':'cho_duyet_hsbt', 'Chờ duyệt PASC':'cho_duyet_pasc', 'Chờ GĐCT':'cho_gdct', 'Chờ GĐHT':'cho_giam_dinh_ht',
+    'Đã duyệt bảo lãnh':'da_duyet_hsbt', 'Đã duyệt HSBT':'da_duyet_hsbt', 'Đã duyệt PASC':'da_duyet_pasc', 'Đã GĐCT':'da_gdct',
+    'Đã giám định HT':'da_giam_dinh_ht', 'HSBT hủy':'tu_choi', 'HSBT huỷ':'tu_choi',
+    'Chờ giám định chi tiết':'cho_gdct', 'Đã giám định chi tiết':'da_gdct', 'Chờ giám định hiện trường':'cho_giam_dinh_ht', 'Đã giám định hiện trường':'da_giam_dinh_ht'
+  };
+  const names = Object.keys(expected);
+  context.processParsedExcelData([['Biển số xe','Số hồ sơ bồi thường','Trạng thái hồ sơ'], ...names.map((name, i) => ['47A' + (10000 + i), 'HSBT-ST-' + i, name])]);
+  const rows = context.parsedExcelBatchRows;
+  assert.equal(rows.length, names.length);
+  names.forEach((name, i) => assert.equal(rows[i].targetStatus, expected[name], name));
+});

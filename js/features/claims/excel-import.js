@@ -506,7 +506,14 @@ function formatDateDisplay(val) {
         let targetStatus = 'moi';
         if (rawStatusStr) {
           const stLower = rawStatusStr.trim().toLowerCase();
-          if (stLower.includes('từ chối') || stLower.includes('tu choi') || stLower.includes('hủy') || stLower.includes('huy')) targetStatus = 'tu_choi';
+          if (stLower.includes('từ chối') || stLower.includes('tu choi') || stLower.includes('hủy') || stLower.includes('huỷ') || stLower.includes('huy')) targetStatus = 'tu_choi';
+          // Trạng thái của phần mềm mới (claim.tpax.vn): nhận cả dạng viết tắt GĐHT / GĐCT và "Đã duyệt bảo lãnh".
+          // "Đã duyệt bảo lãnh" đứng sau duyệt HSBT trong quy trình → tính là Đã duyệt HSBT (đủ điều kiện vào cột "Đã duyệt HSBT" của báo cáo).
+          else if (/bảo lãnh|bao lanh/.test(stLower)) targetStatus = 'da_duyet_hsbt';
+          else if (/(chờ|cho)\s*(gđht|gdht|gđ ht|gd ht|giám định ht|giám định hiện trường|giam dinh ht|giam dinh hien truong)/.test(stLower)) targetStatus = 'cho_giam_dinh_ht';
+          else if (/(đã|da)\s*(gđht|gdht|gđ ht|gd ht|giám định ht|giám định hiện trường|giam dinh ht|giam dinh hien truong)/.test(stLower)) targetStatus = 'da_giam_dinh_ht';
+          else if (/(chờ|cho)\s*(gđct|gdct|gđ ct|gd ct|giám định chi tiết|giam dinh chi tiet)/.test(stLower)) targetStatus = 'cho_gdct';
+          else if (/(đã|da)\s*(gđct|gdct|gđ ct|gd ct|giám định chi tiết|giam dinh chi tiet)/.test(stLower)) targetStatus = 'da_gdct';
           else if (stLower.includes('đã thanh toán') || stLower.includes('da thanh toan') || stLower.includes('thanh toán') || stLower.includes('thanh toan')) targetStatus = 'da_thanh_toan';
           else if (stLower.includes('chờ kt') || stLower.includes('cho kt') || stLower.includes('chờ kế toán')) targetStatus = 'cho_kt_duyet';
           else if (stLower === 'kt duyệt' || stLower.includes('kt duyệt') || stLower.includes('kế toán duyệt')) targetStatus = 'kt_duyet';
