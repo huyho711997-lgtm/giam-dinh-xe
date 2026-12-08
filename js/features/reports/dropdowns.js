@@ -58,7 +58,10 @@ function positionTonReportDropdown(menu, trigger) {
   const rect = trigger.getBoundingClientRect();
   const alignEnd = config.action || config.mode === 'favorites' || menu.id === 'ddReportViewSelectorMenu' || config.mode === 'columns';
   const preferredLeft = alignEnd ? rect.right - width : rect.left;
-  const left = Math.max(12, Math.min(preferredLeft, viewportWidth - width - 12));
+  // Không để bảng bung sang trái chui dưới thanh menu: chặn bên trái theo mép vùng nội dung (<main>).
+  const contentLeft = document.querySelector('main')?.getBoundingClientRect().left || 0;
+  const minLeft = Math.max(12, contentLeft + 8);
+  const left = Math.max(minLeft, Math.min(preferredLeft, viewportWidth - width - 12));
   menu.style.setProperty('width', width + 'px', 'important');
   menu.style.setProperty('left', left - parentRect.left + 'px', 'important');
   menu.style.setProperty('right', 'auto', 'important');

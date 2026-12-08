@@ -41,7 +41,16 @@
             // Đồng bộ cấu hình cột báo cáo đã lưu của tài khoản
             dbNodeInstance.ref(`users/${uid}/settings/weeklyReportCols`).once('value', (cSnap) => {
               if (cSnap.exists()) {
-                const savedCols = cSnap.val();
+                let savedCols = cSnap.val();
+                // Cột mới "Hồ sơ có hiện trường": cấu hình đã lưu trên tài khoản được bật 1 lần (rồi ghi lại để các thiết bị khác nhận).
+                try {
+                  if (Array.isArray(savedCols) && savedCols.length > 0 && !savedCols.includes('HIEN_TRUONG') && !localStorage.getItem('claimvision-weekly-cols-ht-cloud')) {
+                    localStorage.setItem('claimvision-weekly-cols-ht-cloud', '1');
+                    const at = savedCols.indexOf('PHAT_SINH');
+                    savedCols = [...savedCols]; savedCols.splice(at >= 0 ? at + 1 : 0, 0, 'HIEN_TRUONG');
+                    dbNodeInstance.ref(`users/${uid}/settings/weeklyReportCols`).set(savedCols).catch(() => {});
+                  }
+                } catch (e) {}
                 if (Array.isArray(savedCols) && savedCols.length > 0) {
                   const currentStr = JSON.stringify(activeWeeklyReportCols);
                   const newStr = JSON.stringify(savedCols);
