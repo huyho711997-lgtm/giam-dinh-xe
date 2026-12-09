@@ -89,13 +89,30 @@ test('nút được chèn vào màn hình chính giữa danh sách công việc 
   assert.match(source, /\$\{taskCards\}<\/div>\$\{gaRenderDownloadAll\(\)\}\$\{gaRenderDocuments\(\)\}/);
 });
 
-test('iPhone mở trong Zalo/Facebook (không có chia sẻ ảnh): hướng dẫn mở Safari + lưu từng ảnh, không tải ZIP/tải lẻ', async () => {
-  const { context, appended, downloads } = setup([{ tenHangMuc: 'Tổng thể', urls: urls(2) }],
+test('iPhone mở trong Zalo: nếu trình duyệt vẫn chia sẻ được thì dùng bình thường (không chặn theo tên)', async () => {
+  const { context, appended } = setup([{ tenHangMuc: 'Tổng thể', urls: urls(2) }],
     { userAgent: 'Mozilla/5.0 (iPhone) Mobile Zalo/1.0', canShare: () => true, share: async () => {} });
   await context.gaDownloadAllImages({});
-  assert.match(appended[0].innerHTML, /Safari/);
+  assert.match(appended[0].innerHTML, /Đã tải xong 2 ảnh/);
+});
+
+test('iPhone mở trong Zalo không có chia sẻ ảnh: hướng dẫn mở Safari + nút sao chép liên kết + lưu từng ảnh', async () => {
+  const { context, appended, downloads } = setup([{ tenHangMuc: 'Tổng thể', urls: urls(2) }],
+    { userAgent: 'Mozilla/5.0 (iPhone) Mobile Zalo/1.0' });
+  await context.gaDownloadAllImages({});
+  assert.match(appended[0].innerHTML, /Mở bằng trình duyệt/);
+  assert.match(appended[0].innerHTML, /gaCopyPageLink\(\)/);
   assert.match(appended[0].innerHTML, /nhấn giữ ảnh/i);
   assert.equal(downloads.length, 0);
+});
+
+test('Zalo báo hỗ trợ nhưng khi chia sẻ thì lỗi: chuyển sang hướng dẫn lưu thủ công, không im lặng', async () => {
+  const { context, appended } = setup([{ tenHangMuc: 'Tổng thể', urls: urls(2) }],
+    { userAgent: 'Mozilla/5.0 (iPhone) Zalo', canShare: () => true, share: async () => { const e = new Error('denied'); e.name = 'NotAllowedError'; throw e; } });
+  await context.gaDownloadAllImages({});
+  await context.gaGalleryModalSave();
+  assert.match(appended[appended.length - 1].innerHTML, /Chưa lưu hàng loạt được/);
+  assert.match(appended[appended.length - 1].innerHTML, /gaCopyPageLink/);
 });
 
 test('iPhone Safari không có navigator.share cho tệp: bảng lưu thủ công, không tải ZIP', async () => {
