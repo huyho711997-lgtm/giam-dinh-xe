@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../js/features/workshop/app-flow.js', import.meta.url), 'utf8');
 function setup(items, nav = {}, fetchImpl) {
-  const toasts = [], downloads = [], els = {};
+  const toasts = [], downloads = [], els = {}, appended = [];
   const el = id => (els[id] = els[id] || { textContent: '', classList: { toggle() {} } });
   const context = {
     localActiveCaseNode: { idCa: 'CASE_1', bienSo: '48H-029.36' },
@@ -16,12 +16,13 @@ function setup(items, nav = {}, fetchImpl) {
     navigator: nav, File, Blob, URL: { createObjectURL: () => 'blob:x', revokeObjectURL() {} },
     fetch: fetchImpl || (async url => ({ ok: true, blob: async () => new Blob(['img'], { type: 'image/jpeg' }) })),
     setTimeout: fn => { fn(); return 0; },
-    document: { getElementById: el, createElement: () => ({ style: {}, click() { downloads.push(this.download); }, remove() {} }), body: { appendChild() {} } },
+    escapeHtmlOutput: x => x,
+    document: { getElementById: id => (id === 'gaGalleryModal' ? appended.find(a => a.id === id) || null : el(id)), querySelector: () => null, createElement: () => ({ style: {}, click() { downloads.push(this.download); }, remove() { const i = appended.indexOf(this); if (i >= 0) appended.splice(i, 1); }, setAttribute() {} }), body: { appendChild: e => appended.push(e) } },
     console
   };
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('const GA_SHARE_CHUNK'), source.indexOf('function gaRenderDocuments')) + '\nthis.__state = gaGalleryState;', context);
-  return { context, toasts, downloads, els };
+  return { context, toasts, downloads, els, appended };
 }
 const urls = n => Array.from({ length: n }, (_, i) => `https://cdn.test/a${i}.jpg?x=1`);
 
@@ -37,12 +38,14 @@ test('nút hiện số ảnh; chưa có ảnh thì khóa', () => {
 
 test('điện thoại: bấm 1 tải ảnh, bấm 2 mở hộp chia sẻ để Lưu vào Thư viện (không ZIP), tên file rõ ràng', async () => {
   const shared = [];
-  const { context, toasts } = setup([{ tenHangMuc: 'Ảnh 4 góc chéo', urls: urls(3) }, { tenHangMuc: 'Cà vẹt', urls: urls(1) }],
+  const { context, toasts, appended } = setup([{ tenHangMuc: 'Ảnh 4 góc chéo', urls: urls(3) }, { tenHangMuc: 'Cà vẹt', urls: urls(1) }],
     { canShare: () => true, share: async d => { shared.push(d); } });
   await context.gaDownloadAllImages({});
   assert.equal(shared.length, 0);                              // bước 1 chưa chia sẻ
   assert.match(context.gaRenderDownloadAll(), /Lưu 4 ảnh vào Thư viện/);
-  await context.gaDownloadAllImages({});
+  assert.match(appended[0].innerHTML, /Đã tải xong 4 ảnh/);       // hiện bảng hướng dẫn bước 2
+  assert.match(appended[0].innerHTML, /onclick="gaGalleryModalSave\(\)"/);
+  await context.gaGalleryModalSave();                          // bấm nút trong bảng
   assert.equal(shared.length, 1);
   assert.equal(shared[0].files.length, 4);
   assert.equal(shared[0].files[0].name, 'TASCO_48H_029_36_Anh_4_goc_cheo_01.jpg');
@@ -84,4 +87,20 @@ test('ảnh lỗi mạng: báo số ảnh lỗi, ảnh còn lại vẫn sẵn s�
 
 test('nút được chèn vào màn hình chính giữa danh sách công việc và Tài liệu hồ sơ', () => {
   assert.match(source, /\$\{taskCards\}<\/div>\$\{gaRenderDownloadAll\(\)\}\$\{gaRenderDocuments\(\)\}/);
+});
+
+test('iPhone mở trong Zalo/Facebook (không có chia sẻ ảnh): hướng dẫn mở Safari + lưu từng ảnh, không tải ZIP/tải lẻ', async () => {
+  const { context, appended, downloads } = setup([{ tenHangMuc: 'Tổng thể', urls: urls(2) }],
+    { userAgent: 'Mozilla/5.0 (iPhone) Mobile Zalo/1.0', canShare: () => true, share: async () => {} });
+  await context.gaDownloadAllImages({});
+  assert.match(appended[0].innerHTML, /Safari/);
+  assert.match(appended[0].innerHTML, /nhấn giữ ảnh/i);
+  assert.equal(downloads.length, 0);
+});
+
+test('iPhone Safari không có navigator.share cho tệp: bảng lưu thủ công, không tải ZIP', async () => {
+  const { context, appended } = setup([{ tenHangMuc: 'Tổng thể', urls: urls(2) }], { userAgent: 'Mozilla/5.0 (iPhone) Safari', canShare: () => false });
+  await context.gaDownloadAllImages({});
+  assert.match(appended[0].innerHTML, /Chưa lưu hàng loạt được/);
+  assert.match(context.gaRenderDownloadAll(), /Tải xuống toàn bộ hình ảnh \(2\)/);
 });

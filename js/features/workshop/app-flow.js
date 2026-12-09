@@ -163,6 +163,43 @@ function gaGalleryFileName(item, itemIndex, n, plate, blob, url) {
   const ext = m ? m[1].toLowerCase().replace('jpeg', 'jpg') : (/png/.test(blob.type) ? 'png' : 'jpg');
   return ['TASCO', gaGallerySlug(plate, 14), gaGallerySlug(item.tenHangMuc || ('HangMuc' + (itemIndex + 1)), 30), String(n).padStart(2, '0')].filter(Boolean).join('_') + '.' + ext;
 }
+/* Máy có mở được hộp chia sẻ ảnh không? iPhone/Android: cần Safari/Chrome; trình duyệt nhúng (Zalo, Facebook, Messenger...) thường không có. */
+function gaShareSupport(files) {
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  const mobile = /iPhone|iPad|iPod|Android/i.test(ua);
+  if (/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMessenger/i.test(ua)) return { ok: false, mobile, reason: 'inapp' };
+  if (typeof navigator === 'undefined' || !navigator.share || !navigator.canShare) return { ok: false, mobile, reason: 'noapi' };
+  try { if (!navigator.canShare({ files: (files || []).slice(0, GA_SHARE_CHUNK) })) return { ok: false, mobile, reason: 'nofiles' }; } catch (_) { return { ok: false, mobile, reason: 'nofiles' }; }
+  return { ok: true, mobile, reason: '' };
+}
+let gaGalleryThumbUrls = [];
+function gaCloseGalleryModal() {
+  const m = document.getElementById('gaGalleryModal'); if (m) m.remove();
+  gaGalleryThumbUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) { /* bỏ qua */ } }); gaGalleryThumbUrls = [];
+}
+/* Bảng hướng dẫn bước 2: mode 'share' = nút Lưu vào Thư viện (mở hộp chia sẻ); mode 'manual' = máy không hỗ trợ → lưu từng ảnh bằng cách nhấn giữ */
+function gaShowGalleryModal(mode, reason) {
+  gaCloseGalleryModal();
+  const n = gaGalleryState.files.length;
+  const wrap = document.createElement('div');
+  wrap.id = 'gaGalleryModal'; wrap.className = 'ga-gal-modal'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
+  let body;
+  if (mode === 'share') {
+    body = `<h3>Đã tải xong ${n} ảnh</h3><p>Bấm nút bên dưới, rồi trong bảng hiện ra chọn <b>"Lưu ${n} ảnh"</b> (iPhone) hoặc <b>Thư viện / Google Ảnh</b> (Android).</p>
+      <button type="button" class="ga-btn ga-btn-block is-ready" onclick="gaGalleryModalSave()">${gaIcon(GA_ICONS.download, 18)}<span>Lưu ${n} ảnh vào Thư viện</span></button>`;
+  } else {
+    const why = reason === 'inapp' ? 'Bạn đang mở app trong ứng dụng khác (Zalo/Facebook...), nơi không cho lưu hàng loạt. Hãy mở lại liên kết bằng <b>Safari</b> (iPhone) hoặc <b>Chrome</b> (Android) để lưu một lần.' : 'Trình duyệt này không hỗ trợ lưu hàng loạt vào Thư viện. Hãy dùng <b>Safari</b> (iPhone) hoặc <b>Chrome</b> (Android), hoặc lưu từng ảnh bên dưới.';
+    const thumbs = gaGalleryState.files.slice(0, 60).map(f => { const u = URL.createObjectURL(f); gaGalleryThumbUrls.push(u); return `<img src="${u}" alt="${escapeHtmlOutput(f.name)}">`; }).join('');
+    body = `<h3>Chưa lưu hàng loạt được</h3><p>${why}</p><p>Cách lưu từng ảnh: <b>nhấn giữ ảnh</b> → chọn <b>"Thêm vào Ảnh"</b> / <b>"Lưu ảnh"</b>.</p><div class="ga-gal-grid">${thumbs}</div>`;
+  }
+  wrap.innerHTML = `<div class="ga-gal-card">${body}<button type="button" class="ga-btn ga-btn-ghost ga-btn-block ga-gal-close" onclick="gaCloseGalleryModal()">Đóng</button></div>`;
+  document.body.appendChild(wrap);
+}
+async function gaGalleryModalSave() {
+  await gaDownloadAllImages(null);                          // chạy ngay trong cú bấm => hộp chia sẻ mở được
+  if (!gaGalleryState.files.length) gaCloseGalleryModal();
+  else { const b = document.querySelector('#gaGalleryModal .ga-btn.is-ready span'); if (b) b.textContent = `Lưu tiếp ${gaGalleryState.files.length} ảnh còn lại`; }
+}
 /* Bước 1: tải toàn bộ ảnh về bộ nhớ tạm (4 ảnh song song) */
 async function gaFetchCaseImages() {
   const plate = (typeof localActiveCaseNode !== 'undefined' && localActiveCaseNode && (localActiveCaseNode.bienSo || localActiveCaseNode.idCa)) || '';
@@ -206,13 +243,16 @@ async function gaDownloadAllImages(btn) {
     if (!result.files.length) { triggerToast('Không tải được ảnh nào, vui lòng kiểm tra mạng và thử lại.', 'error'); gaPaintDownloadAll(); return; }
     if (result.failed) triggerToast(`Có ${result.failed} ảnh chưa tải được, các ảnh còn lại đã sẵn sàng.`, 'warning');
     gaGalleryState.files = result.files; gaGalleryState.total = result.files.length;
-    const canShareFiles = typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: result.files.slice(0, GA_SHARE_CHUNK) });
-    if (!canShareFiles) {                      // máy tính: không có thư viện ảnh để lưu → tải từng ảnh về thư mục Tải xuống
+    const support = gaShareSupport(result.files);
+    if (!support.ok && !support.mobile) {      // máy tính: không có thư viện ảnh để lưu → tải từng ảnh về thư mục Tải xuống
       const files = gaGalleryState.files; gaGalleryState.files = [];
       await gaDownloadFilesIndividually(files); gaPaintDownloadAll();
       triggerToast(`Đã tải ${files.length} ảnh về máy.`, 'success'); return;
     }
-    gaPaintDownloadAll(); triggerToast(`Đã tải xong ${result.files.length} ảnh. Bấm "Lưu ảnh vào Thư viện" để lưu.`, 'success'); return;
+    gaPaintDownloadAll();
+    if (support.ok) gaShowGalleryModal('share');
+    else { gaShowGalleryModal('manual', support.reason); gaGalleryState.files = []; gaPaintDownloadAll(); }
+    return;
   }
   // ---- Bước 2: mở hộp chia sẻ (phải gọi ngay trong cú bấm) ----
   const chunk = gaGalleryState.files.slice(0, GA_SHARE_CHUNK);
