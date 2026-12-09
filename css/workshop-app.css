@@ -389,6 +389,7 @@ body:not(.light-mode) #modalOverlay.ga-submit-confirm { --ga-confirm-card:#151c3
 .ga-btn-block { width:100%; }
 .ga-btn[disabled] { opacity:.5; cursor:not-allowed; }
 .ga-btn.is-busy { opacity:.7; pointer-events:none; }
+.ga-btn.is-ready { background:var(--ga-primary, #233269); color:#fff; border-color:transparent; }
 .ga-documents { padding:16px; border:1px solid var(--ga-line); border-radius:18px; background:var(--ga-card); box-shadow:var(--ga-shadow); }
 .ga-documents-head { margin-bottom:10px; }
 .ga-documents-head h2 { margin:0; color:var(--ga-text); font-size:13px; font-weight:800; line-height:1.35; }

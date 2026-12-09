@@ -4,37 +4,82 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../js/features/workshop/app-flow.js', import.meta.url), 'utf8');
-function setup(items) {
-  const zipCalls = [];
+function setup(items, nav = {}, fetchImpl) {
+  const toasts = [], downloads = [], els = {};
+  const el = id => (els[id] = els[id] || { textContent: '', classList: { toggle() {} } });
   const context = {
+    localActiveCaseNode: { idCa: 'CASE_1', bienSo: '48H-029.36' },
     localActiveRequestedItems: items,
     normalizeEvidenceImageUrls: item => item.urls || [],
     GA_ICONS: { download: '' }, gaIcon: () => '<svg></svg>',
-    downloadAllCategoriesZip: async () => { zipCalls.push(1); await Promise.resolve(); }, console
+    triggerToast: (m, t) => toasts.push([m, t]),
+    navigator: nav, File, Blob, URL: { createObjectURL: () => 'blob:x', revokeObjectURL() {} },
+    fetch: fetchImpl || (async url => ({ ok: true, blob: async () => new Blob(['img'], { type: 'image/jpeg' }) })),
+    setTimeout: fn => { fn(); return 0; },
+    document: { getElementById: el, createElement: () => ({ style: {}, click() { downloads.push(this.download); }, remove() {} }), body: { appendChild() {} } },
+    console
   };
   vm.createContext(context);
-  vm.runInContext(source.slice(source.indexOf('function gaDownloadAllImageCount'), source.indexOf('function gaRenderDocuments')), context);
-  return { context, zipCalls };
+  vm.runInContext(source.slice(source.indexOf('const GA_SHARE_CHUNK'), source.indexOf('function gaRenderDocuments')) + '\nthis.__state = gaGalleryState;', context);
+  return { context, toasts, downloads, els };
 }
+const urls = n => Array.from({ length: n }, (_, i) => `https://cdn.test/a${i}.jpg?x=1`);
 
-test('màn hình chính: nút "Tải xuống toàn bộ hình ảnh" hiện số ảnh và gọi tải ZIP', async () => {
-  const { context, zipCalls } = setup([{ urls: ['a', 'b'] }, { urls: ['c'] }, {}]);
-  const html = context.gaRenderDownloadAll();
-  assert.match(html, /Tải xuống toàn bộ hình ảnh \(3\)/);
-  assert.match(html, /onclick="gaDownloadAllImages\(this\)"/);
-  assert.doesNotMatch(html, /disabled/);
-  const btn = { dataset: {}, classList: { add() {}, remove() {} } };
-  const first = context.gaDownloadAllImages(btn), second = context.gaDownloadAllImages(btn);   // bấm đúp
-  await Promise.all([first, second]);
-  assert.equal(zipCalls.length, 1);
-  assert.equal(btn.dataset.busy, undefined);
+test('nút hiện số ảnh; chưa có ảnh thì khóa', () => {
+  const full = setup([{ urls: ['a', 'b'] }, { urls: ['c'] }, {}]).context.gaRenderDownloadAll();
+  assert.match(full, /Tải xuống toàn bộ hình ảnh \(3\)/);
+  assert.match(full, /Thư viện ảnh của máy/);
+  assert.doesNotMatch(full, /disabled/);
+  const empty = setup([{}, { urls: [] }]).context.gaRenderDownloadAll();
+  assert.match(empty, /disabled/);
+  assert.match(empty, /Chưa có ảnh nào để tải/);
 });
 
-test('chưa có ảnh: nút bị khóa và có chú thích', () => {
-  const html = setup([{}, { urls: [] }]).context.gaRenderDownloadAll();
-  assert.match(html, /disabled/);
-  assert.match(html, /Chưa có ảnh nào để tải/);
-  assert.doesNotMatch(html, /\(\d+\)</);
+test('điện thoại: bấm 1 tải ảnh, bấm 2 mở hộp chia sẻ để Lưu vào Thư viện (không ZIP), tên file rõ ràng', async () => {
+  const shared = [];
+  const { context, toasts } = setup([{ tenHangMuc: 'Ảnh 4 góc chéo', urls: urls(3) }, { tenHangMuc: 'Cà vẹt', urls: urls(1) }],
+    { canShare: () => true, share: async d => { shared.push(d); } });
+  await context.gaDownloadAllImages({});
+  assert.equal(shared.length, 0);                              // bước 1 chưa chia sẻ
+  assert.match(context.gaRenderDownloadAll(), /Lưu 4 ảnh vào Thư viện/);
+  await context.gaDownloadAllImages({});
+  assert.equal(shared.length, 1);
+  assert.equal(shared[0].files.length, 4);
+  assert.equal(shared[0].files[0].name, 'TASCO_48H_029_36_Anh_4_goc_cheo_01.jpg');
+  assert.equal(shared[0].files[3].name, 'TASCO_48H_029_36_Ca_vet_01.jpg');
+  assert.match(context.gaRenderDownloadAll(), /Tải xuống toàn bộ hình ảnh \(4\)/);   // đã lưu hết: trở về trạng thái đầu
+  assert.ok(toasts.some(t => /Đã lưu toàn bộ ảnh vào Thư viện/.test(t[0])));
+});
+
+test('nhiều ảnh: chia lượt 20 ảnh/lần; đóng hộp chia sẻ thì giữ nguyên để bấm lại', async () => {
+  let cancel = true; const shared = [];
+  const { context } = setup([{ tenHangMuc: 'Tổng thể', urls: urls(25) }],
+    { canShare: () => true, share: async d => { if (cancel) { cancel = false; const e = new Error('x'); e.name = 'AbortError'; throw e; } shared.push(d.files.length); } });
+  await context.gaDownloadAllImages({});
+  await context.gaDownloadAllImages({});                       // người dùng đóng hộp chia sẻ
+  assert.match(context.gaRenderDownloadAll(), /Lưu 25 ảnh vào Thư viện/);
+  await context.gaDownloadAllImages({});
+  await context.gaDownloadAllImages({});
+  assert.equal(shared.join(','), '20,5');
+});
+
+test('máy tính (không có chia sẻ ảnh): tải từng ảnh về thư mục Tải xuống, không tạo ZIP', async () => {
+  const { context, downloads } = setup([{ tenHangMuc: 'Tổng thể', urls: urls(2) }], {});
+  await context.gaDownloadAllImages({});
+  assert.equal(downloads.length, 2);
+  assert.ok(downloads.every(n => /\.jpg$/.test(n)));
+  assert.match(context.gaRenderDownloadAll(), /\(2\)/);
+});
+
+test('ảnh lỗi mạng: báo số ảnh lỗi, ảnh còn lại vẫn sẵn sàng; tất cả lỗi thì báo lỗi', async () => {
+  let n = 0;
+  const a = setup([{ tenHangMuc: 'X', urls: urls(3) }], { canShare: () => true, share: async () => {} }, async () => { if (++n === 2) throw new Error('net'); return { ok: true, blob: async () => new Blob(['i'], { type: 'image/png' }) }; });
+  await a.context.gaDownloadAllImages({});
+  assert.match(a.context.gaRenderDownloadAll(), /Lưu 2 ảnh vào Thư viện/);
+  assert.ok(a.toasts.some(t => /1 ảnh chưa tải được/.test(t[0])));
+  const b = setup([{ tenHangMuc: 'X', urls: urls(2) }], { canShare: () => true }, async () => { throw new Error('net'); });
+  await b.context.gaDownloadAllImages({});
+  assert.ok(b.toasts.some(t => t[1] === 'error'));
 });
 
 test('nút được chèn vào màn hình chính giữa danh sách công việc và Tài liệu hồ sơ', () => {

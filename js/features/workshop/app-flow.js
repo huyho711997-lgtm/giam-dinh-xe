@@ -121,20 +121,111 @@ function gaTaskCard(opts) {
 }
 
 // Biểu mẫu lấy từ dữ liệu hiện có, không ghi đè hồ sơ khi tải.
-/* Nút tải xuống toàn bộ hình ảnh của hồ sơ (ZIP, chia thư mục theo nhóm hạng mục) — dùng downloadAllCategoriesZip() */
+/* Nút "Tải xuống toàn bộ hình ảnh": lưu ảnh của hồ sơ vào THƯ VIỆN ẢNH của máy (không tạo ZIP).
+ * Web không ghi thẳng vào thư viện được; cách duy nhất là hộp chia sẻ của máy (iPhone: "Lưu ảnh", Android: Thư viện/Google Ảnh).
+ * Hộp chia sẻ chỉ mở được ngay trong cú bấm, mà tải ảnh về máy mất thời gian, nên chia 2 bước:
+ *   bước 1 (bấm lần 1): tải toàn bộ ảnh về bộ nhớ tạm, hiện tiến độ;  bước 2 (bấm lần 2): mở hộp chia sẻ → Lưu ảnh.
+ * Mỗi lần chia sẻ tối đa GA_SHARE_CHUNK ảnh (iOS/Android hay lỗi khi gửi quá nhiều tệp một lúc). */
+const GA_SHARE_CHUNK = 20;
+const gaGalleryState = { caseId: '', files: [], total: 0, loading: false };
+
 function gaDownloadAllImageCount() {
   try { return (localActiveRequestedItems || []).reduce((sum, item) => sum + normalizeEvidenceImageUrls(item).length, 0); } catch (_) { return 0; }
 }
+function gaGalleryReady() {
+  const id = (typeof localActiveCaseNode !== 'undefined' && localActiveCaseNode && localActiveCaseNode.idCa) || '';
+  if (gaGalleryState.caseId !== id) { gaGalleryState.caseId = id; gaGalleryState.files = []; gaGalleryState.total = 0; }
+  return gaGalleryState.files.length;
+}
+function gaGallerySlug(text, max) {
+  return String(text == null ? '' : text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, max || 40);
+}
+function gaGalleryLabels() {
+  const n = gaDownloadAllImageCount(), ready = gaGalleryReady();
+  if (gaGalleryState.loading) return { label: 'Đang tải ảnh...', hint: 'Vui lòng chờ, không đóng màn hình' };
+  if (ready) return { label: `Lưu ${ready} ảnh vào Thư viện`, hint: 'Bấm để mở hộp chia sẻ, rồi chọn "Lưu ảnh" / Thư viện' + (ready > GA_SHARE_CHUNK ? ` (lưu mỗi lượt ${GA_SHARE_CHUNK} ảnh)` : '') };
+  if (n) return { label: `Tải xuống toàn bộ hình ảnh (${n})`, hint: `${n} ảnh sẽ được lưu vào Thư viện ảnh của máy` };
+  return { label: 'Tải xuống toàn bộ hình ảnh', hint: 'Chưa có ảnh nào để tải' };
+}
 function gaRenderDownloadAll() {
-  const n = gaDownloadAllImageCount();
-  const hint = n ? `${n} ảnh đã chụp/tải lên, nén thành 1 file ZIP` : 'Chưa có ảnh nào để tải';
-  return `<section class="ga-download-all" aria-label="Tải xuống hình ảnh"><button type="button" class="ga-btn ga-btn-ghost ga-btn-block" id="gaDownloadAllBtn" ${n ? '' : 'disabled'} onclick="gaDownloadAllImages(this)">${gaIcon(GA_ICONS.download, 18)}<span>Tải xuống toàn bộ hình ảnh${n ? ` (${n})` : ''}</span></button><small>${hint}</small></section>`;
+  const n = gaDownloadAllImageCount(), t = gaGalleryLabels();
+  return `<section class="ga-download-all" aria-label="Tải xuống hình ảnh"><button type="button" class="ga-btn ga-btn-ghost ga-btn-block${gaGalleryReady() ? ' is-ready' : ''}" id="gaDownloadAllBtn" ${n || gaGalleryReady() ? '' : 'disabled'} onclick="gaDownloadAllImages(this)">${gaIcon(GA_ICONS.download, 18)}<span id="gaDownloadAllLabel">${t.label}</span></button><small id="gaDownloadAllHint">${t.hint}</small></section>`;
+}
+function gaPaintDownloadAll(overrideLabel) {
+  const t = gaGalleryLabels();
+  const label = document.getElementById('gaDownloadAllLabel'), hint = document.getElementById('gaDownloadAllHint'), btn = document.getElementById('gaDownloadAllBtn');
+  if (label) label.textContent = overrideLabel || t.label;
+  if (hint) hint.textContent = t.hint;
+  if (btn) btn.classList.toggle('is-ready', !!gaGalleryReady());
+}
+function gaGalleryFileName(item, itemIndex, n, plate, blob, url) {
+  const m = String(url).split('?')[0].match(/\.(png|jpe?g|webp|heic|heif)$/i);
+  const ext = m ? m[1].toLowerCase().replace('jpeg', 'jpg') : (/png/.test(blob.type) ? 'png' : 'jpg');
+  return ['TASCO', gaGallerySlug(plate, 14), gaGallerySlug(item.tenHangMuc || ('HangMuc' + (itemIndex + 1)), 30), String(n).padStart(2, '0')].filter(Boolean).join('_') + '.' + ext;
+}
+/* Bước 1: tải toàn bộ ảnh về bộ nhớ tạm (4 ảnh song song) */
+async function gaFetchCaseImages() {
+  const plate = (typeof localActiveCaseNode !== 'undefined' && localActiveCaseNode && (localActiveCaseNode.bienSo || localActiveCaseNode.idCa)) || '';
+  const jobs = [];
+  (localActiveRequestedItems || []).forEach((item, idx) => normalizeEvidenceImageUrls(item).forEach((url, k) => jobs.push({ item, idx, url, n: k + 1 })));
+  const out = new Array(jobs.length); let done = 0, cursor = 0, failed = 0;
+  const worker = async () => {
+    while (cursor < jobs.length) {
+      const my = cursor++, job = jobs[my];
+      try {
+        const res = await fetch(job.url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const name = gaGalleryFileName(job.item, job.idx, job.n, plate, blob, job.url);
+        out[my] = new File([blob], name, { type: blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg', lastModified: Date.now() });
+      } catch (e) { failed++; console.warn('Không tải được ảnh', job.url, e); }
+      done++; gaPaintDownloadAll(`Đang tải ảnh ${done}/${jobs.length}`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(4, jobs.length) }, worker));
+  return { files: out.filter(Boolean), failed };
+}
+/* Máy không có hộp chia sẻ ảnh (thường là máy tính): tải từng ảnh về thư mục Tải xuống */
+async function gaDownloadFilesIndividually(files) {
+  for (const f of files) {
+    const url = URL.createObjectURL(f), a = document.createElement('a');
+    a.href = url; a.download = f.name; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 8000);
+    await new Promise(r => setTimeout(r, 350));
+  }
 }
 async function gaDownloadAllImages(btn) {
-  if (btn && btn.dataset.busy === '1') return;      // chống bấm đúp khi đang nén
-  if (btn) { btn.dataset.busy = '1'; btn.classList.add('is-busy'); }
-  try { await downloadAllCategoriesZip(); }
-  finally { if (btn) { delete btn.dataset.busy; btn.classList.remove('is-busy'); } }
+  if (gaGalleryState.loading) return;
+  if (!gaGalleryReady()) {
+    // ---- Bước 1: tải ảnh ----
+    if (!gaDownloadAllImageCount()) { triggerToast('Chưa có ảnh nào để tải!', 'warning'); return; }
+    gaGalleryState.loading = true; if (btn) btn.disabled = true; gaPaintDownloadAll();
+    let result;
+    try { result = await gaFetchCaseImages(); }
+    finally { gaGalleryState.loading = false; if (btn) btn.disabled = false; }
+    if (!result.files.length) { triggerToast('Không tải được ảnh nào, vui lòng kiểm tra mạng và thử lại.', 'error'); gaPaintDownloadAll(); return; }
+    if (result.failed) triggerToast(`Có ${result.failed} ảnh chưa tải được, các ảnh còn lại đã sẵn sàng.`, 'warning');
+    gaGalleryState.files = result.files; gaGalleryState.total = result.files.length;
+    const canShareFiles = typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: result.files.slice(0, GA_SHARE_CHUNK) });
+    if (!canShareFiles) {                      // máy tính: không có thư viện ảnh để lưu → tải từng ảnh về thư mục Tải xuống
+      const files = gaGalleryState.files; gaGalleryState.files = [];
+      await gaDownloadFilesIndividually(files); gaPaintDownloadAll();
+      triggerToast(`Đã tải ${files.length} ảnh về máy.`, 'success'); return;
+    }
+    gaPaintDownloadAll(); triggerToast(`Đã tải xong ${result.files.length} ảnh. Bấm "Lưu ảnh vào Thư viện" để lưu.`, 'success'); return;
+  }
+  // ---- Bước 2: mở hộp chia sẻ (phải gọi ngay trong cú bấm) ----
+  const chunk = gaGalleryState.files.slice(0, GA_SHARE_CHUNK);
+  try {
+    await navigator.share({ files: chunk });
+    gaGalleryState.files = gaGalleryState.files.slice(chunk.length);
+    if (gaGalleryState.files.length) triggerToast(`Đã lưu ${chunk.length} ảnh, còn ${gaGalleryState.files.length} ảnh. Bấm tiếp để lưu nốt.`, 'info');
+    else triggerToast('Đã lưu toàn bộ ảnh vào Thư viện.', 'success');
+  } catch (e) {
+    if (!(e && e.name === 'AbortError')) { console.warn('Chia sẻ ảnh lỗi:', e); triggerToast('Máy chưa mở được hộp chia sẻ ảnh. Thử bấm lại hoặc dùng trình duyệt Safari/Chrome.', 'error'); }
+    // AbortError = người dùng đóng hộp chia sẻ: giữ nguyên ảnh đã tải để bấm lại
+  }
+  gaPaintDownloadAll();
 }
 
 function gaRenderDocuments() {
