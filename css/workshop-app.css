@@ -384,6 +384,11 @@ body:not(.light-mode) #modalOverlay.ga-submit-confirm { --ga-confirm-card:#151c3
 @media (max-width: 360px) { .ga-ocr-grid { grid-template-columns: 1fr; } .ga-ocr-foot { flex-direction: column; align-items: stretch; } }
 
 /* Tài liệu hồ sơ trên trang chính Garage */
+.ga-download-all { margin:14px 0 0; display:flex; flex-direction:column; gap:6px; }
+.ga-download-all small { color:var(--ga-soft); font-size:10.8px; line-height:1.4; text-align:center; }
+.ga-btn-block { width:100%; }
+.ga-btn[disabled] { opacity:.5; cursor:not-allowed; }
+.ga-btn.is-busy { opacity:.7; pointer-events:none; }
 .ga-documents { padding:16px; border:1px solid var(--ga-line); border-radius:18px; background:var(--ga-card); box-shadow:var(--ga-shadow); }
 .ga-documents-head { margin-bottom:10px; }
 .ga-documents-head h2 { margin:0; color:var(--ga-text); font-size:13px; font-weight:800; line-height:1.35; }

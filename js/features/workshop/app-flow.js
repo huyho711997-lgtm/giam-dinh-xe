@@ -43,6 +43,7 @@ const GA_ICONS = {
   user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
   images: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   trash: '<path d="M4 7h16"/><path d="M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7"/><path d="M6.2 7l.8 11.2A2 2 0 0 0 9 20h6a2 2 0 0 0 2-1.8L17.8 7"/>',
@@ -120,6 +121,22 @@ function gaTaskCard(opts) {
 }
 
 // Biểu mẫu lấy từ dữ liệu hiện có, không ghi đè hồ sơ khi tải.
+/* Nút tải xuống toàn bộ hình ảnh của hồ sơ (ZIP, chia thư mục theo nhóm hạng mục) — dùng downloadAllCategoriesZip() */
+function gaDownloadAllImageCount() {
+  try { return (localActiveRequestedItems || []).reduce((sum, item) => sum + normalizeEvidenceImageUrls(item).length, 0); } catch (_) { return 0; }
+}
+function gaRenderDownloadAll() {
+  const n = gaDownloadAllImageCount();
+  const hint = n ? `${n} ảnh đã chụp/tải lên, nén thành 1 file ZIP` : 'Chưa có ảnh nào để tải';
+  return `<section class="ga-download-all" aria-label="Tải xuống hình ảnh"><button type="button" class="ga-btn ga-btn-ghost ga-btn-block" id="gaDownloadAllBtn" ${n ? '' : 'disabled'} onclick="gaDownloadAllImages(this)">${gaIcon(GA_ICONS.download, 18)}<span>Tải xuống toàn bộ hình ảnh${n ? ` (${n})` : ''}</span></button><small>${hint}</small></section>`;
+}
+async function gaDownloadAllImages(btn) {
+  if (btn && btn.dataset.busy === '1') return;      // chống bấm đúp khi đang nén
+  if (btn) { btn.dataset.busy = '1'; btn.classList.add('is-busy'); }
+  try { await downloadAllCategoriesZip(); }
+  finally { if (btn) { delete btn.dataset.busy; btn.classList.remove('is-busy'); } }
+}
+
 function gaRenderDocuments() {
   const icon = '<path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/>';
   const row = (kind, title, description) => `<button type="button" class="ga-document-row" data-ga-document="${kind}" onclick="gaDownloadDocument('${kind}', this)"><span class="ga-document-icon">${gaIcon(GA_ICONS.note, 20)}</span><span class="ga-document-copy"><strong>${title}</strong><small>${description}</small></span><span class="ga-document-type">DOCX</span><span class="ga-document-download" aria-hidden="true">${gaIcon(icon, 19)}</span></button>`;
@@ -177,7 +194,7 @@ function gaRenderHome(node) {
         <div class="ga-hero-meta"><span>${gaIcon(GA_ICONS.car, 15)}${escapeHtmlOutput(info.plate)}</span><span>${gaIcon(GA_ICONS.pin, 15)}${escapeHtmlOutput(info.garage)}</span></div>
         <div class="ga-hero-req"><span class="ga-avatar">${gaIcon(GA_ICONS.user, 16)}</span><div><b>${escapeHtmlOutput(info.name)}</b><small>Yêu cầu lúc ${escapeHtmlOutput(info.when)}</small></div></div>
       </section>
-      <div class="ga-tasks">${poolCard}${taskCards}</div>${gaRenderDocuments()}${rows}</main>${gaFooter('home')}`;
+      <div class="ga-tasks">${poolCard}${taskCards}</div>${gaRenderDownloadAll()}${gaRenderDocuments()}${rows}</main>${gaFooter('home')}`;
 }
 
 /* ---------- Stepper từng hạng mục ---------- */
