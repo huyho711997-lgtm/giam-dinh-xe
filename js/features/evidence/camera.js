@@ -462,6 +462,7 @@ function triggerCustomCameraCapture() {
       cameraUiState.captureBusy=false;syncCameraViewport();
       if(!blob){triggerToast('Chưa tạo được ảnh, vui lòng chụp lại.','warning');return;}
       const file=new File([blob],'capture_'+photoMetadata.capturedAt+'.jpg',{type:'image/jpeg',lastModified:photoMetadata.capturedAt});cameraPhotoMetadata.set(file,photoMetadata);
+      try{DevicePhotoSave.save(file,{...DevicePhotoSave.currentContext(customCameraRequestIndex),capturedAt:photoMetadata.capturedAt});}catch(_){}
       customCameraPhotos.push(file);renderCustomCameraPreviewStrip();updateCustomCameraDoneBtn();
     },'image/jpeg',.92);
   }catch(_){cameraUiState.captureBusy=false;syncCameraViewport();triggerToast('Chưa tạo được ảnh, vui lòng chụp lại.','warning');}

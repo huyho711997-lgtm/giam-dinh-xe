@@ -104,6 +104,8 @@
       const fileInput = document.getElementById(`garageEvidenceInput_${requestIndex}`);
       const isCameraSource = isFromCamera || (fileInput && fileInput.dataset.sourceType === 'camera');
       if (fileInput) delete fileInput.dataset.sourceType;
+      // Camera hệ thống (không đi qua camera tích hợp): lưu ảnh gốc về máy nếu người dùng bật. Ảnh đã lưu ở camera tích hợp sẽ bị bỏ qua.
+      if (isCameraSource && typeof DevicePhotoSave !== 'undefined') { try { DevicePhotoSave.saveMany(incomingFiles, DevicePhotoSave.currentContext(requestIndex)); } catch (_) { /* bỏ qua */ } }
 
       if (localActiveRequestedItems[requestIndex]?.taoBoiGara && !isCameraSource) {
         triggerToast('Hạng mục này do Gara khởi tạo bắt buộc phải chụp trực tiếp từ Camera.', 'error');

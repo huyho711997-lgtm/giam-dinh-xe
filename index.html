@@ -53,7 +53,7 @@
 
   <link rel="stylesheet" href="css/base.css?v=20261201-revert2">
 <link rel="stylesheet" href="css/scene-toolbar.css?v=20261201-revert">
-<link rel="stylesheet" href="css/administration.css?v=20261201-intake2" id="systemAdminPremiumStyles">
+<link rel="stylesheet" href="css/administration.css?v=20261209-save" id="systemAdminPremiumStyles">
 <link rel="stylesheet" href="css/workshop-mobile.css?v=20261201-brand">
 <link rel="stylesheet" href="css/workshop-app.css?v=20261201-toast">
 <link rel="stylesheet" href="css/workshop-location-consent.css?v=20261201-2">
@@ -1886,6 +1886,7 @@
         <button type="button" class="camera-action-btn btn-close-cam" onclick="closeCustomCameraModal(false)" aria-label="Đóng camera" title="Đóng camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         <div class="camera-heading"><span>TASCO DLK · ẢNH HỒ SƠ</span><div class="camera-current-category" id="cameraActiveCategoryText">Chụp ảnh hồ sơ</div></div>
         <div class="camera-header-actions">
+          <button type="button" class="camera-action-btn btn-save-cam" id="btnSaveToDevice" onclick="DevicePhotoSave.toggle()" aria-label="Lưu ảnh về máy khi chụp" aria-pressed="false" title="Bấm để lưu ảnh về máy khi chụp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg></button>
           <button type="button" class="camera-action-btn btn-aspect-cam" id="btnCameraAspect" onclick="toggleCameraAspect()" aria-label="Tỷ lệ khung ảnh" title="Đổi tỷ lệ 4:3 / 16:9">4:3</button>
           <button type="button" class="camera-action-btn btn-flash-cam" id="btnToggleCameraFlash" onclick="toggleCustomCameraTorch()" aria-label="Bật hoặc tắt đèn flash" title="Bật/Tắt Flash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></svg></button>
           <button type="button" class="camera-action-btn btn-switch-cam" onclick="switchCustomCamera()" aria-label="Đổi camera trước hoặc sau" title="Đổi camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M19.5 12a7.5 7.5 0 0 0-12.8-5.3L4 9M4.5 12a7.5 7.5 0 0 0 12.8 5.3L20 15"/></svg></button>
@@ -1960,8 +1961,9 @@
   <script src="js/features/workshop/app-flow.js?v=20261201-docs3"></script>
   <script src="js/features/workshop/portal.js?v=20261203-nostamp"></script>
   <script src="js/features/workshop/location-consent.js?v=20261201-4"></script>
-  <script src="js/features/evidence/camera.js?v=20261206-navy2"></script>
-  <script src="js/features/evidence/uploads.js?v=20261203-nostamp"></script>
+  <script src="js/features/evidence/device-save.js?v=20261209-1"></script>
+  <script src="js/features/evidence/camera.js?v=20261209-save"></script>
+  <script src="js/features/evidence/uploads.js?v=20261209-save"></script>
   <script src="js/features/documents/accident-notice.js?v=20261201-rt3"></script>
   <script src="js/features/documents/damage-report.js?v=20261201-inspectors2"></script>
   <script src="js/features/workshop/results.js?v=20261201-linktitle"></script>
