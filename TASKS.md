@@ -15,6 +15,7 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 
 | Mã Task | Tiêu đề / Nhiệm vụ | Phân hệ / File ảnh hưởng | Agent phụ trách | Trạng thái | Cập nhật lần cuối |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **TASK-047** | Màn hình "Hãy mở bằng trình duyệt" khi mở link trong Zalo/Facebook/Messenger (tự thử mở Chrome trên Android, Safari/sao chép liên kết trên iPhone) | `js/core/inapp-browser-gate.js` (mới), `index.html`, `tests/inapp-browser-gate.test.mjs` | [Claude] | DONE | 2026-12-09 |
 | **TASK-046** | Nút "Tải xuống toàn bộ hình ảnh" ở màn hình chính giám định tại xưởng: lưu vào Thư viện ảnh qua hộp chia sẻ (2 bước, chia lượt 20 ảnh), máy tính tải từng ảnh | `js/features/workshop/app-flow.js`, `css/workshop-app.css`, `tests/garage-download-all-images.test.mjs` | [Claude] | DONE | 2026-12-09 |
 | **TASK-045** | Lưu ảnh về máy khi chụp (camera tích hợp + camera hệ thống), nút bật/tắt trên màn hình camera, mặc định tắt | `js/features/evidence/device-save.js` (mới), `js/features/evidence/camera.js`, `js/features/evidence/uploads.js`, `index.html`, `css/administration.css`, `tests/device-save.test.mjs` | [Claude] | DONE | 2026-12-09 |
 | **TASK-040** | Sửa bảng chọn cột báo cáo bị chui dưới thanh menu; bật cột "Hồ sơ có hiện trường" cho cấu hình cột đã lưu trên tài khoản | `js/features/reports/dropdowns.js`, `js/features/reports/monthly-view.js`, `js/features/reports/weekly-annual.js`, `tests/weekly-cols-ht.test.mjs` | [Claude] | DONE | 2026-12-08 |
