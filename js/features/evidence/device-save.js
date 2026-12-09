@@ -1,18 +1,16 @@
-/* Lưu ảnh về máy ngay khi chụp (tuỳ chọn, mặc định TẮT, nhớ lựa chọn theo thiết bị).
+/* Lưu ảnh về máy (tuỳ chọn, mặc định TẮT, nhớ lựa chọn theo thiết bị). Ảnh được gom và lưu MỘT LẦN khi bấm "Xong".
  * Dùng cho camera tích hợp (camera.js) và camera hệ thống (uploads.js). Ảnh lưu là ảnh gốc vừa chụp,
  * chưa đóng dấu ngày giờ/toạ độ (bản đóng dấu vẫn được tải lên hồ sơ như cũ). */
 (function (root) {
   const KEY = 'tasco-save-photo-to-device';
   const saved = new WeakSet();     // ảnh đã lưu về máy: không lưu lại khi đi qua nhánh khác
-  const queue = [];
-  let draining = false;
   let counter = 0;
 
   function enabled() { try { return localStorage.getItem(KEY) === '1'; } catch (_) { return false; } }
   function setEnabled(on) {
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) { /* bỏ qua */ }
     sync();
-    if (typeof triggerToast === 'function') triggerToast(on ? 'Đã bật: ảnh chụp sẽ được lưu về máy.' : 'Đã tắt lưu ảnh về máy.', on ? 'success' : 'info');
+    if (typeof triggerToast === 'function') triggerToast(on ? 'Đã bật: khi bấm Xong, ảnh vừa chụp được lưu về máy một lần.' : 'Đã tắt lưu ảnh về máy.', on ? 'success' : 'info');
   }
   function toggle() { setEnabled(!enabled()); }
 
@@ -43,34 +41,59 @@
     return { caseLabel, itemName };
   }
 
-  function drain() {
-    if (draining) return;
-    draining = true;
-    const step = () => {
-      const job = queue.shift();
-      if (!job) { draining = false; return; }
-      try {
-        const url = URL.createObjectURL(job.file);
-        const a = document.createElement('a');
-        a.href = url; a.download = job.name; a.rel = 'noopener'; a.style.display = 'none';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 8000);
-      } catch (e) { console.warn('Không lưu được ảnh về máy:', e); }
-      setTimeout(step, 350);   // giãn cách để trình duyệt không chặn tải nhiều tệp liên tiếp
-    };
-    step();
+  function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 8000);
   }
 
-  /** Lưu 1 ảnh (File/Blob) về máy nếu tính năng đang bật. Trả về true khi đã xếp hàng lưu. */
-  function save(file, ctx) {
+  /** Lưu cả đợt ảnh MỘT LẦN: hộp chia sẻ của máy (iPhone: "Lưu ảnh", Android: Thư viện/Drive) → nếu không có thì 1 file ZIP → cuối cùng mới tải từng ảnh. */
+  async function saveBatch(entries) {
+    if (!entries.length) return 'none';
+    const files = entries.map(e => new File([e.file], e.name, { type: e.file.type || 'image/jpeg', lastModified: e.file.lastModified || Date.now() }));
+    try {
+      if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files })) {
+        await navigator.share({ files, title: 'Ảnh hồ sơ ' + (entries[0].caseLabel || '') });
+        return 'share';
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return 'cancel';      // người dùng đóng hộp chia sẻ: không làm gì thêm
+    }
+    try {
+      if (typeof JSZip !== 'undefined') {
+        const zip = new JSZip();
+        files.forEach(f => zip.file(f.name, f));
+        const blob = await zip.generateAsync({ type: 'blob' });
+        downloadBlob(blob, 'TASCO_' + (slug(entries[0].caseLabel, 28) || 'anh') + '_' + stamp() + '.zip');
+        return 'zip';
+      }
+    } catch (e) { console.warn('Không tạo được ZIP ảnh:', e); }
+    for (const f of files) { downloadBlob(f, f.name); await new Promise(r => setTimeout(r, 350)); }
+    return 'files';
+  }
+
+  const pending = [];   // ảnh chụp chờ lưu (gom đến khi bấm "Xong")
+  /** Ghi nhận 1 ảnh vừa chụp để lưu khi bấm "Xong" (nếu tính năng đang bật). */
+  function collect(file, ctx) {
     if (!file || !enabled() || saved.has(file)) return false;
     if (typeof Blob !== 'undefined' && !(file instanceof Blob)) return false;
     saved.add(file);
-    queue.push({ file, name: fileName(file, ctx || {}) });
-    drain();
+    pending.push({ file, name: fileName(file, ctx || {}), caseLabel: (ctx && ctx.caseLabel) || '' });
     return true;
   }
-  function saveMany(files, ctx) { let n = 0; Array.from(files || []).forEach(f => { if (save(f, ctx)) n++; }); return n; }
+  /** Lưu toàn bộ ảnh đã gom. Gọi ngay trong lúc xử lý cú bấm "Xong" để trình duyệt cho phép mở hộp chia sẻ. */
+  function flush() { return saveBatch(pending.splice(0)); }
+  function discard() { pending.length = 0; }
+  function pendingCount() { return pending.length; }
+
+  /** Ảnh từ camera hệ thống: lưu 1 lần cho cả lượt chọn. */
+  function saveMany(files, ctx) {
+    let n = 0; Array.from(files || []).forEach(f => { if (collect(f, ctx)) n++; });
+    if (n) flush();
+    return n;
+  }
 
   function sync() {
     const btn = typeof document !== 'undefined' && document.getElementById('btnSaveToDevice');
@@ -78,9 +101,9 @@
     const on = enabled();
     btn.classList.toggle('is-on', on);
     btn.setAttribute('aria-pressed', String(on));
-    btn.title = on ? 'Đang lưu ảnh về máy khi chụp (bấm để tắt)' : 'Bấm để lưu ảnh về máy khi chụp';
+    btn.title = on ? 'Sẽ lưu ảnh về máy khi bấm Xong (bấm để tắt)' : 'Bấm để lưu ảnh về máy khi bấm Xong';
   }
 
-  root.DevicePhotoSave = { enabled, setEnabled, toggle, save, saveMany, sync, fileName, currentContext, slug };
+  root.DevicePhotoSave = { enabled, setEnabled, toggle, collect, flush, discard, pendingCount, saveBatch, saveMany, sync, fileName, currentContext, slug };
   if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', sync);
 })(typeof window !== 'undefined' ? window : globalThis);

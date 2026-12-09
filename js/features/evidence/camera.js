@@ -462,7 +462,7 @@ function triggerCustomCameraCapture() {
       cameraUiState.captureBusy=false;syncCameraViewport();
       if(!blob){triggerToast('Chưa tạo được ảnh, vui lòng chụp lại.','warning');return;}
       const file=new File([blob],'capture_'+photoMetadata.capturedAt+'.jpg',{type:'image/jpeg',lastModified:photoMetadata.capturedAt});cameraPhotoMetadata.set(file,photoMetadata);
-      try{DevicePhotoSave.save(file,{...DevicePhotoSave.currentContext(customCameraRequestIndex),capturedAt:photoMetadata.capturedAt});}catch(_){}
+      try{DevicePhotoSave.collect(file,{...DevicePhotoSave.currentContext(customCameraRequestIndex),capturedAt:photoMetadata.capturedAt});}catch(_){}
       customCameraPhotos.push(file);renderCustomCameraPreviewStrip();updateCustomCameraDoneBtn();
     },'image/jpeg',.92);
   }catch(_){cameraUiState.captureBusy=false;syncCameraViewport();triggerToast('Chưa tạo được ảnh, vui lòng chụp lại.','warning');}
@@ -725,6 +725,8 @@ function triggerCustomCameraCapture() {
 
 
     async function closeCustomCameraModal(savePhotos = false) {
+      // Bấm "Xong": lưu cả đợt ảnh về máy một lần (phải gọi ngay trong cú bấm để mở được hộp chia sẻ).
+      if (savePhotos) { try { DevicePhotoSave.flush(); } catch (_) { /* bỏ qua */ } }
       if (!savePhotos && customCameraPhotos.length > 0) {
         const count = customCameraPhotos.length;
         const item = (customCameraRequestIndex !== null && typeof localActiveRequestedItems !== 'undefined') ? localActiveRequestedItems[customCameraRequestIndex] : null;
@@ -740,6 +742,7 @@ function triggerCustomCameraCapture() {
         if (!confirmExit) return;
       }
 
+      if (!savePhotos) { try { DevicePhotoSave.discard(); } catch (_) { /* bỏ qua */ } }   // đã chọn huỷ ảnh: không lưu
       stopCustomCameraStream();
       
       const modal = document.getElementById('customCameraModal');
@@ -837,6 +840,7 @@ async function goToNextCameraItem() {
   const next=cameraNextItemIndex();
   if(next<0){triggerToast('Đây là hạng mục cuối của nhóm này.','info');return;}
   const previousIndex=customCameraRequestIndex,photos=customCameraPhotos;
+  try{DevicePhotoSave.flush();}catch(_){}   // chuyển hạng mục = xong đợt ảnh này: lưu về máy một lần
   if(photos.length&&previousIndex!==null){
     customCameraPhotos=[];renderCustomCameraPreviewStrip();updateCustomCameraDoneBtn();
     try{await handleGarageEvidenceFiles(previousIndex,photos,true);}catch(err){console.error(err);triggerToast('Chưa lưu được ảnh vừa chụp.','error');}
