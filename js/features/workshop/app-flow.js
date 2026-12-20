@@ -436,6 +436,13 @@ function gaRefreshDamageControls(index) {
   return true;
 }
 
+// TASK-050: hướng dẫn chụp cho hạng mục GPLX mẫu mới (VNeID/VNeTraffic có điểm). Hạng mục cũ "Giấy phép lái xe (2 mặt)" không đổi.
+function gaItemGuide(name) {
+  const n = String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  if (/(gplx|giay phep lai xe|bang lai)/.test(n) && /(vneid|vne ?traffic|diem)/.test(n))
+    return 'Chụp màn hình GPLX trên ứng dụng VNeID hoặc VNeTraffic, thấy rõ số GPLX, hạng, hạn và số điểm còn lại. Có thẻ GPLX thì chụp thêm 2 mặt.';
+  return '';
+}
 function gaStep(item, index, number, isLast, isDamage) {
   const urls = normalizeEvidenceImageUrls(item);
   const done = urls.length > 0;
@@ -444,7 +451,7 @@ function gaStep(item, index, number, isLast, isDamage) {
   return `<li class="ga-step${done ? ' is-done' : ''}">
     <span class="ga-step-rail"><span class="ga-step-dot">${done ? gaIcon(GA_ICONS.check, 16) : number}</span>${isLast ? '' : '<span class="ga-step-line"></span>'}</span>
     <article id="evidenceRequestCard_${index}" class="evidence-request-card ga-step-card${done ? ' is-complete' : ''}${done && window.gaGalleryOpen[index] ? ' is-gallery-open' : ''}">
-      <header class="ga-step-head" onclick="gaToggleGallery(${index})"><div>${isDamage ? gaPlanEyebrow(item, index) : ''}<h3>${title}</h3>${item.taoBoiGara ? '<small>Garage tự thêm</small>' : ''}</div>
+      <header class="ga-step-head" onclick="gaToggleGallery(${index})"><div>${isDamage ? gaPlanEyebrow(item, index) : ''}<h3>${title}</h3>${item.taoBoiGara ? '<small>Garage tự thêm</small>' : ''}${gaItemGuide(item.tenHangMuc) ? `<p class="ga-step-guide">${escapeHtmlOutput(gaItemGuide(item.tenHangMuc))}</p>` : ''}</div>
         <span id="evidenceStatus_${index}" class="evidence-request-status badge-status ga-state ${done ? 'is-done completed' : 'is-todo pending'}">${done ? `${urls.length} ảnh` : 'Chưa chụp'}</span>
         <svg class="ga-step-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         ${canDelete ? `<button type="button" class="ga-icon-btn ga-del" aria-label="Xóa hạng mục" onclick="triggerRemoveGarageCustomItem(${index})">${gaIcon(GA_ICONS.trash, 17)}</button>` : ''}</header>

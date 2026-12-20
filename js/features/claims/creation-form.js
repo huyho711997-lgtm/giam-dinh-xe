@@ -65,7 +65,7 @@
       const templates = {
         'giam-dinh-xe': [
           'Cà vẹt xe (2 mặt)',
-          'Giấy phép lái xe (2 mặt)',
+          'Giấy phép lái xe trên VNeID/VNeTraffic (có điểm)',   // TASK-050: quy định mới cần GPLX tích hợp thể hiện điểm; hồ sơ cũ giữ nguyên
           'Căn cước công dân (2 mặt)',
           'Sổ đăng kiểm xe',
           'Hình ảnh tổng thể xe (4 góc chéo)',
