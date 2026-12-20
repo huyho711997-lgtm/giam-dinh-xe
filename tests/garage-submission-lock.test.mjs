@@ -72,3 +72,24 @@ test('kết quả hiển thị mô tả và phương án Garage theo từng hạ
   assert.match(html,/Hồ sơ giám định từ xa/);assert.match(html,/Mô tả tổn thất: Trầy xước/);assert.match(html,/Đề xuất: Sửa chữa/);assert.match(html,/Ghi chú/);
   assert.doesNotMatch(html,/Chưa có thông tin/);
 });
+
+test('luật mới từ chối đọc hồ sơ đã hoàn thành qua link garage: báo khoá, không báo lỗi kết nối', () => {
+  let onErr, events = [], user = null;
+  const c = context({garagePortalMounted:true, localActiveCaseNode:null, localActiveImageStack:[], localActiveRequestedItems:[], activeUserProfile:null,
+    firebase:{auth:()=>({currentUser:user})}, dbNodeInstance:{ref:()=>({on:(_event, _cb, err)=>{onErr=err;}})},
+    renderLoadingLayoutIndicator:()=>{}, renderErrorLayoutState:msg=>events.push(msg),
+    renderPortalResultReadOnlyView:()=>{}, renderPortalGarageInteractiveInputView:()=>{}});
+  vm.runInContext(source('js/features/workshop/portal.js'), c);
+  c.bindAndFetchCaseRealtimeSync('done1','garage');
+  onErr({code:'PERMISSION_DENIED', message:'permission_denied at /cases/done1: Client doesn\'t have permission to access the desired data.'});
+  assert.match(events[0], /liên kết chụp ảnh đã bị khóa/i);
+  assert.equal(c.garagePortalMounted, false);
+  events = []; user = {uid:'stranger'};
+  c.bindAndFetchCaseRealtimeSync('done1','result');
+  onErr({code:'PERMISSION_DENIED', message:'permission_denied'});
+  assert.match(events[0], /chưa được cấp quyền xem hồ sơ/i);
+  events = []; user = null;
+  c.bindAndFetchCaseRealtimeSync('open1','garage');
+  onErr({code:'NETWORK_ERROR', message:'mất mạng'});
+  assert.match(events[0], /Lỗi cổng kết nối truyền tải: mất mạng/);
+});

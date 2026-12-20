@@ -45,6 +45,18 @@
           renderPortalGarageInteractiveInputView();
         }
       }, (networkException) => {
+        // Luật bảo mật: link garage (chưa đăng nhập) chỉ đọc được hồ sơ khi còn mở. Garage vừa bấm Gửi hoặc mở lại link
+        // của hồ sơ đã hoàn thành thì Firebase từ chối đọc → báo đúng tình trạng khoá thay vì "lỗi kết nối".
+        const denied = /permission|PERMISSION_DENIED/i.test(String((networkException && networkException.code) || '') + ' ' + String((networkException && networkException.message) || ''));
+        if (denied && !firebase.auth().currentUser && currentViewFlag !== 'result') {
+          garagePortalMounted = false;
+          renderErrorLayoutState('Hồ sơ đã hoàn thành. Liên kết chụp ảnh đã bị khóa; vui lòng liên hệ giám định viên nếu cần hỗ trợ.');
+          return;
+        }
+        if (denied) {
+          renderErrorLayoutState('Tài khoản này chưa được cấp quyền xem hồ sơ giám định. Vui lòng liên hệ quản trị viên.');
+          return;
+        }
         renderErrorLayoutState('Lỗi cổng kết nối truyền tải: ' + networkException.message);
       });
     }
