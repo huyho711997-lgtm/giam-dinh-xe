@@ -18,7 +18,8 @@ const PendingNotesPage = (() => {
     {key: 'stale', label: 'Cần cập nhật trước'},
     {key: 'note', label: 'Ghi chú mới nhất'},
     {key: 'due', label: 'Hẹn gần nhất'},
-    {key: 'new', label: 'Mới mở nhất'}
+    {key: 'new', label: 'Mới mở nhất'},
+    {key: 'reserve', label: 'Dự phòng cao nhất'}
   ];
   const PER_PAGE = [10, 20, 50, 100];
   const state = {q: '', status: 'all', gdv: 'all', quick: 'all', sort: 'age', page: 1, per: 20};
@@ -89,6 +90,14 @@ const PendingNotesPage = (() => {
   function viDate(iso) { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   const viDateTime = ms => new Date(ms).toLocaleString('vi-VN');
 
+  // Số tiền dự phòng bồi thường (VNĐ) của hồ sơ; null khi chưa nhập hoặc bằng 0.
+  function reserveOf(c) {
+    const raw = c.duPhongBoiThuong ?? c.soTienDuPhong ?? c.duPhong;
+    const n = typeof parseClaimMoneyValue === 'function' ? parseClaimMoneyValue(raw) : (Number(String(raw ?? '').replace(/\D/g, '')) || null);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+  const reserveText = n => n === null ? '' : n.toLocaleString('vi-VN');
+
   function buildRows() {
     const K = calc(), today = todaySerial(), todayDay = Math.floor(today), now = Date.now();
     const me = plain(typeof activeUserProfile !== 'undefined' && activeUserProfile ? activeUserProfile.displayName : '');
@@ -104,7 +113,7 @@ const PendingNotesPage = (() => {
       const dueIn = dueSerial !== null && Number.isFinite(dueSerial) ? Math.floor(dueSerial) - todayDay : null;
       const gdv = gdvName(c);
       out.push({
-        id, identifier, c, gdv, status: statusKey(c), age, bucket: age === null ? null : AGE_BUCKETS.find(b => b.test(age)).key,
+        id, identifier, c, gdv, status: statusKey(c), age, reserve: reserveOf(c), bucket: age === null ? null : AGE_BUCKETS.find(b => b.test(age)).key,
         history, last, noteDays, stale: !last || noteDays > STALE_DAYS, fresh: !!last && noteDays <= STALE_DAYS,
         dueIso, dueIn, overdue: dueIn !== null && dueIn < 0, mine: !!me && plain(gdv) === me,
         owner: typeof extractClaimOwnerName === 'function' ? extractClaimOwnerName(c) : (c.khachHang || c.tenChuXe || ''),
@@ -126,7 +135,8 @@ const PendingNotesPage = (() => {
       stale: (a, b) => (a.last ? 1 : 0) - (b.last ? 1 : 0) || (b.noteDays ?? 0) - (a.noteDays ?? 0) || (b.age ?? -1) - (a.age ?? -1),
       note: (a, b) => Number(b.last?.timestamp || 0) - Number(a.last?.timestamp || 0),
       due: (a, b) => (a.dueIn === null ? 1e9 : a.dueIn) - (b.dueIn === null ? 1e9 : b.dueIn) || (b.age ?? -1) - (a.age ?? -1),
-      new: (a, b) => (a.age ?? 1e9) - (b.age ?? 1e9)
+      new: (a, b) => (a.age ?? 1e9) - (b.age ?? 1e9),
+      reserve: (a, b) => (b.reserve ?? -1) - (a.reserve ?? -1) || (b.age ?? -1) - (a.age ?? -1)
     };
     return list.sort(by[state.sort] || by.age);
   }
@@ -226,6 +236,7 @@ const PendingNotesPage = (() => {
       '<td class="pn-c-age">' + ageBadge(r) + '</td>' +
       '<td class="pn-c-car"><div class="pn-car-title" title="' + attr(carName) + '">' + esc(carName) + '</div><div class="pn-branch" title="' + attr(c.donViCapDon || '') + '">' + esc(c.donViCapDon || '—') + '</div><div class="pn-tags">' + tags(c) + '</div></td>' +
       '<td class="pn-c-damage"><div class="pn-damage" title="' + attr(c.moTaTonThat || c.nguyenNhan || '') + '">' + esc(c.moTaTonThat || c.nguyenNhan || '—') + '</div></td>' +
+      '<td class="pn-c-reserve">' + (r.reserve === null ? '<span class="pn-reserve-empty">—</span>' : '<span class="pn-reserve" title="Dự phòng bồi thường (VNĐ)">' + esc(reserveText(r.reserve)) + '<small>đ</small></span>') + '</td>' +
       '<td class="pn-c-gdv"><div class="pn-gdv-wrap"><span class="pn-gdv-avatar' + (isUnknown ? ' is-empty' : '') + '">' + esc(isUnknown ? '?' : initialsOf(r.gdv)) + '</span><span class="pn-gdv-name-text' + (isUnknown ? ' is-empty' : '') + '">' + esc(isUnknown ? 'Chưa phân công' : r.gdv) + '</span></div></td>' +
       '<td class="pn-c-note">' + note + '</td>' +
       '<td class="pn-c-act"><div class="pn-act-group">' +
@@ -263,7 +274,7 @@ const PendingNotesPage = (() => {
     host.querySelector('[data-pn-reset]').disabled = !filtered;
     host.querySelector('#pnCount').innerHTML = '<strong>' + total.toLocaleString('vi-VN') + '</strong> / ' + rows.length.toLocaleString('vi-VN') + ' hồ sơ';
     host.querySelector('#pnBody').innerHTML = pageRows.length ? pageRows.map((r, i) => renderRow(r, start + i)).join('')
-      : '<tr><td colspan="10"><div class="pn-empty">' + svg('search', 28) + '<b>' + (rows.length ? 'Không có hồ sơ phù hợp bộ lọc' : 'Chưa có hồ sơ tồn') + '</b><span>' + (rows.length ? 'Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm.' : 'Hồ sơ tồn sẽ xuất hiện ở đây khi có dữ liệu.') + '</span>' + (rows.length && filtered ? '<button type="button" class="pending-action-btn" data-pn-reset><span>Xóa bộ lọc</span></button>' : '') + '</div></td></tr>';
+      : '<tr><td colspan="11"><div class="pn-empty">' + svg('search', 28) + '<b>' + (rows.length ? 'Không có hồ sơ phù hợp bộ lọc' : 'Chưa có hồ sơ tồn') + '</b><span>' + (rows.length ? 'Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm.' : 'Hồ sơ tồn sẽ xuất hiện ở đây khi có dữ liệu.') + '</span>' + (rows.length && filtered ? '<button type="button" class="pending-action-btn" data-pn-reset><span>Xóa bộ lọc</span></button>' : '') + '</div></td></tr>';
     host.querySelector('#pnPager').innerHTML = total ? '<div class="pending-pagination__inner">' + dd('per', 'rows', 'Mỗi trang', state.per, PER_PAGE.map(n => ({value: n, label: n + ' / trang'})), {compact: true, right: true, head: 'Số dòng hiển thị', hint: 'Mỗi trang'}) +
       '<div class="pending-pagination__summary"><strong>' + (start + 1) + '–' + Math.min(start + state.per, total) + '</strong> / ' + total + '</div>' +
       '<div class="pending-page-controls"><button type="button" class="pending-page-btn" data-pn-page="' + (state.page - 1) + '" ' + (state.page <= 1 ? 'disabled' : '') + ' title="Trang trước" aria-label="Trang trước">' + svg('left', 14) + '</button>' + pageButtons(state.page, pages) +
@@ -381,21 +392,22 @@ const PendingNotesPage = (() => {
     button.disabled = true;
     try {
       const XLSX = await loadXlsx();
-      const head = ['STT', 'Biển số', 'Số HSBT', 'Chủ xe', 'Hãng xe', 'Đơn vị cấp', 'Trạng thái', 'Ngày mở HS', 'Tuổi tồn (ngày)', 'Nội dung tổn thất', 'GĐV xử lý', 'Ghi chú mới nhất', 'Người ghi', 'Thời điểm ghi', 'Hẹn xử lý', 'Cần cập nhật', 'Số điện thoại lái xe'];
+      const head = ['STT', 'Biển số', 'Số HSBT', 'Chủ xe', 'Hãng xe', 'Đơn vị cấp', 'Trạng thái', 'Ngày mở HS', 'Tuổi tồn (ngày)', 'Nội dung tổn thất', 'Dự phòng bồi thường (đ)', 'GĐV xử lý', 'Ghi chú mới nhất', 'Người ghi', 'Thời điểm ghi', 'Hẹn xử lý', 'Cần cập nhật', 'Số điện thoại lái xe'];
       const body = list.map((r, i) => [i + 1, r.c.bienSo || '', r.c.soHoSoBoiThuong || '', r.owner || '', ((r.c.hangXe || '') + ' ' + (r.c.hieuXe || '')).trim(), r.c.donViCapDon || '', statusInfo(r.status).label, r.openText, r.age === null ? '' : r.age,
-        r.c.moTaTonThat || r.c.nguyenNhan || '', r.gdv === 'Chưa rõ' ? '' : r.gdv, r.last ? r.last.content : '', r.last ? r.last.author || '' : '', r.last ? viDateTime(Number(r.last.timestamp)) : '', viDate(r.dueIso), r.stale ? 'Có' : 'Không', driverPhone(r.c)]);
+        r.c.moTaTonThat || r.c.nguyenNhan || '', r.reserve === null ? '' : r.reserve, r.gdv === 'Chưa rõ' ? '' : r.gdv, r.last ? r.last.content : '', r.last ? r.last.author || '' : '', r.last ? viDateTime(Number(r.last.timestamp)) : '', viDate(r.dueIso), r.stale ? 'Có' : 'Không', driverPhone(r.c)]);
       const ws = XLSX.utils.aoa_to_sheet([head, ...body]);
       const border = {top: {style: 'thin', color: {rgb: 'E7E3D9'}}, bottom: {style: 'thin', color: {rgb: 'E7E3D9'}}, left: {style: 'thin', color: {rgb: 'E7E3D9'}}, right: {style: 'thin', color: {rgb: 'E7E3D9'}}};
-      const wrap = new Set([3, 5, 9, 11]);
+      const wrap = new Set([3, 5, 9, 12]);
       for (let c = 0; c < head.length; c++) {
         ws[XLSX.utils.encode_cell({r: 0, c})].s = {font: {bold: true, color: {rgb: 'FFFFFF'}}, fill: {fgColor: {rgb: '8A6A32'}}, alignment: {horizontal: 'center', vertical: 'center', wrapText: true}, border};
         for (let r = 1; r <= body.length; r++) {
           const cell = ws[XLSX.utils.encode_cell({r, c})]; if (!cell) continue;
+          if (c === 10 && typeof cell.v === 'number') cell.z = '#,##0';   // cột Dự phòng: số, định dạng nghìn
           const crit = c === 8 && Number(cell.v) > 30;
-          cell.s = {alignment: {vertical: 'top', wrapText: wrap.has(c), horizontal: c === 0 || c === 8 ? 'center' : 'left'}, border, ...(crit ? {font: {bold: true, color: {rgb: 'B34C48'}}} : {})};
+          cell.s = {alignment: {vertical: 'top', wrapText: wrap.has(c), horizontal: c === 0 || c === 8 ? 'center' : c === 10 ? 'right' : 'left'}, border, ...(crit ? {font: {bold: true, color: {rgb: 'B34C48'}}} : {})};
         }
       }
-      ws['!cols'] = [6, 12, 22, 24, 22, 20, 18, 12, 10, 38, 20, 44, 18, 20, 12, 12, 20].map(wch => ({wch}));
+      ws['!cols'] = [6, 12, 22, 24, 22, 20, 18, 12, 10, 38, 18, 20, 44, 18, 20, 12, 12, 20].map(wch => ({wch}));
       ws['!rows'] = [{hpt: 32}];
       ws['!autofilter'] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: body.length, c: head.length - 1}})};
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Hồ sơ tồn');
@@ -417,7 +429,7 @@ const PendingNotesPage = (() => {
       '<div class="pending-filter-toolbar"><div class="pending-filter-search"><span class="pending-filter-search__icon" aria-hidden="true">' + svg('search', 16) + '</span><input type="search" id="pnSearch" class="pending-filter-search__input" placeholder="Biển số, số HSBT, SĐT lái xe, chủ xe hoặc GĐV…" autocomplete="off" aria-label="Tìm hồ sơ tồn"></div>' +
       '<div class="pending-filter-controls" id="pnFilters"></div><button type="button" class="pending-filter-reset" data-pn-reset title="Đặt lại toàn bộ bộ lọc" aria-label="Đặt lại bộ lọc">' + svg('reset', 16) + '</button></div>' +
       '<div class="pn-chips" id="pnChips" role="group" aria-label="Lọc nhanh"></div>' +
-      '<div class="table-container pending-register-table"><table class="p-table pn-table"><thead><tr><th class="pn-c-stt">#</th><th class="pn-c-status">Trạng thái</th><th class="pn-c-record">Hồ sơ</th><th class="pn-c-phone">SĐT lái xe</th><th class="pn-c-age">Tuổi tồn</th><th class="pn-c-car">Xe &amp; đơn vị cấp</th><th class="pn-c-damage">Nội dung tổn thất</th><th class="pn-c-gdv">Giám định viên</th><th class="pn-c-note">Tiến độ gần nhất</th><th class="pn-c-act">Thao tác</th></tr></thead><tbody id="pnBody"></tbody></table></div></div>' +
+      '<div class="table-container pending-register-table"><table class="p-table pn-table"><thead><tr><th class="pn-c-stt">#</th><th class="pn-c-status">Trạng thái</th><th class="pn-c-record">Hồ sơ</th><th class="pn-c-phone">SĐT lái xe</th><th class="pn-c-age">Tuổi tồn</th><th class="pn-c-car">Xe &amp; đơn vị cấp</th><th class="pn-c-damage">Nội dung tổn thất</th><th class="pn-c-reserve">Dự phòng</th><th class="pn-c-gdv">Giám định viên</th><th class="pn-c-note">Tiến độ gần nhất</th><th class="pn-c-act">Thao tác</th></tr></thead><tbody id="pnBody"></tbody></table></div></div>' +
       '<div class="pn-modal" id="pnModal" hidden role="dialog" aria-modal="true" aria-labelledby="pnModalTitle"><div class="pn-dialog"><header class="pn-mh"><span class="pn-mh-emblem" aria-hidden="true">' + svg('note', 22) + '</span><div class="pn-mh-main"><span class="pw-eyebrow">Tiến độ hồ sơ</span><h3 id="pnModalTitle"></h3><div class="pn-mh-code" id="pnModalCode"></div><div class="pn-modal-meta" id="pnModalMeta"></div></div><div class="pn-mh-actions"><button type="button" class="pn-detail-link" data-pn-detail title="Mở chi tiết hồ sơ bồi thường">' + svg('detail', 15) + '<span>Chi tiết hồ sơ</span><em aria-hidden="true">›</em></button><button type="button" class="pn-x" data-pn-close aria-label="Đóng">' + svg('close', 18) + '</button></div></header>' +
       '<div class="pn-facts" id="pnModalFacts"></div>' +
       '<div class="pn-dialog-body"><div class="pn-h-title">Lịch sử ghi chú <span id="pnHistoryCount">0</span></div><ul class="pn-history" id="pnHistory"></ul>' +

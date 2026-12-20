@@ -83,4 +83,5 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 | **TASK-042** | Dấu ngày giờ khi chụp: bỏ giây, thêm dòng toạ độ cuối | `js/features/evidence/camera.js`, `index.html`, `tests/codex-garage-camera.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
 | **TASK-043** | Chữ TASCO DLK trên dấu ảnh chụp màu xanh navy theo mẫu | `js/features/evidence/camera.js`, `index.html`, `tests/codex-garage-camera.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
 | **TASK-044** | Chữ TASCO DLK navy nét sắc, bỏ glow mờ, viền trắng mảnh | `js/features/evidence/camera.js`, `index.html`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
+| **TASK-045** | Trang Tiến độ hồ sơ tồn: thêm cột Dự phòng bồi thường (hiển thị, sắp xếp, Excel) | `js/features/claims/notes.js`, `css/pending-notes.css`, `index.html`, `tests/pending-notes-reserve.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-20 |
 *(Thêm dòng mới vào bảng khi có yêu cầu hoặc ý tưởng phát triển mới)*
