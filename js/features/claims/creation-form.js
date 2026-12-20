@@ -73,9 +73,10 @@
           'Số khung xe (VIN)',
           'Thông số lốp'
         ],
-        'dau-xe': ['Cản trước', 'Đèn pha trái', 'Đèn pha phải', 'Mặt ca lăng', 'Nắp ca pô', 'Kính chắn gió trước'],
-        'duoi-xe': ['Cản sau', 'Cốp sau', 'Đèn hậu trái', 'Đèn hậu phải', 'Kính sau', 'Lốp/Mâm xe'],
-        'than-xe': ['Gương trái', 'Gương phải', 'Cửa trước trái', 'Cửa trước phải', 'Cửa sau trái', 'Cửa sau phải']
+        // TASK-051: tên hạng mục theo danh mục TPAX (đồng bộ app mobile b113)
+        'dau-xe': ['Cản trước', 'Ca lăng', 'Capo', 'Đèn pha trái', 'Đèn pha phải', 'Kính chắn gió trước', 'Tai xe trái', 'Tai xe phải'],
+        'duoi-xe': ['Cản sau Badosox sau', 'Cốp sau', 'Đèn hậu trái', 'Đèn hậu phải', 'Ốp đen cản sau', 'Xương cản sau'],
+        'than-xe': ['Cụm gương chiếu hậu trái', 'Cụm gương chiếu hậu phải', 'Cửa trước trái', 'Cửa trước phải', 'Cửa sau trái', 'Cửa sau phải', 'Hông xe trái', 'Hông xe phải']
       };
       
       const items = templates[templateName] || [];

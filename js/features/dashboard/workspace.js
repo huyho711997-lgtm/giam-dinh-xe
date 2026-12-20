@@ -753,13 +753,13 @@ ${hasUserPermission('users', 'admin') ? `<button type="button" class="filter-pil
                   <div class="p-card" style="padding: 24px; cursor: pointer; transition: all var(--transition);" onclick="applyTemplateToDraft('dau-xe')">
                     <div style="width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: rgba(216,180,109,0.08); color: var(--primary); margin-bottom: 16px;">${SVGS.CAR}</div>
                     <h4 style="font-size: 15px; font-weight: 800; margin-bottom: 8px; color: var(--text-main);">Mẫu đâm va đầu xe</h4>
-                    <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Tự động tạo danh mục: Cản trước, Đèn pha trái/phải, Mặt ca lăng, Nắp ca pô, Kính chắn gió trước...</p>
+                    <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Tự động tạo danh mục: Cản trước, Ca lăng, Capo, Đèn pha trái/phải, Kính chắn gió trước, Tai xe...</p>
                     <button type="button" class="btn-premium btn-secondary" style="min-height: 36px !important; font-size: 11px;">Áp dụng mẫu này</button>
                   </div>
                   <div class="p-card" style="padding: 24px; cursor: pointer; transition: all var(--transition);" onclick="applyTemplateToDraft('duoi-xe')">
                     <div style="width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: rgba(40,167,69,0.08); color: var(--success); margin-bottom: 16px;">${SVGS.CHECK_CIRCLE}</div>
                     <h4 style="font-size: 15px; font-weight: 800; margin-bottom: 8px; color: var(--text-main);">Mẫu va chạm đuôi xe</h4>
-                    <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Tự động tạo danh mục: Cản sau, Cốp sau, Đèn hậu trái/phải, Kính sau, Lốp/Mâm sau...</p>
+                    <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Tự động tạo danh mục: Cản sau Badosox sau, Cốp sau, Đèn hậu trái/phải, Ốp đen cản sau...</p>
                     <button type="button" class="btn-premium btn-secondary" style="min-height: 36px !important; font-size: 11px;">Áp dụng mẫu này</button>
                   </div>
                   <div class="p-card" style="padding: 24px; cursor: pointer; transition: all var(--transition);" onclick="applyTemplateToDraft('than-xe')">

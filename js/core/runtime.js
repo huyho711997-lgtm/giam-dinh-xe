@@ -316,9 +316,9 @@ let pendingNotesPerPage = 20;
 
 
     const SUGGESTIONS = {
-      'Đầu xe': ['Cản trước', 'Đèn pha trái', 'Đèn pha phải', 'Mặt ca lăng', 'Nắp ca pô', 'Kính chắn gió trước'],
-      'Thân xe': ['Tai xe trước trái', 'Tai xe trước phải', 'Gương trái', 'Gương phải', 'Cửa trước trái', 'Cửa trước phải', 'Cửa sau trái', 'Cửa sau phải'],
-      'Đuôi xe & Khác': ['Cản sau', 'Cốp sau', 'Đèn hậu trái', 'Đèn hậu phải', 'Kính sau', 'Lốp/Mâm xe']
+      'Đầu xe': ['Cản trước', 'Ca lăng', 'Capo', 'Đèn pha trái', 'Đèn pha phải', 'Kính chắn gió trước', 'Tai xe trái', 'Tai xe phải'],
+      'Thân xe': ['Cụm gương chiếu hậu trái', 'Cụm gương chiếu hậu phải', 'Cửa trước trái', 'Cửa trước phải', 'Cửa sau trái', 'Cửa sau phải', 'Hông xe trái', 'Hông xe phải'],
+      'Đuôi xe & Khác': ['Cản sau Badosox sau', 'Cốp sau', 'Đèn hậu trái', 'Đèn hậu phải', 'Ốp đen cản sau', 'Xương cản sau', 'Lazang trước trái', 'Lazang trước phải']
     };
 
 
