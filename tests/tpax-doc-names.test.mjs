@@ -12,7 +12,9 @@ function extractFunction(file, name) {
   throw new Error('không tìm thấy ' + name);
 }
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(['normalizeVietnameseText', 'isDocumentName'].map(n => extractFunction(n === 'normalizeVietnameseText' ? 'js/features/claims/ocr.js' : 'js/features/workshop/portal.js', n)).join('\n')
+const portalSrc = fs.readFileSync('js/features/workshop/portal.js', 'utf8');
+const docWords = portalSrc.match(/const DOCUMENT_WORDS = \[[^\]]*\];/)[0];
+vm.runInContext(docWords + '\n' + ['normalizeVietnameseText', 'isDocumentName', 'isOverallName'].map(n => extractFunction(n === 'normalizeVietnameseText' ? 'js/features/claims/ocr.js' : 'js/features/workshop/portal.js', n)).join('\n')
   + '\n' + extractFunction('js/features/workshop/portal.js', 'getCategoryGroupInfo') + '\nthis.cat = getCategoryGroupInfo;', ctx);
 
 const CASES = [
@@ -21,7 +23,12 @@ const CASES = [
   // tên cũ vẫn đúng nhóm
   ['Cà vẹt xe (2 mặt)', 'documents'], ['Sổ đăng kiểm xe', 'documents'], ['Giấy phép lái xe trên VNeID/VNeTraffic (có điểm)', 'documents'],
   ['Tem đăng kiểm xe', 'overall'], ['Số khung xe (VIN)', 'overall'], ['Hình ảnh tổng thể xe (4 góc chéo)', 'overall'], ['Căn cước công dân (2 mặt)', 'documents'],
-  ['Cản trước', 'damages']
+  ['Cản trước', 'damages'],
+  // TASK-053: tên mục TPAX app mobile cho đổi tên thẻ (b127)
+  ['Đăng ký xe - Mặt sau', 'documents'], ['Bằng lái xe - Mặt sau', 'documents'], ['Đăng kiểm xe - Mặt sau', 'documents'], ['Giấy chứng nhận bảo hiểm', 'documents'],
+  ['Thông báo tai nạn và yêu cầu bồi thường', 'documents'], ['Bản tường trình của lái xe', 'documents'], ['Biên bản giám định', 'documents'], ['Báo giá/dự toán sửa chữa', 'documents'],
+  ['Toàn cảnh, hiện trường', 'overall'], ['Số máy', 'overall'],
+  ['Đèn pha trái', 'damages'], ['Kính chắn gió trước', 'damages'], ['Lốp trước trái', 'damages']
 ];
 
 test('trang garage xếp đúng nhóm theo tên TPAX và tên cũ (không kèm phanLoai)', () => {
