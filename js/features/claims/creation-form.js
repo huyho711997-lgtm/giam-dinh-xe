@@ -64,13 +64,15 @@
     function applyTemplateToDraft(templateName) {
       const templates = {
         'giam-dinh-xe': [
-          'Cà vẹt xe (2 mặt)',
+          // TASK-052: tên theo mục "Hồ sơ giấy tờ" trên TPAX; giữ ghi chú chụp trong ngoặc. GPLX giữ tên VNeID (hướng dẫn chụp có điểm, TASK-050);
+          // CCCD và ảnh tổng thể 4 góc không có mục trên TPAX nên giữ tên. Hồ sơ cũ không đổi.
+          'Đăng ký xe (2 mặt)',
           'Giấy phép lái xe trên VNeID/VNeTraffic (có điểm)',   // TASK-050: quy định mới cần GPLX tích hợp thể hiện điểm; hồ sơ cũ giữ nguyên
           'Căn cước công dân (2 mặt)',
-          'Sổ đăng kiểm xe',
+          'Đăng kiểm xe',
           'Hình ảnh tổng thể xe (4 góc chéo)',
-          'Tem đăng kiểm xe',
-          'Số khung xe (VIN)',
+          'Tem đăng kiểm',
+          'Số khung',
           'Thông số lốp'
         ],
         // TASK-051: tên hạng mục theo danh mục TPAX (đồng bộ app mobile b113)

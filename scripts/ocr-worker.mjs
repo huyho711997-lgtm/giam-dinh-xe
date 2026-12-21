@@ -31,13 +31,15 @@ export async function loadAccidentNotice(base = root) {
 
 // ---- Chọn ảnh giấy tờ của hồ sơ: cùng quy tắc với getCategoryGroupInfo() + normalizeEvidenceImageUrls() trên trình duyệt ----
 export const normalizeVi = value => String(value || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '');
-const DOC_WORDS = ['ca vet', 'giay phep', 'gplx', 'cccd', 'can cuoc', 'so dang kiem'];
+// TASK-052: thêm tên mục TPAX (Đăng ký xe, Bằng lái xe, Đăng kiểm xe); khớp isDocumentName trong js/features/workshop/portal.js
+const DOC_WORDS = ['ca vet', 'giay phep', 'gplx', 'cccd', 'can cuoc', 'so dang kiem', 'dang ky xe', 'bang lai', 'dang kiem xe'];
 export function isDocumentItem(item) {
   const explicit = item && item.phanLoai;
   if (explicit === 'documents') return true;
   if (['overall', 'damages'].includes(explicit)) return false;
   if (item && item.taoBoiGara) return false;
   const name = normalizeVi(item && item.tenHangMuc);
+  if (name.includes('tem dang kiem')) return false;   // tem đăng kiểm là ảnh tổng thể
   return DOC_WORDS.some(word => name.includes(word));
 }
 export function evidenceUrls(item) {

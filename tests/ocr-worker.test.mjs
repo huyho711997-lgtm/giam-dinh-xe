@@ -13,7 +13,7 @@ function extractFunction(file, name) {
 }
 test('quy tắc chọn ảnh giấy tờ của worker khớp getCategoryGroupInfo trên trình duyệt', () => {
   const ctx = {}; vm.createContext(ctx);
-  vm.runInContext(extractFunction('js/features/claims/ocr.js', 'normalizeVietnameseText') + '\n' + extractFunction('js/features/workshop/portal.js', 'getCategoryGroupInfo') + '\nthis.cat = getCategoryGroupInfo;', ctx);
+  vm.runInContext(extractFunction('js/features/claims/ocr.js', 'normalizeVietnameseText') + '\n' + extractFunction('js/features/workshop/portal.js', 'isDocumentName') + '\n' + extractFunction('js/features/workshop/portal.js', 'getCategoryGroupInfo') + '\nthis.cat = getCategoryGroupInfo;', ctx);
   const items = [
     {tenHangMuc: 'Cà vẹt xe'}, {tenHangMuc: 'Giấy phép lái xe (GPLX)'}, {tenHangMuc: 'CCCD chủ xe'}, {tenHangMuc: 'Căn cước công dân'}, {tenHangMuc: 'Sổ đăng kiểm xe'},
     {tenHangMuc: 'Cản trước'}, {tenHangMuc: 'Tem đăng kiểm'}, {tenHangMuc: 'Số khung'}, {tenHangMuc: 'Cà vẹt', phanLoai: 'damages'}, {tenHangMuc: 'Ảnh bất kỳ', phanLoai: 'documents'},

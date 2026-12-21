@@ -146,12 +146,19 @@
     }
 
 
+    // TASK-052: tên mục giấy tờ theo TPAX (Đăng ký xe, Bằng lái xe, Đăng kiểm xe) + tên cũ (Cà vẹt, GPLX, Sổ đăng kiểm...).
+    // "Tem đăng kiểm xe" chứa "dang kiem xe" nhưng là ảnh tổng thể nên loại trước. Giữ khớp DOC_WORDS trong scripts/ocr-worker.mjs.
+    function isDocumentName(lower) {
+      if (lower.includes('tem dang kiem')) return false;
+      return ['ca vet', 'giay phep', 'gplx', 'cccd', 'can cuoc', 'so dang kiem', 'dang ky xe', 'bang lai', 'dang kiem xe'].some(word => lower.includes(word));
+    }
+
     function getCategoryBadgeMarkup(itemName, isGarageCustom = false) {
       if (isGarageCustom) {
         return `<span class="category-badge" style="background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.25); font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; line-height: 1;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>Bắt buộc chụp từ Camera</span></span>`;
       }
       const lower = normalizeVietnameseText(itemName || '');
-      if (lower.includes('ca vet') || lower.includes('giay phep') || lower.includes('gplx') || lower.includes('cccd') || lower.includes('can cuoc') || lower.includes('so dang kiem')) {
+      if (isDocumentName(lower)) {
         return `<span class="category-badge" style="background: rgba(59,130,246,0.12); color: #3b82f6; border: 1px solid rgba(59,130,246,0.25); font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; line-height: 1;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg><span>Giấy tờ xe</span></span>`;
       }
       if (lower.includes('tong the') || lower.includes('tem dang kiem') || lower.includes('so khung') || lower.includes('thong so lop') || lower.includes('vin')) {
@@ -204,7 +211,7 @@
         };
       }
       const lower = normalizeVietnameseText(itemName || '');
-      if (lower.includes('ca vet') || lower.includes('giay phep') || lower.includes('gplx') || lower.includes('cccd') || lower.includes('can cuoc') || lower.includes('so dang kiem')) {
+      if (isDocumentName(lower)) {
         return {
           key: 'documents',
           title: 'GIẤY TỜ XE & HỒ SƠ PHÁP LÝ',
