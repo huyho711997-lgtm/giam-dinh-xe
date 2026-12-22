@@ -415,3 +415,28 @@ body:has(.results-page) #tasco-floating-dock, body:has(.results-page) #tasco-ai-
 .results-page .an-status { font-size:11px; }
 
 /* Cài đặt worker OCR trên máy trung gian (chỉ Admin) */
+
+/* Xoá ảnh không cần thiết */
+.results-page .rs-col-act .rs-prune-btn { margin-top:6px; color:#b4443f; }
+.results-page .rs-col-act .rs-prune-btn:hover { border-color:#b4443f; color:#b4443f; }
+.ev-prune { position:fixed; inset:0; z-index:9000; display:grid; place-items:center; padding:16px; background:rgba(8,10,14,.74); }
+.ev-prune-card { display:flex; flex-direction:column; width:min(860px,100%); max-height:92vh; border-radius:18px; background:#fff; color:#2b2a26; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.4); }
+.ev-prune header, .ev-prune footer { display:flex; align-items:center; gap:10px; padding:14px 18px; }
+.ev-prune header { justify-content:space-between; border-bottom:1px solid #ece8dd; }
+.ev-prune header b { display:block; font-size:15px; } .ev-prune header small { color:#777268; font-size:12px; }
+.ev-prune footer { justify-content:flex-end; flex-wrap:wrap; border-top:1px solid #ece8dd; }
+.ev-prune-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; padding:16px 18px; overflow:auto; }
+.ev-prune-tile { position:relative; display:block; aspect-ratio:4/3; border:3px solid transparent; border-radius:12px; overflow:hidden; cursor:pointer; background:#f3f1ea; }
+.ev-prune-tile img { width:100%; height:100%; object-fit:cover; }
+.ev-prune-tile input { position:absolute; top:8px; left:8px; width:20px; height:20px; accent-color:#b4443f; }
+.ev-prune-tile span { position:absolute; right:6px; bottom:6px; padding:1px 7px; border-radius:6px; background:rgba(0,0,0,.65); color:#fff; font-size:11px; font-weight:700; }
+.ev-prune-tile:has(input:checked) { border-color:#b4443f; }
+.ev-prune-x { width:34px; height:34px; border:0; border-radius:9px; background:#f3f1ea; color:inherit; font-size:20px; cursor:pointer; }
+.ev-prune-btn { min-height:38px; padding:0 14px; border:1px solid #ddd8ca; border-radius:10px; background:#fff; color:inherit; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; }
+.ev-prune-btn.is-danger { border-color:#b4443f; background:#b4443f; color:#fff; }
+.ev-prune-btn:disabled { opacity:.5; cursor:default; }
+body:not(.light-mode) .ev-prune-card { background:#171a21; color:#eceae4; }
+body:not(.light-mode) .ev-prune header, body:not(.light-mode) .ev-prune footer { border-color:#2d313b; }
+body:not(.light-mode) .ev-prune-btn:not(.is-danger), body:not(.light-mode) .ev-prune-x, body:not(.light-mode) .ev-prune-tile { background:#232732; border-color:#343946; }
+body:not(.light-mode) .ev-prune-tile { border-color:transparent; }
+body:not(.light-mode) .ev-prune-tile:has(input:checked) { border-color:#e0635d; }

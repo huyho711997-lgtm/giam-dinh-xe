@@ -154,6 +154,8 @@
         </section>
       ` : '';
 
+      const canDelete = typeof firebase !== 'undefined' && canManageCaseNode(localActiveCaseNode);
+      const ICON_TRASH = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4h4v2"></path></svg>';
       const renderThumbs = (urls, index) => {
         const MAX_VISIBLE = 3;
         const overflow = urls.length > MAX_VISIBLE;
@@ -162,7 +164,7 @@
         return `<div class="rs-thumbs">${shown.map((url, imageIndex) => {
           const isLast = overflow && imageIndex === MAX_VISIBLE - 1;
           return `
-            <button type="button" class="evidence-result-image rs-thumb" aria-label="Xem ảnh minh chứng ${imageIndex + 1}" onclick="openLightbox(normalizeEvidenceImageUrls(localActiveRequestedItems[${index}]), ${imageIndex})">
+            <button type="button" class="evidence-result-image rs-thumb" aria-label="Xem ảnh minh chứng ${imageIndex + 1}" onclick="openLightbox(normalizeEvidenceImageUrls(localActiveRequestedItems[${index}]), ${imageIndex}${canDelete ? `, ${index}` : ''})">
               <img src="${escapeAttributeData(url)}" alt="Ảnh minh chứng" loading="lazy">
               ${isLast ? `<span class="rs-thumb-more"><b>+${remaining}</b><i>ảnh</i></span>` : ''}
             </button>`;
@@ -189,7 +191,7 @@
               ${item.ghiChuGarage && item.ghiChuGarage !== item.mucDoHuHong ? `<div class="rs-note">${escapeHtmlOutput(item.ghiChuGarage)}</div>` : ''}
               ${!item.mucDoHuHong && !item.phuongAnDeXuat && !item.ghiChuGarage ? '<span class="rs-empty">Chưa có thông tin</span>' : ''}
             </td>
-            <td data-label="Thao tác" class="rs-col-act">${urls.length ? `<button type="button" class="rs-btn" onclick="downloadCategoryImages(${index})">${ICON_DOWNLOAD}<span>Tải về (${urls.length})</span></button>` : '<span class="rs-empty">—</span>'}</td>
+            <td data-label="Thao tác" class="rs-col-act">${urls.length ? `<button type="button" class="rs-btn" onclick="downloadCategoryImages(${index})">${ICON_DOWNLOAD}<span>Tải về (${urls.length})</span></button>${canDelete ? `<button type="button" class="rs-btn rs-prune-btn" onclick="openEvidencePruner(${index})">${ICON_TRASH}<span>Xoá ảnh</span></button>` : ''}` : '<span class="rs-empty">—</span>'}</td>
           </tr>`;
       };
 
@@ -433,12 +435,14 @@
       }
       document.addEventListener('keydown', event => {
         if (!host() || event.defaultPrevented || event.key !== 'Escape') return;
+        if (document.getElementById('evidencePruner')) return closeEvidencePruner();
         if (document.getElementById('lightbox')?.classList.contains('show')) return;
         event.preventDefault();
         close();
       });
       return { open, close, isOpen: () => !!host() };
     })();
+    window.InspectionDetailIsOpen = () => InspectionDetailForm.isOpen();
     function openInspectionDetail(caseKey, tab) { InspectionDetailForm.open(caseKey, tab); }
     function closeInspectionDetail() { InspectionDetailForm.close(); }
     window.openInspectionDetail = openInspectionDetail;

@@ -188,7 +188,14 @@
       if (lightboxRequestIndex === null) return;
       
       const indexToDelete = lightboxCurrentIndex;
-      await removeGarageEvidenceImage(lightboxRequestIndex, indexToDelete);
+      // Trang kết quả (giám định viên): xoá theo đường dẫn ảnh; màn hình Garage giữ luồng cũ.
+      if (document.querySelector('.results-page')) {
+        const url = lightboxUrls[indexToDelete];
+        const ok = await showConfirmModal('Xóa ảnh minh chứng', `Xóa ảnh số ${indexToDelete + 1} khỏi hạng mục “${localActiveRequestedItems[lightboxRequestIndex]?.tenHangMuc || ''}”?`);
+        if (!ok || !(await deleteEvidenceImages(lightboxRequestIndex, [url]))) return;
+      } else {
+        await removeGarageEvidenceImage(lightboxRequestIndex, indexToDelete);
+      }
       
       const currentCategory = localActiveRequestedItems[lightboxRequestIndex];
       const urls = normalizeEvidenceImageUrls(currentCategory);
