@@ -106,10 +106,10 @@ function syncCurvedTireTrackPoints(shape) {
 }
 
 
-// Bốn công cụ dùng chung cơ chế "nhấp điểm đầu → nhấp điểm cuối → kéo chấm giữa để uốn":
-// vệt bánh xe, hộ lan tôn sóng, rãnh thoát nước cong và vết chà mặt đường. Ba loại sau là shape tire_track
-// có railStyle = 'guardrail' | 'ditch' | 'scuff'.
-const SCENE_CURVED_RAIL_TOOL_STYLES = { guardrail: 'guardrail', ditch_curve: 'ditch', scuff_mark: 'scuff' };
+// Năm công cụ dùng chung cơ chế "nhấp điểm đầu → nhấp điểm cuối → kéo chấm giữa để uốn":
+// vệt bánh xe, hộ lan tôn sóng, rãnh thoát nước cong, vết chà mặt đường và gờ giảm tốc. Bốn loại sau là shape tire_track
+// có railStyle = 'guardrail' | 'ditch' | 'scuff' | 'rumble'.
+const SCENE_CURVED_RAIL_TOOL_STYLES = { guardrail: 'guardrail', ditch_curve: 'ditch', scuff_mark: 'scuff', speed_bump: 'rumble' };
 
 
 function getSceneRailStyleForTool(tool) {
@@ -123,9 +123,9 @@ function isTireTrackTool(tool) {
 
 
 function makeCurvedTireTrackShape(x1, y1, x2, y2, color, width, railStyle) {
-  const style = (railStyle === 'guardrail' || railStyle === 'ditch' || railStyle === 'scuff') ? railStyle : undefined;
-  // Hộ lan và rãnh mặc định thẳng (điểm điều khiển nằm giữa đoạn); người dùng kéo chấm giữa hoặc bấm "Cong +" để uốn.
-  const startsStraight = style === 'guardrail' || style === 'ditch';
+  const style = (railStyle === 'guardrail' || railStyle === 'ditch' || railStyle === 'scuff' || railStyle === 'rumble') ? railStyle : undefined;
+  // Hộ lan, rãnh và gờ giảm tốc mặc định thẳng (điểm điều khiển nằm giữa đoạn); người dùng kéo chấm giữa hoặc bấm "Cong +" để uốn.
+  const startsStraight = style === 'guardrail' || style === 'ditch' || style === 'rumble';
   const control = startsStraight
     ? { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }
     : getTireTrackCurveControl(x1, y1, x2, y2);
@@ -178,6 +178,8 @@ function completeTireTrackCurveCreation(endX, endY) {
       ? 'Đã tạo hộ lan. Kéo chấm vàng ở giữa để uốn cong theo đường'
       : railStyle === 'ditch'
         ? 'Đã tạo rãnh thoát nước. Kéo chấm vàng ở giữa để uốn cong theo đường'
+        : railStyle === 'rumble'
+          ? 'Đã tạo gờ giảm tốc. Kéo chấm vàng ở giữa để uốn theo đường, nút −/+ chỉnh bề ngang'
         : railStyle === 'scuff'
           ? 'Đã tạo vết chà mặt đường. Kéo chấm vàng ở giữa để uốn cong theo vết'
           : 'Đã tạo vệt bánh xe cong từ điểm đầu đến điểm cuối', 'success');
@@ -602,7 +604,7 @@ function onCanvasMouseDown(e) {
       tireTrackPendingStart = point;
       redrawSceneCanvas(false);
       if (typeof showToast === 'function') {
-        const toolNames = { guardrail: 'hộ lan', ditch_curve: 'rãnh thoát nước', scuff_mark: 'vết chà' };
+        const toolNames = { guardrail: 'hộ lan', ditch_curve: 'rãnh thoát nước', scuff_mark: 'vết chà', speed_bump: 'gờ giảm tốc' };
         showToast('Đã chọn điểm đầu ' + (toolNames[currentDrawTool] || 'vệt bánh xe') + '. Hãy nhấp điểm cuối', 'info');
       }
     } else if (Math.hypot(point.x - tireTrackPendingStart.x, point.y - tireTrackPendingStart.y) > 8) {

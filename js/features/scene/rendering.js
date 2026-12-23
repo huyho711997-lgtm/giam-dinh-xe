@@ -668,6 +668,7 @@ function getShapeDisplayName(shape) {
       if (shape.railStyle === 'guardrail') return 'Hộ lan tôn sóng';
       if (shape.railStyle === 'ditch') return 'Rãnh thoát nước cong';
       if (shape.railStyle === 'scuff') return 'Vết chà mặt đường';
+      if (shape.railStyle === 'rumble') return 'Gờ giảm tốc';
       return 'Vệt bánh xe';
     case 'pen': return 'Nét vẽ tự do';
     case 'eraser': return 'Vết xóa';

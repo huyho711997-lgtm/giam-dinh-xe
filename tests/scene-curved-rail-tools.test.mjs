@@ -133,3 +133,29 @@ test('Rãnh cong và vết chà chỉnh được độ rộng bằng nút −/+,
     assert.equal(!!run(`isSizeAdjustableShape(${code})`), false);
   }
 });
+
+test('Gờ giảm tốc: thanh ngang cách đều, bám đường, dài hơn thì thêm gờ và −/+ chỉ đổi bề ngang', () => {
+  assert.equal(run("isTireTrackTool('speed_bump')"), true);
+  assert.equal(run("getSceneRailStyleForTool('speed_bump')"), 'rumble');
+  assert.equal(run("getShapeDisplayName({type:'tire_track',railStyle:'rumble'})"), 'Gờ giảm tốc');
+  const bars = len => plain(run(`getSceneRumbleBars(makeCurvedTireTrackShape(0, 0, ${len}, 0, '#111', 1.5, 'rumble'))`));
+  const short = bars(80);
+  assert.equal(short.length, 4);
+  assert.equal(bars(240).length, 11);
+  assert(short.every(b => Math.abs(b.y) < 1e-6 && Math.abs(b.angle) < 1e-6));
+  assert(short.slice(1).every((b, i) => Math.abs(b.x - short[i].x - 24) <= 1));
+  const shape = run("makeCurvedTireTrackShape(100, 100, 300, 100, '#111', 1.5, 'rumble')");
+  context.__shape = shape;
+  assert.equal(run('isSizeAdjustableShape(__shape)'), true);
+  const count = run('getSceneRumbleBars(__shape)').length;
+  shape.sizeScale = 2;
+  assert.equal(run('getSceneRumbleBars(__shape)').length, count);
+  const ctx = recordingCtx(); context.__ctx = ctx;
+  run('drawTireTrackShape(__ctx, __shape)');
+  const rects = ctx.calls.filter(c => c[0] === 'strokeRect');
+  assert.equal(rects.length, count);
+  assert.equal(rects[0][4], 120);   // bề ngang = 2 × 30 × sizeScale
+  const source = read('js/features/scene/runtime.js');
+  assert.match(source, /speed_bump: '<svg/);
+  assert.match(source, /id: 'speed_bump', name:/);
+});

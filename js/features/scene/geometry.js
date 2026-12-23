@@ -993,26 +993,27 @@ function drawSceneGuardrailShape(ctx, shape) {
 
 // ---- Rãnh thoát nước cong & vết chà mặt đường ----
 // Hai ký hiệu dùng chung dữ liệu với vệt bánh xe cong / hộ lan (shape tire_track: points + curveSource),
-// phân biệt bằng railStyle = 'ditch' | 'scuff' nên chọn, kéo chấm giữa để uốn, co giãn, xoá đều dùng sẵn cơ chế cũ.
+// phân biệt bằng railStyle = 'ditch' | 'scuff' | 'rumble' (gờ giảm tốc) nên chọn, kéo chấm giữa để uốn, co giãn, xoá đều dùng sẵn cơ chế cũ.
 function getSceneCurvedBandHalf(shape) {
   const lineWidth = Math.max(1, Number(shape && shape.width) || 1.5);
   // Người dùng chỉnh to/nhỏ bằng nút −/+ (sizeScale); chiều dài và độ cong giữ nguyên.
   const scale = Math.max(0.5, Math.min(3, Number(shape && shape.sizeScale) || 1));
+  if (shape && shape.railStyle === 'rumble') return 30 * scale;   // gờ giảm tốc: nửa bề rộng làn đường
   if (shape && shape.railStyle === 'ditch') return Math.max(7, Math.min(15, 4 + lineWidth * 4)) * scale;
   return Math.max(6, Math.min(20, 3 + lineWidth * 4.5)) * scale;   // vết chà
 }
 
 
-// Rãnh cong và vết chà: dải chạy theo đường cong, chỉnh được độ rộng.
+// Rãnh cong, vết chà và gờ giảm tốc: dải chạy theo đường cong, chỉnh được độ rộng.
 function isSceneResizableBandShape(shape) {
-  return !!shape && shape.type === 'tire_track' && (shape.railStyle === 'ditch' || shape.railStyle === 'scuff');
+  return !!shape && shape.type === 'tire_track' && (shape.railStyle === 'ditch' || shape.railStyle === 'scuff' || shape.railStyle === 'rumble');
 }
 
 
 // Bề rộng (một phía) dùng để chọn trúng / tính khung bao của vệt bánh xe, hộ lan, rãnh và vết chà.
 function getSceneTrackBandPad(shape, floor) {
   const lineWidth = Number(shape && shape.width) || 2;
-  const halfBand = shape && (shape.railStyle === 'ditch' || shape.railStyle === 'scuff')
+  const halfBand = shape && (shape.railStyle === 'ditch' || shape.railStyle === 'scuff' || shape.railStyle === 'rumble')
     ? getSceneCurvedBandHalf(shape)
     : getTireTrackSpacing(shape) / 2;
   return Math.max(floor, halfBand + lineWidth * 1.5 + 5);
@@ -1154,11 +1155,53 @@ function drawSceneScuffShape(ctx, shape) {
 }
 
 
+// Gờ giảm tốc: các thanh hẹp nằm NGANG đường, cách đều nhau, xoay theo tiếp tuyến nên bám đúng khúc cua.
+// Khoảng cách gờ cố định: kéo đoạn dài hơn thì thêm gờ, nút −/+ chỉ đổi bề ngang.
+function getSceneRumbleBars(shape) {
+  if (!shape || !Array.isArray(shape.points) || shape.points.length < 2) return [];
+  const samples = getScenePolylineSamples(shape.points, 1);
+  if (samples.length < 2) return [];
+  const total = samples[samples.length - 1].s;
+  const gap = 24;
+  const count = Math.min(120, Math.floor(total / gap) + 1);
+  const lead = Math.max(0, (total - (count - 1) * gap) / 2);   // chừa đều hai đầu
+  const bars = [];
+  for (let i = 0; i < count; i++) {
+    bars.push(samples[Math.min(samples.length - 1, Math.round((lead + i * gap) / total * (samples.length - 1)))]);
+  }
+  return bars;
+}
+
+
+function drawSceneRumbleShape(ctx, shape) {
+  const bars = getSceneRumbleBars(shape);
+  if (!bars.length) return;
+  const half = getSceneCurvedBandHalf(shape);
+  const lineWidth = Math.max(1, Number(shape.width) || 1.5);
+  const thick = Math.max(3.5, Math.min(7, lineWidth * 3));
+
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.lineJoin = 'miter';
+  ctx.strokeStyle = shape.color || '#000000';
+  ctx.lineWidth = Math.max(0.8, Math.min(1.8, lineWidth * 0.75));
+  bars.forEach(bar => {
+    ctx.save();
+    ctx.translate(bar.x, bar.y);
+    ctx.rotate(bar.angle);
+    ctx.strokeRect(-thick / 2, -half, thick, half * 2);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+
 function drawTireTrackShape(ctx, shape) {
   if (!shape || !Array.isArray(shape.points) || shape.points.length === 0) return;
   if (shape.railStyle === 'guardrail') { drawSceneGuardrailShape(ctx, shape); return; }
   if (shape.railStyle === 'ditch') { drawSceneDitchShape(ctx, shape); return; }
   if (shape.railStyle === 'scuff') { drawSceneScuffShape(ctx, shape); return; }
+  if (shape.railStyle === 'rumble') { drawSceneRumbleShape(ctx, shape); return; }
   const spacing = getTireTrackSpacing(shape);
   const leftTrack = getOffsetFreehandPoints(shape.points, -spacing / 2);
   const rightTrack = getOffsetFreehandPoints(shape.points, spacing / 2);

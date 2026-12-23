@@ -287,6 +287,7 @@ function makeSceneSymbolStraightSample(shape, maxLength) {
     const sample = Object.assign({}, shape);
     delete sample.curveSource;
     delete sample.sizeScale;   // bảng ký hiệu luôn dùng cỡ chuẩn
+    if (sample.railStyle === 'rumble') sample.sizeScale = 0.5;   // cỡ chuẩn quá cao so với ô ký hiệu
     sample.points = [];
     const steps = 10;
     for (let i = 0; i <= steps; i++) sample.points.push({ x: -half + (2 * half * i) / steps, y: 0 });

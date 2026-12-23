@@ -25,7 +25,7 @@ const LEGACY_TOOLS = [
   'line', 'dashed_line', 'direction_label',
   'geo_circle', 'geo_rect', 'geo_triangle', 'geo_round_triangle', 'sign_circle_post', 'sign_triangle_post',
   'car', 'truck', 'container', 'bike', 'fallen_bike', 'person', 'xmark', 'rect', 'house', 'goods_display', 'goods_damaged', 'parts_debris',
-  'crosswalk', 'tire_track', 'guardrail', 'traffic_light', 'median', 'median_blocks', 'toll_station', 'bridge',
+  'crosswalk', 'speed_bump', 'tire_track', 'guardrail', 'traffic_light', 'median', 'median_blocks', 'toll_station', 'bridge',
   'utility_pole', 'road_boundary_marker', 'pothole', 'tree', 'median_tree', 'rice_field', 'forest', 'rock_field', 'hill',
   // Thêm sau đợt chia nhóm:
   'bus', 'pickup', 'ambulance', 'tow_truck', 'bicycle',
