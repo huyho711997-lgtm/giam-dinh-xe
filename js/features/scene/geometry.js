@@ -566,7 +566,7 @@ function setupDrawingToolListeners() {
   // event instead of the real release position.
   const hasActiveSceneGesture = () => (
     isDrawing || isDraggingShape || isRotatingShape ||
-    isDraggingCurveControl || isDraggingCurveStart || isDraggingCurveEnd ||
+    isDraggingCurveControl || isDraggingCurveStart || isDraggingCurveEnd || isDraggingBandWidth ||
     isResizingLinearStart || isResizingLinearEnd || isResizingInfraBand || isResizingNumberNote || isResizingVehicle ||
     !!roadIntersectionResizeState || !!sceneGroupResizeState || !!sceneMarqueeState
   );
@@ -1007,6 +1007,36 @@ function getSceneCurvedBandHalf(shape) {
 // Rãnh cong, vết chà và gờ giảm tốc: dải chạy theo đường cong, chỉnh được độ rộng.
 function isSceneResizableBandShape(shape) {
   return !!shape && shape.type === 'tire_track' && (shape.railStyle === 'ditch' || shape.railStyle === 'scuff' || shape.railStyle === 'rumble');
+}
+
+
+// Chấm kéo độ rộng: hai bên điểm đầu của dải, cách mép một khoảng để không đè lên chấm đầu/cuối.
+const SCENE_BAND_HANDLE_GAP = 14;
+
+function getSceneBandWidthHandles(shape) {
+  if (!isSceneResizableBandShape(shape) || !Array.isArray(shape.points)) return [];
+  const a = shape.points[0];
+  const b = a && shape.points.find(p => Math.hypot(p.x - a.x, p.y - a.y) >= 1);
+  if (!b) return [];
+  const angle = Math.atan2(b.y - a.y, b.x - a.x);
+  const off = getSceneCurvedBandHalf(shape) + SCENE_BAND_HANDLE_GAP;
+  return [-1, 1].map(side => ({ x: a.x - Math.sin(angle) * off * side, y: a.y + Math.cos(angle) * off * side, angle }));
+}
+
+
+// Kéo chấm độ rộng: chỉ lấy khoảng cách vuông góc với đường, nên trượt tay dọc đường không làm đổi cỡ.
+function resizeSceneBandFromPointer(shape, px, py) {
+  const handles = getSceneBandWidthHandles(shape);
+  if (!handles.length) return false;
+  const a = shape.points[0];
+  const angle = handles[0].angle;
+  const distance = Math.abs((py - a.y) * Math.cos(angle) - (px - a.x) * Math.sin(angle));
+  const base = getSceneCurvedBandHalf(Object.assign({}, shape, { sizeScale: 1 }));
+  // Làm tròn 1% để sai số dấu phẩy động không bị tính là một lần đổi cỡ.
+  const next = Math.round(Math.max(0.5, Math.min(3, (distance - SCENE_BAND_HANDLE_GAP) / base)) * 100) / 100;
+  if (!Number.isFinite(next) || next === (shape.sizeScale || 1)) return false;
+  shape.sizeScale = next;
+  return true;
 }
 
 

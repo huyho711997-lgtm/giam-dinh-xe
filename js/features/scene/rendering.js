@@ -356,6 +356,19 @@ function drawShapeSelectionBox(ctx, shape) {
     ].forEach(point => drawSceneSelectionHandle(ctx, point.x, point.y, { size: 10, shape: 'circle', fill: '#93c5fd', stroke: '#1d4ed8' }));
     drawSceneSelectionHandle(ctx, source.cx, source.cy, { size: 13, shape: 'circle', fill: '#f4cf85' });
 
+    // Hai chấm xanh lá ở đầu dải: kéo ra/vào để chỉnh độ rộng.
+    const widthHandles = getSceneBandWidthHandles(shape);
+    if (widthHandles.length) {
+      ctx.beginPath();
+      ctx.strokeStyle = '#16a34a';
+      ctx.setLineDash([3, 3]);
+      ctx.moveTo(widthHandles[0].x, widthHandles[0].y);
+      ctx.lineTo(widthHandles[1].x, widthHandles[1].y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      widthHandles.forEach(point => drawSceneSelectionHandle(ctx, point.x, point.y, { size: 12, shape: 'circle', fill: '#86efac', stroke: '#15803d' }));
+    }
+
     if (rotPos) {
       ctx.beginPath();
       ctx.strokeStyle = '#d8b46d';
@@ -815,7 +828,7 @@ function updateSelectionBadge() {
     btnIncreaseSize.title = shape.type === 'road_edge' ? 'Tăng độ cao lề đường 10%' : sizeLabelEl && sizeLabelEl.textContent === 'Độ rộng' ? 'Nới rộng 10%' : 'Phóng to 10%';
   }
   if (resizeHint && typeof isSceneResizableBandShape === 'function' && isSceneResizableBandShape(shape)) {
-    resizeHint.textContent = 'Nút −/+: chỉnh độ rộng • Chấm giữa: uốn cong • Chấm đầu/cuối: đổi chiều dài';
+    resizeHint.textContent = 'Chấm xanh lá hoặc nút −/+: chỉnh độ rộng • Chấm giữa: uốn cong • Chấm đầu/cuối: đổi chiều dài';
   }
   const layerTextEl = document.getElementById('selectedShapeLayerText');
   if (layerTextEl) {

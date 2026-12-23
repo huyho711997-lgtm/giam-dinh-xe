@@ -76,6 +76,8 @@ let isDraggingCurveStart = false;
 
 let isDraggingCurveEnd = false;
 
+let isDraggingBandWidth = false;
+
 let isResizingLinearStart = false;
 
 let isResizingLinearEnd = false;

@@ -159,3 +159,19 @@ test('Gờ giảm tốc: thanh ngang cách đều, bám đường, dài hơn th�
   assert.match(source, /speed_bump: '<svg/);
   assert.match(source, /id: 'speed_bump', name:/);
 });
+
+test('Chấm kéo độ rộng: hai bên đầu dải, kéo vuông góc mới đổi cỡ, kẹp 50–300%', () => {
+  const shape = run("makeCurvedTireTrackShape(100, 100, 300, 100, '#111', 1.5, 'rumble')");
+  context.__shape = shape;
+  assert.deepEqual(plain(run('getSceneBandWidthHandles(__shape)')).map(h => [Math.round(h.x), Math.round(h.y)]), [[100, 56], [100, 144]]);
+  assert.equal(run('resizeSceneBandFromPointer(__shape, 100, 174)'), true);   // 74 - 14 = 60 = 2 × 30
+  assert.equal(shape.sizeScale, 2);
+  assert.equal(run('resizeSceneBandFromPointer(__shape, 180, 174)'), false);  // trượt dọc đường: giữ nguyên
+  run('resizeSceneBandFromPointer(__shape, 100, 100)');
+  assert.equal(shape.sizeScale, 0.5);
+  run('resizeSceneBandFromPointer(__shape, 100, 900)');
+  assert.equal(shape.sizeScale, 3);
+  for (const style of ["'guardrail'", 'undefined']) {
+    assert.equal(run(`getSceneBandWidthHandles(makeCurvedTireTrackShape(0,0,100,0,'#111',1.5,${style})).length`), 0);
+  }
+});

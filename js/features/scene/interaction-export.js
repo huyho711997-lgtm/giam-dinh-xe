@@ -1828,7 +1828,7 @@ async function clearDrawingCanvas() {
 function cancelSceneCanvasInteraction() {
   const hadSelection = getSelectedShapes().length > 0;
   const hadActiveAction = currentDrawTool !== 'select' || isDrawing || isDraggingShape || isRotatingShape ||
-    isDraggingCurveControl || isDraggingCurveStart || isDraggingCurveEnd ||
+    isDraggingCurveControl || isDraggingCurveStart || isDraggingCurveEnd || isDraggingBandWidth ||
     isResizingLinearStart || isResizingLinearEnd || isResizingInfraBand ||
     isResizingNumberNote || isResizingVehicle || !!roadIntersectionResizeState || !!sceneGroupResizeState || !!sceneMarqueeState || !!curvePendingStart || !!tireTrackPendingStart;
 
@@ -1859,6 +1859,7 @@ function cancelSceneCanvasInteraction() {
   isDraggingCurveControl = false;
   isDraggingCurveStart = false;
   isDraggingCurveEnd = false;
+  isDraggingBandWidth = false;
   isResizingLinearStart = false;
   isResizingLinearEnd = false;
   isResizingInfraBand = false;

@@ -456,6 +456,14 @@ function onCanvasMouseDown(e) {
       const activeShape = sceneShapes.find(s => s.id === selectedShapeIds[0]);
       const curveHandleSource = isCurvedTireTrack(activeShape) ? activeShape.curveSource : activeShape;
       const hasCurveHandles = activeShape && (activeShape.type === 'curve' || activeShape.type === 'curve_dashed' || isCurvedTireTrack(activeShape));
+      // Chấm xanh lá: kéo để chỉnh độ rộng gờ giảm tốc / rãnh / vết chà.
+      if (getSceneBandWidthHandles(activeShape).some(h => Math.hypot(pos.x - h.x, pos.y - h.y) <= getSceneHandleSize(12))) {
+        isDraggingBandWidth = true;
+        hasResizedDuringDrag = false;
+        sceneCanvas.style.cursor = 'grabbing';
+        e.preventDefault();
+        return;
+      }
       if (hasCurveHandles && curveHandleSource) {
         if (Math.hypot(pos.x - curveHandleSource.cx, pos.y - curveHandleSource.cy) <= 15) {
           isDraggingCurveControl = true;
@@ -840,6 +848,14 @@ function onCanvasMouseMove(e) {
       const isTrackCurve = isCurvedTireTrack(activeShape);
       if (activeShape && (activeShape.type === 'curve' || activeShape.type === 'curve_dashed' || isTrackCurve)) {
         const curveTarget = isTrackCurve ? activeShape.curveSource : activeShape;
+        if (isDraggingBandWidth) {
+          if (resizeSceneBandFromPointer(activeShape, pos.x, pos.y)) {
+            hasResizedDuringDrag = true;
+            updateSelectionBadge();
+            redrawSceneCanvas(true);
+          }
+          return;
+        }
         if (isDraggingCurveControl) {
           curveTarget.cx = pos.x;
           curveTarget.cy = pos.y;
@@ -949,6 +965,10 @@ function onCanvasMouseMove(e) {
         }
         if (activeShape.type === 'curve' || activeShape.type === 'curve_dashed' || isCurvedTireTrack(activeShape)) {
           const curveHoverSource = isCurvedTireTrack(activeShape) ? activeShape.curveSource : activeShape;
+          if (getSceneBandWidthHandles(activeShape).some(h => Math.hypot(pos.x - h.x, pos.y - h.y) <= getSceneHandleSize(12))) {
+            sceneCanvas.style.cursor = 'grab';
+            return;
+          }
           if (Math.hypot(pos.x - curveHoverSource.cx, pos.y - curveHoverSource.cy) <= 15) {
             sceneCanvas.style.cursor = 'pointer';
             return;
@@ -1277,6 +1297,16 @@ function onCanvasMouseUp(e) {
       vehicleResizeHandle = null;
       infraResizeSide = 1;
       resizeOriginalShapeData = null;
+      if (hasResizedDuringDrag) saveDrawingState();
+      hasResizedDuringDrag = false;
+      sceneCanvas.style.cursor = 'default';
+      updateSelectionBadge();
+      redrawSceneCanvas(true);
+      return;
+    }
+
+    if (isDraggingBandWidth) {
+      isDraggingBandWidth = false;
       if (hasResizedDuringDrag) saveDrawingState();
       hasResizedDuringDrag = false;
       sceneCanvas.style.cursor = 'default';
