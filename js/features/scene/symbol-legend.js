@@ -315,6 +315,7 @@ function makeSceneSymbolUprightSample(shape) {
   const upright = SCENE_SYMBOL_LEGEND_UPRIGHT_TYPES.indexOf(shape.type) !== -1;
   const sample = Object.assign({}, shape);
   sample.angle = upright ? Math.PI / 2 : 0;
+  if (sample.type === 'spilled_logs') { sample.objectW = 46; sample.objectH = 26; delete sample.areaShape; delete sample.areaOutline; delete sample.areaLabel; }   // thu nhỏ cả đống sẽ thành chấm li ti
   if (sample.mirrored) sample.mirrored = false;   // bảng ký hiệu: bánh xe luôn ở phía dưới
   return { shape: sample, upright };
 }

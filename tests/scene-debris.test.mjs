@@ -33,7 +33,7 @@ test('đăng ký công cụ Mảnh vỡ phụ tùng', () => {
   const runtime = read('runtime.js');
   assert.match(runtime, /id: 'parts_debris', name: 'Mảnh vỡ phụ tùng'/);
   assert.match(runtime, /\n  parts_debris: '<svg/);
-  assert.match(read('scene-editor-ui.js'), /'goods_damaged', 'parts_debris'\]/);
+  assert.match(read('scene-editor-ui.js'), /'goods_damaged', 'parts_debris'/);
   for (const page of ['../index.html', '../so-do-hien-truong.html']) {
     assert.match(fs.readFileSync(new URL(page, import.meta.url), 'utf8'), /scene\/debris-assets\.js\?v=/, page);
   }

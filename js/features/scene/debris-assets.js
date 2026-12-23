@@ -141,3 +141,79 @@ function drawSceneDebris(ctx, x, y, color, width, w, h, shapeData) {
   });
   drawSceneryAreaLabel(ctx, label, color, width, shapeData);
 }
+
+
+// ---- Gỗ đổ ra đường (spilled_logs) ----
+// Gỗ tròn chở trên xe đổ xuống: các khúc nằm ngổn ngang, đại thể theo chiều kéo, dày ở giữa và văng lẻ ra ngoài.
+// Kéo vùng rộng hơn thì thêm khúc gỗ. Vị trí sinh ngẫu nhiên nhưng cố định theo id nên không nhảy khi vẽ lại/in.
+function isSceneLogsType(type) {
+  return type === 'spilled_logs';
+}
+
+
+// Một khúc gỗ nhìn từ trên: thân dài nền trắng (che khúc nằm dưới), đầu cắt hình bầu dục có vòng năm, một nét vỏ.
+function drawSceneLog(ctx, cx, cy, length, thick, angle, color, lineWidth, barkShift) {
+  const half = length / 2, r = thick / 2, endR = Math.max(1, r * 0.55);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = '#ffffff';
+  ctx.lineWidth = lineWidth;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-half, -r);
+  ctx.lineTo(half, -r);
+  ctx.ellipse(half, 0, endR, r, 0, -Math.PI / 2, Math.PI / 2);
+  ctx.lineTo(-half, r);
+  ctx.ellipse(-half, 0, endR, r, 0, Math.PI / 2, Math.PI * 1.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Mặt cắt ở đầu khúc: nét bầu dục đủ vòng + lõi.
+  ctx.beginPath();
+  ctx.ellipse(half, 0, endR, r, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(half, 0, endR * 0.4, r * 0.4, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // Vân vỏ.
+  ctx.globalAlpha = 0.55;
+  ctx.beginPath();
+  ctx.moveTo(-half * 0.72, r * barkShift);
+  ctx.lineTo(half * 0.28, r * barkShift);
+  ctx.stroke();
+  ctx.restore();
+}
+
+
+function drawSceneSpilledLogs(ctx, x, y, color, width, w, h, shapeData) {
+  const left = x - w / 2, top = y - h / 2;
+  const area = getSceneTerrainPolygon(shapeData, left, top, w, h);
+  const rand = makeSceneTerrainRandom(shapeData && shapeData.id);
+  const lineWidth = Math.max(0.7, width * 0.6);
+  const minSide = Math.min(w, h);
+  const length = Math.max(20, Math.min(46, minSide * 0.62));
+  const thick = Math.max(4.5, length * 0.17);
+  const count = Math.max(4, Math.min(70, Math.round((w * h) / (length * thick * 2.6))));
+
+  const logs = [];
+  for (let i = 0, tries = 0; logs.length < count && tries < count * 8; i++, tries++) {
+    // Trung bình hai số ngẫu nhiên → dồn về giữa vùng như đống gỗ vừa trút xuống.
+    const px = (rand(i + 1, 3) + rand(i + 1, 5) * 0.3) / 1.3;
+    const py = (rand(i + 1, 7) + rand(i + 1, 11) * 0.3) / 1.3;
+    const crosswise = rand(i + 1, 13) < 0.18;
+    const angle = (rand(i + 1, 17) - 0.5) * (crosswise ? 2.6 : 0.9);
+    const len = length * (0.75 + rand(i + 1, 19) * 0.45);
+    const hx = Math.abs(Math.cos(angle)) * len / 2 + Math.abs(Math.sin(angle)) * thick / 2;
+    const hy = Math.abs(Math.sin(angle)) * len / 2 + Math.abs(Math.cos(angle)) * thick / 2;
+    const cx = w > hx * 2 ? left + hx + px * (w - hx * 2) : x;
+    const cy = h > hy * 2 ? top + hy + py * (h - hy * 2) : y;
+    if (area.custom && !scenePointInPolygon(cx, cy, area.poly)) continue;
+    logs.push({ cx, cy, len, angle, bark: (rand(i + 1, 23) - 0.5) * 0.8 });
+  }
+  logs.forEach(log => drawSceneLog(ctx, log.cx, log.cy, log.len, thick, log.angle, color, lineWidth, log.bark));
+
+  const customText = shapeData && String(shapeData.areaLabel || '').trim();
+  if (customText) drawSceneryAreaLabel(ctx, getSceneryAreaLabelLayout(ctx, customText, x, y, w, h), color, width, shapeData);
+}

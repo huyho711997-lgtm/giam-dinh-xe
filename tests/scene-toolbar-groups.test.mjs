@@ -32,7 +32,7 @@ const LEGACY_TOOLS = [
   'sign_square_post', 'sign_rect_post', 'sign_octagon_post',
   'road_arrow_straight', 'road_arrow_left', 'road_arrow_right', 'road_arrow_uturn', 'traffic_island', 'roundabout',
   'railway', 'rail_barrier', 'sidewalk', 'ditch', 'culvert', 'north_arrow', 'scale_bar',
-  'ditch_curve', 'scuff_mark', 'truck_overturned'
+  'ditch_curve', 'scuff_mark', 'truck_overturned', 'spilled_logs'
 ];
 
 test('mỗi công cụ thuộc đúng một nhóm và không mất công cụ nào sau khi chia lại', () => {
