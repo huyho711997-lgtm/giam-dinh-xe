@@ -106,17 +106,27 @@ function syncCurvedTireTrackPoints(shape) {
 }
 
 
-// Hai công cụ dùng chung cơ chế "nhấp điểm đầu → nhấp điểm cuối → kéo chấm giữa để uốn":
-// vệt bánh xe và hộ lan tôn sóng (hộ lan là shape tire_track có railStyle = 'guardrail').
+// Bốn công cụ dùng chung cơ chế "nhấp điểm đầu → nhấp điểm cuối → kéo chấm giữa để uốn":
+// vệt bánh xe, hộ lan tôn sóng, rãnh thoát nước cong và vết chà mặt đường. Ba loại sau là shape tire_track
+// có railStyle = 'guardrail' | 'ditch' | 'scuff'.
+const SCENE_CURVED_RAIL_TOOL_STYLES = { guardrail: 'guardrail', ditch_curve: 'ditch', scuff_mark: 'scuff' };
+
+
+function getSceneRailStyleForTool(tool) {
+  return Object.prototype.hasOwnProperty.call(SCENE_CURVED_RAIL_TOOL_STYLES, tool) ? SCENE_CURVED_RAIL_TOOL_STYLES[tool] : undefined;
+}
+
+
 function isTireTrackTool(tool) {
-  return tool === 'tire_track' || tool === 'guardrail';
+  return tool === 'tire_track' || getSceneRailStyleForTool(tool) !== undefined;
 }
 
 
 function makeCurvedTireTrackShape(x1, y1, x2, y2, color, width, railStyle) {
-  const isGuardrail = railStyle === 'guardrail';
-  // Hộ lan mặc định thẳng (điểm điều khiển nằm giữa đoạn); người dùng kéo chấm giữa hoặc bấm "Cong +" để uốn.
-  const control = isGuardrail
+  const style = (railStyle === 'guardrail' || railStyle === 'ditch' || railStyle === 'scuff') ? railStyle : undefined;
+  // Hộ lan và rãnh mặc định thẳng (điểm điều khiển nằm giữa đoạn); người dùng kéo chấm giữa hoặc bấm "Cong +" để uốn.
+  const startsStraight = style === 'guardrail' || style === 'ditch';
+  const control = startsStraight
     ? { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }
     : getTireTrackCurveControl(x1, y1, x2, y2);
   const shape = {
@@ -135,7 +145,9 @@ function makeCurvedTireTrackShape(x1, y1, x2, y2, color, width, railStyle) {
       y2: y2
     }
   };
-  if (isGuardrail) shape.railStyle = 'guardrail';
+  if (style) shape.railStyle = style;
+  // Hạt giống cố định theo điểm đầu để hình vết chà ổn định khi xem trước và khi vẽ lại.
+  if (style === 'scuff') shape.scuffSeed = ((Math.round(x1) * 73856093) ^ (Math.round(y1) * 19349663)) >>> 0;
   return shape;
 }
 
@@ -144,7 +156,7 @@ function completeTireTrackCurveCreation(endX, endY) {
   if (!tireTrackPendingStart) return;
   const color = document.getElementById('drawColorPicker').value;
   const width = parseFloat(document.getElementById('drawStrokeWidth').value);
-  const isGuardrail = currentDrawTool === 'guardrail';
+  const railStyle = getSceneRailStyleForTool(currentDrawTool);
   const newShape = makeCurvedTireTrackShape(
     tireTrackPendingStart.x,
     tireTrackPendingStart.y,
@@ -152,7 +164,7 @@ function completeTireTrackCurveCreation(endX, endY) {
     endY,
     color,
     width,
-    isGuardrail ? 'guardrail' : undefined
+    railStyle
   );
   sceneShapes.push(newShape);
   setSelectedShapes([newShape.id]);
@@ -162,9 +174,13 @@ function completeTireTrackCurveCreation(endX, endY) {
   updateSelectionBadge();
   redrawSceneCanvas(true);
   if (typeof showToast === 'function') {
-    showToast(isGuardrail
+    showToast(railStyle === 'guardrail'
       ? 'Đã tạo hộ lan. Kéo chấm vàng ở giữa để uốn cong theo đường'
-      : 'Đã tạo vệt bánh xe cong từ điểm đầu đến điểm cuối', 'success');
+      : railStyle === 'ditch'
+        ? 'Đã tạo rãnh thoát nước. Kéo chấm vàng ở giữa để uốn cong theo đường'
+        : railStyle === 'scuff'
+          ? 'Đã tạo vết chà mặt đường. Kéo chấm vàng ở giữa để uốn cong theo vết'
+          : 'Đã tạo vệt bánh xe cong từ điểm đầu đến điểm cuối', 'success');
   }
 }
 
@@ -586,9 +602,8 @@ function onCanvasMouseDown(e) {
       tireTrackPendingStart = point;
       redrawSceneCanvas(false);
       if (typeof showToast === 'function') {
-        showToast(currentDrawTool === 'guardrail'
-          ? 'Đã chọn điểm đầu hộ lan. Hãy nhấp điểm cuối'
-          : 'Đã chọn điểm đầu vệt bánh xe. Hãy nhấp điểm cuối', 'info');
+        const toolNames = { guardrail: 'hộ lan', ditch_curve: 'rãnh thoát nước', scuff_mark: 'vết chà' };
+        showToast('Đã chọn điểm đầu ' + (toolNames[currentDrawTool] || 'vệt bánh xe') + '. Hãy nhấp điểm cuối', 'info');
       }
     } else if (Math.hypot(point.x - tireTrackPendingStart.x, point.y - tireTrackPendingStart.y) > 8) {
       completeTireTrackCurveCreation(point.x, point.y);
@@ -976,7 +991,7 @@ function onCanvasMouseMove(e) {
           hoverY,
           color,
           width,
-          currentDrawTool === 'guardrail' ? 'guardrail' : undefined
+          getSceneRailStyleForTool(currentDrawTool)
         );
         drawTireTrackShape(sceneCtx, previewShape);
       }

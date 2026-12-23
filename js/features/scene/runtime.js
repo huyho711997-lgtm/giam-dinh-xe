@@ -176,6 +176,9 @@ const TOOL_ICONS_MAP = {
   railway: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="9" x2="22" y2="9"></line><line x1="2" y1="15" x2="22" y2="15"></line><path d="M5 7v10M9 7v10M13 7v10M17 7v10M21 7v10"></path></svg>',
   rail_barrier: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="5" height="8" rx="1"></rect><rect x="7" y="10.5" width="15" height="3"></rect><path d="M11 10.5v3M15 10.5v3M19 10.5v3"></path></svg>',
   sidewalk: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="8" x2="22" y2="8"></line><line x1="2" y1="16" x2="22" y2="16"></line><path d="M7 8v8M12 8v8M17 8v8"></path></svg>',
+  ditch_curve: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8c6-1 13-4 20-4"></path><path d="M2 20c6-1 13-4 20-4"></path><path d="M3 14c2-2.4 3.4 1.2 5.4-1s3.6 1 5.6-1.2 3.4.4 4.6-1.4 2-1 3.4-2" stroke-width="1.3"></path></svg>',
+  scuff_mark: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19c5-1 9-4 12-9" stroke-dasharray="5 2.5"></path><path d="M7 21c5-1 10-5 13-11" stroke-dasharray="3 2 6 2.5"></path><path d="M11 21c4-1 8-4 10-8" stroke-dasharray="4 3"></path><path d="M5 15c3-1 6-3 8-6" stroke-dasharray="2.5 2.5" stroke-width="1.3"></path></svg>',
+  truck_overturned: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9.5" width="13" height="9" rx="1"></rect><rect x="16.5" y="10.5" width="5.5" height="7" rx="1"></rect><line x1="6" y1="9.5" x2="6" y2="18.5" stroke-width="1.2"></line><rect x="3.4" y="4.8" width="3.4" height="4.7" rx=".8" fill="currentColor"></rect><rect x="10.6" y="4.8" width="3.4" height="4.7" rx=".8" fill="currentColor"></rect><path d="M17.5 7.5a3.6 3.6 0 0 1 4-1.6"></path><path d="M20.4 4.4l1.3 1.6-2 .7"></path></svg>',
   ditch: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="7" x2="22" y2="7"></line><line x1="2" y1="17" x2="22" y2="17"></line><path d="M2 12c3-3 5 3 8 0s5 3 8 0 3-1.5 4 0"></path></svg>',
   culvert: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="4" y2="18"></line><line x1="20" y1="6" x2="20" y2="18"></line><line x1="4" y1="8.5" x2="20" y2="8.5" stroke-dasharray="3 2"></line><line x1="4" y1="15.5" x2="20" y2="15.5" stroke-dasharray="3 2"></line></svg>',
   north_arrow: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="12" r="7"></circle><path d="M17 12L6 7l4 5-4 5z" fill="currentColor" fill-opacity=".25"></path><path d="M20 9v6M20 9l2 3" stroke-width="1.4"></path></svg>',
@@ -297,7 +300,8 @@ const TOOL_GROUPS_CONFIG = {
       { id: 'container', name: 'Xe container', desc: 'Đầu kéo và thùng container nhìn từ trên' },
       { id: 'bus', name: 'Xe khách / buýt', desc: 'Thân dài có dãy cửa sổ; kéo dọc theo chiều xe' },
       { id: 'ambulance', name: 'Xe cứu thương', desc: 'Xe van có dấu thập ở khoang cứu thương' },
-      { id: 'tow_truck', name: 'Xe cứu hộ', desc: 'Sàn nâng chở xe có ray và mặt dốc phía sau' }
+      { id: 'tow_truck', name: 'Xe cứu hộ', desc: 'Sàn nâng chở xe có ray và mặt dốc phía sau' },
+      { id: 'truck_overturned', name: 'Xe tải bị lật', desc: 'Xe tải lật nghiêng: bánh xe chổng một bên, có mũi tên lật; kéo theo chiều xe' }
     ]
   },
   two_wheel: {
@@ -318,6 +322,7 @@ const TOOL_GROUPS_CONFIG = {
     tools: [
       { id: 'xmark', name: 'Điểm va chạm (X)', desc: 'Vị trí va chạm, xung đột' },
       { id: 'tire_track', name: 'Vệt bánh xe cong', desc: 'Nhấp điểm đầu, xem trước đường cong rồi nhấp điểm cuối' },
+      { id: 'scuff_mark', name: 'Vết chà mặt đường', desc: 'Dải vết cày xước do thùng xe, phụ tùng trượt trên mặt đường; nhấp điểm đầu, điểm cuối rồi kéo chấm giữa để uốn' },
       { id: 'goods_damaged', name: 'Hàng hóa đổ vỡ', desc: 'Vùng gạch chéo có hàng đổ nghiêng, mảnh vỡ; dùng cho tài sản bị thiệt hại' },
       { id: 'parts_debris', name: 'Mảnh vỡ phụ tùng', desc: 'Kéo vùng rơi vãi: rải mảnh nhựa, kính, ốp cản, vỡ đèn; kéo rộng để thêm mảnh' },
       { id: 'pothole', name: 'Ổ gà', desc: 'Hố mặt đường bất quy tắc có các vết nứt xung quanh' }
@@ -352,7 +357,8 @@ const TOOL_GROUPS_CONFIG = {
     tools: [
       { id: 'road_edge', name: 'Lề đường', desc: 'Hai mép song song có vạch nối, dùng thể hiện lề hoặc bó vỉa' },
       { id: 'sidewalk', name: 'Vỉa hè', desc: 'Hai bó vỉa và mạch gạch lát; kéo dọc theo vỉa hè' },
-      { id: 'ditch', name: 'Mương thoát nước', desc: 'Hai bờ mương và đường nước lượn sóng' },
+      { id: 'ditch', name: 'Mương thoát nước', desc: 'Hai bờ mương và đường nước lượn sóng (đoạn thẳng, kéo theo tuyến)' },
+      { id: 'ditch_curve', name: 'Rãnh thoát nước cong', desc: 'Nhấp điểm đầu, điểm cuối rồi kéo chấm giữa để uốn cong theo đường' },
       { id: 'culvert', name: 'Cống ngang đường', desc: 'Ống nét đứt dưới mặt đường, hai đầu có tường đầu cống' }
     ]
   },

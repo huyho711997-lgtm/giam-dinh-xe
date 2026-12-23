@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+// Rãnh thoát nước cong, vết chà mặt đường và xe tải bị lật trên sơ đồ hiện trường.
+const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const context = vm.createContext({ Math, Number, Array, JSON, String, Object, console, genShapeId: (() => { let n = 0; return () => 'id' + (++n); })() });
+for (const file of ['geometry.js', 'objects.js', 'rendering.js', 'vehicle-assets.js'].map(f => 'js/features/scene/' + f)) {
+  vm.runInContext(read(file), context, { filename: file });
+}
+const run = code => vm.runInContext(code, context);
+const plain = value => JSON.parse(JSON.stringify(value));
+
+function recordingCtx() {
+  const calls = [];
+  return new Proxy({}, {
+    get: (_, name) => name === 'calls' ? calls : (...args) => { calls.push([String(name), ...args]); },
+    set: (_, name, value) => { calls.push(['set:' + String(name), value]); return true; }
+  });
+}
+
+test('Công cụ rãnh cong và vết chà dùng chung cơ chế nhấp đầu–nhấp cuối', () => {
+  for (const tool of ['ditch_curve', 'scuff_mark', 'guardrail', 'tire_track']) assert.equal(run(`isTireTrackTool('${tool}')`), true, tool);
+  for (const other of ['ditch', 'pen', 'curve', 'select']) assert.equal(run(`isTireTrackTool('${other}')`), false, other);
+  assert.equal(run("getSceneRailStyleForTool('ditch_curve')"), 'ditch');
+  assert.equal(run("getSceneRailStyleForTool('scuff_mark')"), 'scuff');
+  assert.equal(run("getSceneRailStyleForTool('tire_track')"), undefined);
+});
+
+test('Rãnh mới vẽ thẳng và có tay nắm uốn cong; vết chà cong sẵn và có hạt giống ổn định', () => {
+  const ditch = plain(run("makeCurvedTireTrackShape(100, 100, 300, 100, '#111', 2, 'ditch')"));
+  assert.equal(ditch.railStyle, 'ditch');
+  assert.deepEqual([ditch.curveSource.cx, ditch.curveSource.cy], [200, 100]);
+  assert.equal(run('isCurvedTireTrack(' + JSON.stringify(ditch) + ')'), true);
+  const a = plain(run("makeCurvedTireTrackShape(100, 100, 300, 160, '#111', 2, 'scuff')"));
+  const b = plain(run("makeCurvedTireTrackShape(100, 100, 420, 90, '#111', 2, 'scuff')"));
+  assert.equal(a.railStyle, 'scuff');
+  assert.notEqual(a.curveSource.cy, (100 + 160) / 2);
+  assert.equal(a.scuffSeed, b.scuffSeed); // cùng điểm đầu → cùng hạt giống (xem trước không nhấp nháy)
+  assert.equal(plain(run("makeCurvedTireTrackShape(100, 100, 300, 100, '#111', 2, 'bogus')")).railStyle, undefined);
+});
+
+test('Tên hiển thị và nhãn chú giải của các ký hiệu mới', () => {
+  assert.equal(run("getShapeDisplayName({type:'tire_track',railStyle:'ditch'})"), 'Rãnh thoát nước cong');
+  assert.equal(run("getShapeDisplayName({type:'tire_track',railStyle:'scuff'})"), 'Vết chà mặt đường');
+  assert.equal(run("getShapeDisplayName({type:'truck_overturned'})"), 'Xe tải bị lật');
+});
+
+test('Vẽ rãnh cong: hai bờ + đường nước lượn sóng, không có nền tô và bóng đổ của vệt bánh xe', () => {
+  const shape = run("makeCurvedTireTrackShape(100, 100, 400, 120, '#111', 2, 'ditch')");
+  const ctx = recordingCtx(); context.__ctx = ctx; context.__shape = shape;
+  run('drawTireTrackShape(__ctx, __shape)');
+  assert.equal(ctx.calls.filter(c => c[0] === 'stroke').length, 3); // bờ trái, bờ phải, đường nước
+  assert(!ctx.calls.some(c => c[0] === 'set:shadowBlur'));
+});
+
+test('Vẽ vết chà: nhiều nét đứt gãy, và vẽ lại cho đúng cùng một hình (xác định theo hạt giống)', () => {
+  const shape = run("makeCurvedTireTrackShape(100, 100, 400, 120, '#111', 2, 'scuff')");
+  const draw = () => { const ctx = recordingCtx(); context.__ctx = ctx; context.__shape = shape; run('drawTireTrackShape(__ctx, __shape)'); return ctx.calls; };
+  const first = draw();
+  assert(first.filter(c => c[0] === 'stroke').length >= 12);
+  assert.deepEqual(first, draw());
+  const other = run("makeCurvedTireTrackShape(100, 100, 400, 120, '#111', 2, 'scuff')");
+  other.scuffSeed = shape.scuffSeed + 12345;
+  const ctx2 = recordingCtx(); context.__ctx = ctx2; context.__shape = other; run('drawTireTrackShape(__ctx, __shape)');
+  assert.notDeepEqual(first, ctx2.calls);
+});
+
+test('Vùng chọn / khung bao của rãnh và vết chà rộng hơn vệt bánh xe', () => {
+  const track = plain(run("makeCurvedTireTrackShape(0, 0, 200, 0, '#111', 1.5)"));
+  const ditch = plain(run("makeCurvedTireTrackShape(0, 0, 200, 0, '#111', 1.5, 'ditch')"));
+  assert(run('getSceneTrackBandPad(' + JSON.stringify(ditch) + ', 12)') > run('getSceneTrackBandPad(' + JSON.stringify(track) + ', 12)'));
+});
+
+test('Xe tải bị lật: khai báo như xe cảnh quan, đổi nét liền/đứt, vẽ bánh xe chổng lên và mũi tên cuộn', () => {
+  assert.equal(run("isSceneVehicleType('truck_overturned')"), true);
+  assert.equal(run("isSceneDashableVehicleType('truck_overturned')"), true);
+  const spec = plain(run("getSceneVehicleSpec('truck_overturned')"));
+  assert.equal(spec.name, 'Xe tải bị lật');
+  assert(spec.resizeMin < spec.minLength);
+  const ctx = recordingCtx(); context.__ctx = ctx;
+  run("drawSceneVehicle(__ctx, 'truck_overturned', 0, 0, '#000', 1.5, 130, 65, {})");
+  const names = ctx.calls.map(c => c[0]);
+  assert(names.includes('arc'));                                   // mũi tên cuộn
+  assert(names.filter(n => n === 'fill').length >= 4);             // 3 bánh xe + đầu mũi tên
+  assert(names.filter(n => n === 'strokeRect').length >= 2);       // thùng hàng + cabin
+  const dashed = recordingCtx(); context.__ctx = dashed;
+  run("drawSceneVehicle(__ctx, 'truck_overturned', 0, 0, '#000', 1.5, 130, 65, {dashed:true})");
+  assert(dashed.calls.some(c => c[0] === 'setLineDash' && c[1].length > 0));
+});
+
+test('Ba công cụ mới có trong thanh công cụ kèm biểu tượng', () => {
+  const source = read('js/features/scene/runtime.js');
+  for (const id of ['ditch_curve', 'scuff_mark', 'truck_overturned']) {
+    assert.match(source, new RegExp(`${id}: '<svg`), `icon ${id}`);
+    assert.match(source, new RegExp(`id: '${id}', name:`), `tool ${id}`);
+  }
+});

@@ -991,9 +991,166 @@ function drawSceneGuardrailShape(ctx, shape) {
 }
 
 
+// ---- Rãnh thoát nước cong & vết chà mặt đường ----
+// Hai ký hiệu dùng chung dữ liệu với vệt bánh xe cong / hộ lan (shape tire_track: points + curveSource),
+// phân biệt bằng railStyle = 'ditch' | 'scuff' nên chọn, kéo chấm giữa để uốn, co giãn, xoá đều dùng sẵn cơ chế cũ.
+function getSceneCurvedBandHalf(shape) {
+  const lineWidth = Math.max(1, Number(shape && shape.width) || 1.5);
+  if (shape && shape.railStyle === 'ditch') return Math.max(7, Math.min(15, 4 + lineWidth * 4));
+  return Math.max(6, Math.min(20, 3 + lineWidth * 4.5));   // vết chà
+}
+
+
+// Bề rộng (một phía) dùng để chọn trúng / tính khung bao của vệt bánh xe, hộ lan, rãnh và vết chà.
+function getSceneTrackBandPad(shape, floor) {
+  const lineWidth = Number(shape && shape.width) || 2;
+  const halfBand = shape && (shape.railStyle === 'ditch' || shape.railStyle === 'scuff')
+    ? getSceneCurvedBandHalf(shape)
+    : getTireTrackSpacing(shape) / 2;
+  return Math.max(floor, halfBand + lineWidth * 1.5 + 5);
+}
+
+
+// Điểm cách đều theo chiều dài đường (kèm hướng tiếp tuyến và khoảng cách s từ đầu đường).
+function getScenePolylineSamples(points, step) {
+  if (!Array.isArray(points) || points.length < 2) return [];
+  const lengths = [0];
+  for (let i = 1; i < points.length; i++) {
+    lengths.push(lengths[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y));
+  }
+  const total = lengths[lengths.length - 1];
+  if (!(total >= 1)) return [];
+  const count = Math.max(2, Math.ceil(total / Math.max(1, Number(step) || 3)));
+  const samples = [];
+  let segment = 1;
+  for (let k = 0; k <= count; k++) {
+    const target = total * k / count;
+    while (segment < points.length - 1 && lengths[segment] < target) segment++;
+    const a = points[segment - 1];
+    const b = points[segment];
+    const span = lengths[segment] - lengths[segment - 1];
+    const t = span > 0 ? Math.min(1, Math.max(0, (target - lengths[segment - 1]) / span)) : 0;
+    samples.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, angle: Math.atan2(b.y - a.y, b.x - a.x), s: target });
+  }
+  return samples;
+}
+
+
+// Dịch từng điểm lấy mẫu theo pháp tuyến một đoạn offsetOf(sample) (dương = bên phải hướng đi).
+function offsetSceneSamples(samples, offsetOf) {
+  return samples.map(p => {
+    const off = offsetOf(p);
+    return { x: p.x - Math.sin(p.angle) * off, y: p.y + Math.cos(p.angle) * off, s: p.s };
+  });
+}
+
+
+function getSceneShapeSeed(shape) {
+  if (shape && Number.isFinite(shape.scuffSeed)) return shape.scuffSeed >>> 0;
+  const id = String((shape && shape.id) || '');
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+
+// Bộ sinh số giả ngẫu nhiên xác định: cùng seed → cùng hình, nên vết chà không "nhảy" mỗi lần vẽ lại.
+function makeSceneSeededRandom(seed) {
+  let state = (seed >>> 0) || 1;
+  return function () {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+
+function drawSceneDitchShape(ctx, shape) {
+  if (!shape || !Array.isArray(shape.points) || shape.points.length < 2) return;
+  const half = getSceneCurvedBandHalf(shape);
+  const color = shape.color || '#000000';
+  const lineWidth = Math.max(1, Number(shape.width) || 1.5);
+  const edgeWidth = Math.max(1, Math.min(2.2, lineWidth * 1.1));
+  const left = getOffsetFreehandPoints(shape.points, -half);
+  const right = getOffsetFreehandPoints(shape.points, half);
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.setLineDash([]);
+  ctx.strokeStyle = color;
+
+  // Hai bờ mương chạy song song theo đường cong.
+  ctx.lineWidth = edgeWidth;
+  strokeSmoothScenePath(ctx, left);
+  strokeSmoothScenePath(ctx, right);
+
+  // Đường nước lượn sóng ở giữa (cùng kiểu với mương thẳng).
+  const amp = half * 0.3;
+  const wavelength = Math.max(22, half * 4.6);
+  const samples = getScenePolylineSamples(shape.points, 3);
+  if (samples.length > 1) {
+    const wave = offsetSceneSamples(samples, p => amp * Math.sin((p.s / wavelength) * Math.PI * 2));
+    ctx.lineWidth = Math.max(0.8, edgeWidth * 0.6);
+    strokeSmoothScenePath(ctx, wave);
+  }
+  ctx.restore();
+}
+
+
+// Vết chà / cày xước trên mặt đường (thùng xe, phụ tùng trượt trên nền): một dải gồm nhiều nét đứt gãy
+// không đều, đậm ở giữa và thưa dần ở hai mép, chạy theo đường cong.
+function drawSceneScuffShape(ctx, shape) {
+  if (!shape || !Array.isArray(shape.points) || shape.points.length < 2) return;
+  const half = getSceneCurvedBandHalf(shape);
+  const color = shape.color || '#000000';
+  const lineWidth = Math.max(1, Number(shape.width) || 1.5);
+  const baseWidth = Math.max(0.9, Math.min(2.4, lineWidth * 0.9));
+  const samples = getScenePolylineSamples(shape.points, 2);
+  if (samples.length < 2) return;
+  const total = samples[samples.length - 1].s;
+  const rand = makeSceneSeededRandom(getSceneShapeSeed(shape));
+  const lanes = Math.max(4, Math.min(8, Math.round(half / 2.2)));
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.setLineDash([]);
+  ctx.strokeStyle = color;
+
+  for (let lane = 0; lane < lanes; lane++) {
+    const ratio = lanes === 1 ? 0 : lane / (lanes - 1) * 2 - 1;          // -1 (mép trái) … +1 (mép phải)
+    const centerBias = 1 - Math.abs(ratio) * 0.45;                         // nét giữa dài và đậm hơn nét mép
+    const baseOffset = ratio * half * 0.92 + (rand() - 0.5) * half * 0.12;
+    const wobblePhase = rand() * Math.PI * 2;
+    const wobbleLen = 28 + rand() * 40;
+    const wobbleAmp = half * (0.04 + rand() * 0.05);
+    const path = offsetSceneSamples(samples, p => baseOffset + Math.sin((p.s / wobbleLen) * Math.PI * 2 + wobblePhase) * wobbleAmp);
+
+    // Cắt nét thành các đoạn dài ngắn bất kỳ, chừa khoảng trống giữa các đoạn.
+    let cursor = rand() * 10;
+    const limit = total - rand() * 8;
+    while (cursor < limit) {
+      const runLen = (9 + rand() * 38) * centerBias;
+      const gapLen = 2.5 + rand() * (8 + (1 - centerBias) * 16);
+      const from = cursor;
+      const to = Math.min(limit, cursor + runLen);
+      cursor = to + gapLen;
+      const piece = path.filter(p => p.s >= from && p.s <= to);
+      if (piece.length < 2) continue;
+      ctx.globalAlpha = Math.min(1, 0.55 + 0.4 * centerBias * (0.6 + rand() * 0.4));
+      ctx.lineWidth = baseWidth * (0.65 + 0.7 * rand()) * (0.8 + 0.4 * centerBias);
+      strokeSmoothScenePath(ctx, piece);
+    }
+  }
+  ctx.restore();
+}
+
+
 function drawTireTrackShape(ctx, shape) {
   if (!shape || !Array.isArray(shape.points) || shape.points.length === 0) return;
   if (shape.railStyle === 'guardrail') { drawSceneGuardrailShape(ctx, shape); return; }
+  if (shape.railStyle === 'ditch') { drawSceneDitchShape(ctx, shape); return; }
+  if (shape.railStyle === 'scuff') { drawSceneScuffShape(ctx, shape); return; }
   const spacing = getTireTrackSpacing(shape);
   const leftTrack = getOffsetFreehandPoints(shape.points, -spacing / 2);
   const rightTrack = getOffsetFreehandPoints(shape.points, spacing / 2);

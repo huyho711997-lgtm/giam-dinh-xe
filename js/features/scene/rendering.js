@@ -40,7 +40,7 @@ function hitTestShape(shape, px, py) {
 
   if (shape.type === 'pen' || shape.type === 'eraser' || shape.type === 'tire_track') {
     const threshold = shape.type === 'tire_track'
-      ? Math.max(14, getTireTrackSpacing(shape) / 2 + (shape.width || 2) * 1.5 + 5)
+      ? getSceneTrackBandPad(shape, 14)
       : Math.max(12, (shape.width || 2) + 6);
     if (!shape.points || shape.points.length <= 1) {
       if (shape.points && shape.points[0]) {
@@ -639,6 +639,7 @@ function getShapeDisplayName(shape) {
     case 'median_tree': return 'Cây trên dải phân cách';
     case 'rice_field': return 'Đồng lúa';
     case 'truck': return 'Xe tải';
+    case 'truck_overturned': return 'Xe tải bị lật';
     case 'bus': return 'Xe khách / buýt';
     case 'pickup': return 'Xe bán tải';
     case 'ambulance': return 'Xe cứu thương';
@@ -662,7 +663,11 @@ function getShapeDisplayName(shape) {
     case 'xmark': return 'Điểm va chạm (X)';
     case 'number_note': return `Chú thích số ${shape.noteNumber || '?'}`;
     case 'text': return `Chữ: "${(shape.text || '').substring(0, 15)}"`;
-    case 'tire_track': return shape.railStyle === 'guardrail' ? 'Hộ lan tôn sóng' : 'Vệt bánh xe';
+    case 'tire_track':
+      if (shape.railStyle === 'guardrail') return 'Hộ lan tôn sóng';
+      if (shape.railStyle === 'ditch') return 'Rãnh thoát nước cong';
+      if (shape.railStyle === 'scuff') return 'Vết chà mặt đường';
+      return 'Vệt bánh xe';
     case 'pen': return 'Nét vẽ tự do';
     case 'eraser': return 'Vết xóa';
     default: {

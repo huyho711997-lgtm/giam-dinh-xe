@@ -2073,7 +2073,7 @@ function getShapeBoundingBox(shape) {
       if (p.y > maxY) maxY = p.y;
     });
     const pad = shape.type === 'tire_track'
-      ? Math.max(12, getTireTrackSpacing(shape) / 2 + (shape.width || 2) * 1.5 + 5)
+      ? getSceneTrackBandPad(shape, 12)
       : Math.max(8, (shape.width || 2));
     return { minX: minX - pad, minY: minY - pad, maxX: maxX + pad, maxY: maxY + pad };
   }
