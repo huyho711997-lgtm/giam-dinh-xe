@@ -73,21 +73,36 @@ test('Vùng chọn / khung bao của rãnh và vết chà rộng hơn vệt bán
   assert(run('getSceneTrackBandPad(' + JSON.stringify(ditch) + ', 12)') > run('getSceneTrackBandPad(' + JSON.stringify(track) + ', 12)'));
 });
 
-test('Xe tải bị lật: khai báo như xe cảnh quan, đổi nét liền/đứt, vẽ bánh xe chổng lên và mũi tên cuộn', () => {
+test('Xe tải bị lật: vẽ theo hông xe (thùng, cabin có đường chéo, 3 bánh một cạnh), đổi được nét đứt', () => {
   assert.equal(run("isSceneVehicleType('truck_overturned')"), true);
   assert.equal(run("isSceneDashableVehicleType('truck_overturned')"), true);
   const spec = plain(run("getSceneVehicleSpec('truck_overturned')"));
   assert.equal(spec.name, 'Xe tải bị lật');
   assert(spec.resizeMin < spec.minLength);
   const ctx = recordingCtx(); context.__ctx = ctx;
-  run("drawSceneVehicle(__ctx, 'truck_overturned', 0, 0, '#000', 1.5, 130, 65, {})");
-  const names = ctx.calls.map(c => c[0]);
-  assert(names.includes('arc'));                                   // mũi tên cuộn
-  assert(names.filter(n => n === 'fill').length >= 4);             // 3 bánh xe + đầu mũi tên
-  assert(names.filter(n => n === 'strokeRect').length >= 2);       // thùng hàng + cabin
+  run("drawSceneVehicle(__ctx, 'truck_overturned', 0, 0, '#000', 1.5, 100, 40, {})");
+  const boxes = ctx.calls.filter(c => c[0] === 'strokeRect');
+  assert.equal(boxes.length, 2);
+  assert(boxes[1][4] < boxes[0][4]);                               // cabin thấp hơn thùng
+  const wheels = ctx.calls.filter(c => c[0] === 'arc');
+  assert.equal(wheels.length, 3);
+  assert(wheels.every(c => c[2] === wheels[0][2] && c[2] > 0));    // cùng nằm ở cạnh dưới
+  assert(wheels.every(c => c[2] + c[3] <= 20 + 1e-9));             // không tràn khung 40px
+  assert(!ctx.calls.some(c => c[0] === 'scale'));
   const dashed = recordingCtx(); context.__ctx = dashed;
-  run("drawSceneVehicle(__ctx, 'truck_overturned', 0, 0, '#000', 1.5, 130, 65, {dashed:true})");
+  run("drawSceneVehicle(__ctx, 'truck_overturned', 0, 0, '#000', 1.5, 100, 40, {dashed:true})");
   assert(dashed.calls.some(c => c[0] === 'setLineDash' && c[1].length > 0));
+});
+
+test('Xe lật: đổi phía bánh bằng mirrored; kéo từ phải sang trái tự lật để bánh nằm dưới', () => {
+  const ctx = recordingCtx(); context.__ctx = ctx;
+  run("drawSceneVehicle(__ctx, 'truck_overturned', 0, 0, '#000', 1.5, 100, 40, {mirrored:true})");
+  assert(ctx.calls.some(c => c[0] === 'scale' && c[1] === 1 && c[2] === -1));
+  assert.equal(run("getSceneDefaultVehicleMirror('truck_overturned', Math.PI)"), true);
+  assert.equal(run("getSceneDefaultVehicleMirror('truck_overturned', 0)"), false);
+  assert.equal(run("getSceneDefaultVehicleMirror('truck_overturned', Math.PI / 2)"), false);
+  assert.equal(run("getSceneDefaultVehicleMirror('bus', Math.PI)"), false);
+  for (const page of ['index.html', 'so-do-hien-truong.html']) assert.match(read(page), /id="btnToggleVehicleMirror"/);
 });
 
 test('Ba công cụ mới có trong thanh công cụ kèm biểu tượng', () => {

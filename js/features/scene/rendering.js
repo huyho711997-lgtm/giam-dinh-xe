@@ -840,6 +840,11 @@ function updateSelectionBadge() {
         : '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="12 5 19 12 12 19"/></svg> Thêm mũi tên';
     }
   }
+  const btnMirror = document.getElementById('btnToggleVehicleMirror');
+  if (btnMirror) {
+    const canMirror = typeof isSceneMirrorableVehicleType === 'function' && isSceneMirrorableVehicleType(shape.type);
+    btnMirror.style.display = canMirror ? 'inline-flex' : 'none';
+  }
   const btnToggleDash = document.getElementById('btnToggleLineDash');
   if (btnToggleDash) {
     btnToggleDash.style.display = (isLineType || isVehicleDashType) ? 'inline-flex' : 'none';
@@ -1420,6 +1425,18 @@ function toggleSelectedLineArrow() {
     shape.type = 'line';
   }
 
+  updateSelectionBadge();
+  redrawSceneCanvas(true);
+  saveDrawingState();
+}
+
+
+// Đổi phía bánh xe của xe lật mà vẫn giữ nguyên hướng đầu xe.
+function toggleSelectedVehicleMirror() {
+  if (!selectedShapeId) return;
+  const shape = sceneShapes.find(s => s.id === selectedShapeId);
+  if (!shape || typeof isSceneMirrorableVehicleType !== 'function' || !isSceneMirrorableVehicleType(shape.type)) return;
+  shape.mirrored = !shape.mirrored;
   updateSelectionBadge();
   redrawSceneCanvas(true);
   saveDrawingState();

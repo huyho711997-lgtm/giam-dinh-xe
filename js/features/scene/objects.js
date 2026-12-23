@@ -1203,7 +1203,8 @@ function onCanvasMouseMove(e) {
         sceneCtx.translate(startX, startY);
         sceneCtx.rotate(angle);
       }
-      drawSceneryAsset(sceneCtx, currentDrawTool, objectW / 2, 0, color, width, objectW, objectH);
+      const mirrored = typeof getSceneDefaultVehicleMirror === 'function' && getSceneDefaultVehicleMirror(currentDrawTool, angle);
+      drawSceneryAsset(sceneCtx, currentDrawTool, objectW / 2, 0, color, width, objectW, objectH, mirrored ? { mirrored: true } : undefined);
       sceneCtx.restore();
     } else if (currentDrawTool === 'person') {
       drawTemplatePerson(sceneCtx, startX, startY, currentX, currentY, color, width);
@@ -1503,6 +1504,7 @@ function onCanvasMouseUp(e) {
       width: width,
       sizeScale: 1
     };
+    if (typeof getSceneDefaultVehicleMirror === 'function' && getSceneDefaultVehicleMirror(currentDrawTool, angle)) newShape.mirrored = true;
   } else if (currentDrawTool === 'person') {
     if (Math.hypot(currentX - startX, currentY - startY) > 3) {
       newShape = {
