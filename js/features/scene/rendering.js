@@ -803,13 +803,17 @@ function updateSelectionBadge() {
     sizeTextEl.textContent = `${Math.round((shape.sizeScale || 1) * 100)}%`;
   }
   if (sizeLabelEl) {
-    sizeLabelEl.textContent = shape.type === 'road_edge' ? 'Độ cao' : 'Kích thước';
+    sizeLabelEl.textContent = shape.type === 'road_edge' ? 'Độ cao'
+      : (typeof isSceneResizableBandShape === 'function' && isSceneResizableBandShape(shape)) ? 'Độ rộng' : 'Kích thước';
   }
   if (btnDecreaseSize) {
-    btnDecreaseSize.title = shape.type === 'road_edge' ? 'Giảm độ cao lề đường 10%' : 'Thu nhỏ 10%';
+    btnDecreaseSize.title = shape.type === 'road_edge' ? 'Giảm độ cao lề đường 10%' : sizeLabelEl && sizeLabelEl.textContent === 'Độ rộng' ? 'Thu hẹp 10%' : 'Thu nhỏ 10%';
   }
   if (btnIncreaseSize) {
-    btnIncreaseSize.title = shape.type === 'road_edge' ? 'Tăng độ cao lề đường 10%' : 'Phóng to 10%';
+    btnIncreaseSize.title = shape.type === 'road_edge' ? 'Tăng độ cao lề đường 10%' : sizeLabelEl && sizeLabelEl.textContent === 'Độ rộng' ? 'Nới rộng 10%' : 'Phóng to 10%';
+  }
+  if (resizeHint && typeof isSceneResizableBandShape === 'function' && isSceneResizableBandShape(shape)) {
+    resizeHint.textContent = 'Nút −/+: chỉnh độ rộng • Chấm giữa: uốn cong • Chấm đầu/cuối: đổi chiều dài';
   }
   const layerTextEl = document.getElementById('selectedShapeLayerText');
   if (layerTextEl) {

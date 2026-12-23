@@ -6,7 +6,7 @@ import vm from 'node:vm';
 // Rãnh thoát nước cong, vết chà mặt đường và xe tải bị lật trên sơ đồ hiện trường.
 const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const context = vm.createContext({ Math, Number, Array, JSON, String, Object, console, genShapeId: (() => { let n = 0; return () => 'id' + (++n); })() });
-for (const file of ['geometry.js', 'objects.js', 'rendering.js', 'vehicle-assets.js'].map(f => 'js/features/scene/' + f)) {
+for (const file of ['geometry.js', 'objects.js', 'rendering.js', 'vehicle-assets.js', 'traffic-signs.js'].map(f => 'js/features/scene/' + f)) {
   vm.runInContext(read(file), context, { filename: file });
 }
 const run = code => vm.runInContext(code, context);
@@ -110,5 +110,26 @@ test('Ba công cụ mới có trong thanh công cụ kèm biểu tượng', () =
   for (const id of ['ditch_curve', 'scuff_mark', 'truck_overturned']) {
     assert.match(source, new RegExp(`${id}: '<svg`), `icon ${id}`);
     assert.match(source, new RegExp(`id: '${id}', name:`), `tool ${id}`);
+  }
+});
+
+test('Rãnh cong và vết chà chỉnh được độ rộng bằng nút −/+, không đổi chiều dài và độ cong', () => {
+  context.redrawSceneCanvas = () => {}; context.saveDrawingState = () => {};
+  context.updateSelectionBadge = () => {}; context.getSelectedRoadIntersectionShapes = () => [];
+  for (const style of ['ditch', 'scuff']) {
+    const shape = run(`makeCurvedTireTrackShape(100, 100, 400, 140, '#111', 1.5, '${style}')`);
+    context.sceneShapes = [shape]; context.selectedShapeId = shape.id; context.__shape = shape;
+    assert.equal(run('isSizeAdjustableShape(__shape)'), true);
+    const points = plain(shape.points);
+    const half = run('getSceneCurvedBandHalf(__shape)');
+    run('scaleSelectedInfrastructure(1.5)');
+    assert.equal(shape.sizeScale, 1.5);
+    assert.equal(run('getSceneCurvedBandHalf(__shape)'), half * 1.5);
+    assert.deepEqual(plain(shape.points), points);
+    for (let i = 0; i < 20; i++) run('scaleSelectedInfrastructure(0.8)');
+    assert.equal(shape.sizeScale, 0.5);
+  }
+  for (const code of ["makeCurvedTireTrackShape(0,0,100,0,'#111',1.5)", "makeCurvedTireTrackShape(0,0,100,0,'#111',1.5,'guardrail')"]) {
+    assert.equal(!!run(`isSizeAdjustableShape(${code})`), false);
   }
 });

@@ -286,6 +286,7 @@ function makeSceneSymbolStraightSample(shape, maxLength) {
   if (shape.type === 'tire_track' && Array.isArray(shape.points) && shape.points.length > 1) {
     const sample = Object.assign({}, shape);
     delete sample.curveSource;
+    delete sample.sizeScale;   // bảng ký hiệu luôn dùng cỡ chuẩn
     sample.points = [];
     const steps = 10;
     for (let i = 0; i <= steps; i++) sample.points.push({ x: -half + (2 * half * i) / steps, y: 0 });

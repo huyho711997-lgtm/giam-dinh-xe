@@ -1520,7 +1520,8 @@ function getMinimumVehicleLength(shape) {
 
 
 function isSizeAdjustableShape(shape) {
-  return isInfrastructureAssetShape(shape) || isVehicleShape(shape) || (shape && shape.type === 'number_note');
+  return isInfrastructureAssetShape(shape) || isVehicleShape(shape) || (shape && shape.type === 'number_note') ||
+    (typeof isSceneResizableBandShape === 'function' && isSceneResizableBandShape(shape));
 }
 
 
@@ -1831,8 +1832,8 @@ function scaleSelectedInfrastructure(factor) {
   const shape = sceneShapes.find(s => s.id === selectedShapeId);
   if (!isSizeAdjustableShape(shape)) return;
 
-  // Với lề đường, nút +/- chỉ đổi độ cao dải lề; chiều dài hai đầu được giữ nguyên.
-  if (shape.type === 'road_edge') {
+  // Với lề đường, rãnh cong và vết chà, nút +/- chỉ đổi bề rộng dải; chiều dài hai đầu được giữ nguyên.
+  if (shape.type === 'road_edge' || (typeof isSceneResizableBandShape === 'function' && isSceneResizableBandShape(shape))) {
     shape.sizeScale = Math.max(0.5, Math.min(3, (shape.sizeScale || 1) * factor));
     updateSelectionBadge();
     redrawSceneCanvas(true);

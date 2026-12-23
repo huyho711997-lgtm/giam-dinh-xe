@@ -996,8 +996,16 @@ function drawSceneGuardrailShape(ctx, shape) {
 // phân biệt bằng railStyle = 'ditch' | 'scuff' nên chọn, kéo chấm giữa để uốn, co giãn, xoá đều dùng sẵn cơ chế cũ.
 function getSceneCurvedBandHalf(shape) {
   const lineWidth = Math.max(1, Number(shape && shape.width) || 1.5);
-  if (shape && shape.railStyle === 'ditch') return Math.max(7, Math.min(15, 4 + lineWidth * 4));
-  return Math.max(6, Math.min(20, 3 + lineWidth * 4.5));   // vết chà
+  // Người dùng chỉnh to/nhỏ bằng nút −/+ (sizeScale); chiều dài và độ cong giữ nguyên.
+  const scale = Math.max(0.5, Math.min(3, Number(shape && shape.sizeScale) || 1));
+  if (shape && shape.railStyle === 'ditch') return Math.max(7, Math.min(15, 4 + lineWidth * 4)) * scale;
+  return Math.max(6, Math.min(20, 3 + lineWidth * 4.5)) * scale;   // vết chà
+}
+
+
+// Rãnh cong và vết chà: dải chạy theo đường cong, chỉnh được độ rộng.
+function isSceneResizableBandShape(shape) {
+  return !!shape && shape.type === 'tire_track' && (shape.railStyle === 'ditch' || shape.railStyle === 'scuff');
 }
 
 
@@ -1109,7 +1117,7 @@ function drawSceneScuffShape(ctx, shape) {
   if (samples.length < 2) return;
   const total = samples[samples.length - 1].s;
   const rand = makeSceneSeededRandom(getSceneShapeSeed(shape));
-  const lanes = Math.max(4, Math.min(8, Math.round(half / 2.2)));
+  const lanes = Math.max(4, Math.min(12, Math.round(half / 2.2)));
 
   ctx.save();
   ctx.lineCap = 'round';
