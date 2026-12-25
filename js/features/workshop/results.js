@@ -420,7 +420,7 @@
           window.activeResultsCaseKey = caseKey;
           paint(buildResultDetailMarkup('closeInspectionDetail()'));
           startTab = null;
-          if (window.AccidentNotice) window.AccidentNotice.autoRun();
+          if (window.AccidentNotice) window.AccidentNotice.syncRemoved();   // không gọi AI khi mở hồ sơ
           if (!host().dataset.focused) { host().dataset.focused = '1'; host().querySelector('.rs-back')?.focus({ preventScroll: true }); }
         };
         ref.on('value', handler, error => showMessage('Lỗi kết nối: ' + error.message));

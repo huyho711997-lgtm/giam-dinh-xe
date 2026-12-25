@@ -82,13 +82,28 @@ function browser({online, enabled = true}) {
   vm.createContext(c); vm.runInContext(src, c);
   return {c, calls, timers, updates};
 }
-test('web: worker đang chạy thì nhường worker đọc, quá 90 giây mới tự đọc thay', async () => {
-  const b = browser({online: true});
-  await b.c.accidentNoticeRun(false); await b.c.accidentNoticeRun(false);
-  assert.deepEqual(b.calls, []); const wait = b.timers.filter(t => t[1] === 90000); assert.equal(wait.length, 1);
-  wait[0][0](); await new Promise(r => setTimeout(r, 30)); assert.equal(b.calls.length, 1);
+test('mở hồ sơ không bao giờ gọi AI, dù worker bật hay tắt', async () => {
+  for (const online of [true, false]) { const b = browser({online}); await b.c.AccidentNotice.syncRemoved(); b.timers.forEach(t => t[0]()); await new Promise(r => setTimeout(r, 20)); assert.deepEqual(b.calls, []); assert.deepEqual(b.updates, []); }
+  assert.equal(src.includes('autoRun'), false);
+  assert.match(fs.readFileSync(new URL('../js/features/workshop/results.js', import.meta.url), 'utf8'), /AccidentNotice\.syncRemoved\(\)/);
 });
-test('web: worker tắt → tự đọc như cũ bằng mô hình flash; bấm Đọc lại luôn đọc ngay', async () => {
-  for (const opt of [{online: false}, {online: true, enabled: false}]) { const b = browser(opt); await b.c.accidentNoticeRun(false); assert.deepEqual(b.calls, ['gemini-3-flash']); assert.equal(b.updates.length, 1); }
-  const f = browser({online: true}); await f.c.accidentNoticeRun(true); assert.equal(f.calls.length, 1);
+test('bấm nút: chưa đọc → chỉ gửi ảnh mới bằng mô hình flash; đã đọc hết → không gọi, "Đọc lại" mới gửi lại', async () => {
+  const b = browser({online: true}), A = b.c.AccidentNotice; b.c.ico = () => '';
+  assert.match(A.renderActions(), /accidentNoticeRun\(false\)[\s\S]*Đọc giấy tờ/); assert.match(A.renderPane(b.c.localActiveCaseNode), /Giấy tờ chưa được đọc/);
+  await b.c.accidentNoticeRun(false); assert.deepEqual(b.calls, ['gemini-3-flash']);
+  b.c.localActiveCaseNode.thongTinGiayTo = j(b.updates[0].thongTinGiayTo);
+  await b.c.accidentNoticeRun(false); assert.equal(b.calls.length, 1);
+  assert.match(A.renderActions(), /accidentNoticeRun\(true\)[\s\S]*Đọc lại/); assert.match(A.renderPane(b.c.localActiveCaseNode), /AI đã đọc 1 ảnh/);
+  b.c.localActiveRequestedItems.push({hinhAnhGarage: ['https://a/gplx.jpg']});
+  assert.match(A.renderActions(), /accidentNoticeRun\(false\)[\s\S]*Đọc 1 ảnh mới/);
+  await b.c.accidentNoticeRun(true); assert.equal(b.calls.length, 2);
+});
+test('xoá ảnh giấy tờ: bỏ thông tin của giấy tờ đó mà không gọi AI, giữ giấy tờ còn lại', async () => {
+  const A = await W.loadAccidentNotice(), a = 'https://a/1.jpg', g = 'https://a/2.jpg', K = A.urlKey;
+  const node = {thongTinTaiNan: {gplxSo: 'tay', plate: 'tay'}, thongTinGiayTo: {sig: A.signature([a, g]), srcs: [K(a), K(g)], docs: [{anh: 1, loai: 'ca_vet', bien_so: 'X', src: K(a)}, {anh: 2, loai: 'gplx', so_giay: '9', src: K(g)}]}};
+  assert.equal(A.removedUpdate(node, [a, g], [a, g]), null);
+  const u = j(A.removedUpdate(node, [a], [a]));
+  assert.equal(u.thongTinGiayTo.sig, A.signature([a])); assert.equal(u.thongTinGiayTo.docs.length, 1); assert.equal(u.thongTinGiayTo.truong.gplxSo, undefined); assert.equal(u.thongTinGiayTo.truong.plate, 'X');
+  assert.equal(u['thongTinTaiNan/gplxSo'], null); assert.equal('thongTinTaiNan/plate' in u, false);
+  assert.equal(j(A.removedUpdate(node, [], [])).thongTinGiayTo, null);
 });
