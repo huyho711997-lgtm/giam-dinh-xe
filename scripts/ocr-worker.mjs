@@ -386,10 +386,11 @@ async function main() {
     })});
     let firstConnect = true;
     realtime = createRealtime({firebase, limit: config.streamLast, log, onCase: (key, node) => {
+      if (!current.enabled) return;   // đọc nền đang tắt: có ảnh mới cũng không làm gì
       if (node && !needsWork(AN, node)) return;   // đủ dữ liệu và không có gì mới (vd. chỉ là kết quả worker vừa ghi) → bỏ qua, khỏi tốn một lượt đọc
       lastEvent = {at: Date.now(), key}; log('⚡ Hồ sơ ' + key + ' có thay đổi — đọc sau ~1,5 giây.'); queue.touch(key);
     }, onConnect: () => {
-      log('Realtime: đã kết nối — ảnh giấy tờ mới được đọc ngay khi garage tải lên.');
+      log('Realtime: đã kết nối' + (current.enabled ? ' — ảnh giấy tờ mới được đọc ngay khi garage tải lên.' : ' (đọc nền đang tắt).'));
       if (!firstConnect) lastScanAt = 0;   // kết nối lại sau khi đứt → quét bù ngay những gì lỡ trong lúc mất kết nối
       firstConnect = false; lastBeat = 0;
     }});
@@ -401,7 +402,7 @@ async function main() {
     const cfg = current = effectiveConfig(config, remote, AN);
     if (handledRequest === null) handledRequest = Number(remote?.scanRequestedAt) || 0;   // bỏ qua yêu cầu cũ từ trước khi worker khởi động
     const label = cfg.model + '/' + cfg.intervalSeconds + 's/' + (cfg.enabled ? 'bật' : 'tắt');
-    if (label !== announced) { announced = label; log('Cấu hình: mô hình ' + cfg.model + ', chu kỳ ' + cfg.intervalSeconds + 's, ' + (cfg.enabled ? 'đang bật' : 'ĐANG TẮT trên web app') + '.'); if (heavyModel(cfg.model)) log('LƯU Ý: ' + cfg.model + ' là mô hình suy luận nặng, tốn nhiều token. Đọc giấy tờ chỉ cần bản flash (vd. ' + FALLBACK_MODEL + ').'); }
+    if (label !== announced) { announced = label; log('Cấu hình: mô hình ' + cfg.model + ', chu kỳ ' + cfg.intervalSeconds + 's, ' + (cfg.enabled ? 'đang bật' : 'ĐỌC NỀN ĐANG TẮT, không tự gọi AI') + '.'); if (heavyModel(cfg.model)) log('LƯU Ý: ' + cfg.model + ' là mô hình suy luận nặng, tốn nhiều token. Đọc giấy tờ chỉ cần bản flash (vd. ' + FALLBACK_MODEL + ').'); }
     const requested = Number(remote?.scanRequestedAt) || 0;
     if (cfg.enabled && (once || dueForScan({now: Date.now(), lastScanAt, intervalSeconds: cfg.intervalSeconds, scanRequestedAt: requested, handledRequest}))) {
       handledRequest = Math.max(handledRequest, requested); lastScanAt = Date.now();

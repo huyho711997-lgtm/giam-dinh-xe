@@ -107,3 +107,13 @@ test('xoá ảnh giấy tờ: bỏ thông tin của giấy tờ đó mà không 
   assert.equal(u['thongTinTaiNan/gplxSo'], null); assert.equal('thongTinTaiNan/plate' in u, false);
   assert.equal(j(A.removedUpdate(node, [], [])).thongTinGiayTo, null);
 });
+
+test('đọc nền mặc định tắt, cấu hình cũ enabled:true không tự bật lại', async () => {
+  const AN = await W.loadAccidentNotice(), box = (settings, status) => AN.renderWorkerBox({loaded: true, status: {at: Date.now(), ...status}, settings: AN.normalizeWorkerSettings(settings)}, []);
+  assert.equal(AN.normalizeWorkerSettings({enabled: true}).enabled, false); assert.equal(AN.normalizeWorkerSettings({autoRead: true}).enabled, true);
+  assert.doesNotMatch(box({enabled: true}, {}), /id="anWkEnabled" checked/);
+  assert.match(box({enabled: true}, {enabled: true}), /vẫn đang tự đọc theo cấu hình cũ/); assert.doesNotMatch(box({}, {enabled: false}), /cấu hình cũ/);
+  const worker = fs.readFileSync(new URL('../scripts/ocr-worker.mjs', import.meta.url), 'utf8');
+  assert.match(worker, /onCase: \(key, node\) => \{\s*if \(!current\.enabled\) return;/);
+  assert.match(src, /enabled: form\.enabled, autoRead: form\.enabled/, 'ghi cả enabled để worker bản cũ cũng tắt ngay');
+});

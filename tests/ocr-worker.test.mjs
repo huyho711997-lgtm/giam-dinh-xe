@@ -107,10 +107,10 @@ test('mã nguồn phía trình duyệt xuất đủ hàm cho worker', async () =
 
 test('effectiveConfig: cấu hình web đè cấu hình máy; model không hợp lệ bị bỏ; tắt được', async () => {
   const AN = await W.loadAccidentNotice(), local = {model: 'gemini-3-flash', intervalSeconds: 60, scanLast: 80};
-  assert.deepEqual({...W.effectiveConfig(local, null, AN)}, {enabled: true, model: 'gemini-3-flash', intervalSeconds: 60, scanLast: 80});
-  assert.deepEqual({...W.effectiveConfig(local, {enabled: true, model: 'gemini-3-pro-high', intervalSeconds: 120}, AN)}, {enabled: true, model: 'gemini-3-pro-high', intervalSeconds: 120, scanLast: 80});
+  assert.deepEqual({...W.effectiveConfig(local, null, AN)}, {enabled: false, model: 'gemini-3-flash', intervalSeconds: 60, scanLast: 80});
+  assert.deepEqual({...W.effectiveConfig(local, {autoRead: true, model: 'gemini-3-pro-high', intervalSeconds: 120}, AN)}, {enabled: true, model: 'gemini-3-pro-high', intervalSeconds: 120, scanLast: 80});
   assert.equal(W.effectiveConfig(local, {model: 'rm -rf /; x'}, AN).model, 'gemini-3-flash');
-  assert.equal(W.effectiveConfig(local, {enabled: false}, AN).enabled, false);
+  assert.equal(W.effectiveConfig(local, {enabled: true}, AN).enabled, false);
   assert.equal(W.effectiveConfig(local, {intervalSeconds: 1}, AN).intervalSeconds, 60);
 });
 
@@ -133,7 +133,7 @@ test('web app: trạng thái worker, form Admin và chuẩn hóa cấu hình', a
   assert.match(html, /id="anWkEnabled"(?![^>]*checked)/);
   assert.match(html, /value="gemini-3-pro-high"/); assert.match(html, /name="anWkInterval" value="120" checked/);
   assert.match(html, /data-ocs-model="gemini-3-flash"/); assert.match(AN.renderWorkerBox({loaded: true, status: {at: Date.now(), realtime: true, lastRealtime: {at: Date.now(), ms: 4200}}, settings: AN.normalizeWorkerSettings(null)}, []), /Tức thì \(realtime\)[^]*4 giây/); assert.doesNotMatch(html, /value="x"/);
-  assert.deepEqual({...AN.normalizeWorkerSettings({model: '<script>', intervalSeconds: 99999})}, {enabled: true, model: '', intervalSeconds: 3600});
+  assert.deepEqual({...AN.normalizeWorkerSettings({model: '<script>', intervalSeconds: 99999})}, {enabled: false, model: '', intervalSeconds: 3600});
 });
 
 test('realtime: parseSse tách sự kiện, giữ phần chưa trọn', () => {

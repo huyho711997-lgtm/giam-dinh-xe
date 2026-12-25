@@ -565,11 +565,11 @@
   // ---- Worker OCR nền trên máy trung gian: cấu hình (Firebase settings/ocrWorker) + trạng thái (settings/ocrWorkerStatus) ----
   const WORKER_MODEL = /^[A-Za-z0-9][A-Za-z0-9._:@+\-]{0,99}$/;
   const WORKER_INTERVALS = [[30, '30 giây'], [60, '1 phút'], [120, '2 phút'], [300, '5 phút']];
-  // Chuẩn hóa cấu hình đọc từ Firebase: enabled mặc định bật; model/intervalSeconds rỗng (0) = dùng giá trị trong cấu hình cục bộ của máy.
+  // Chuẩn hóa cấu hình đọc từ Firebase: đọc nền mặc định TẮT, chỉ bật khi có autoRead === true (cờ `enabled` đã lưu từ bản cũ không còn tự bật); model/intervalSeconds rỗng (0) = dùng giá trị trong cấu hình cục bộ của máy.
   function normalizeWorkerSettings(raw) {
     const model = typeof raw?.model === 'string' && WORKER_MODEL.test(raw.model.trim()) ? raw.model.trim() : '';
     const seconds = Number(raw?.intervalSeconds), intervalSeconds = Number.isFinite(seconds) && seconds >= 15 ? Math.min(3600, Math.round(seconds)) : 0;
-    return {enabled: raw?.enabled !== false, model, intervalSeconds};
+    return {enabled: raw?.autoRead === true, model, intervalSeconds};
   }
   // Worker coi là đang hoạt động nếu nhịp tim (status.at) trong vòng 2 phút.
   function workerState(status, now = Date.now()) {
@@ -593,8 +593,9 @@
     const stat = (label, value) => '<div><small>' + esc(label) + '</small><b>' + esc(value) + '</b></div>';
     const stats = worker.loaded && st.at ? '<div class="ocs-stats">' + stat('Chế độ', st.realtime ? 'Tức thì (realtime)' : 'Quét định kỳ') + stat('Mô hình đang dùng', st.model || '—') + stat('Đọc gần nhất', st.lastRealtime?.at ? ago(st.lastRealtime.at) + ' · ' + Math.max(1, Math.round(Number(st.lastRealtime.ms) / 1000)) + ' giây' : st.lastScan?.at ? 'quét ' + ago(st.lastScan.at) : '—') + stat('Đã đọc từ lúc chạy', String(Number(st.totalUpdated) || 0) + ' hồ sơ') + (st.tokens ? stat('Token hôm nay', (Number(st.tokens.total) || 0).toLocaleString('vi-VN') + ' · ' + (Number(st.tokens.calls) || 0) + ' lần gọi') : '') + '</div>' : '';
     return '<div class="ocs-hero ' + (worker.loaded ? (state.online ? 'is-on' : 'is-off') : 'is-wait') + '"><span class="ocs-pulse"><i></i></span><div><b>' + esc(worker.loaded ? (state.online ? 'Worker đang hoạt động' : st.at ? 'Worker ngừng phản hồi' : 'Chưa có worker hoạt động') : 'Đang tải trạng thái…') + '</b>'
-      + '<small>' + esc(worker.loaded ? (st.at ? (st.realtime ? 'Realtime đang kết nối · ' : '') + 'Tín hiệu cuối: ' + ago(st.at) + (st.enabled === false ? ' · đang tắt trên web' : '') : 'Chạy scripts/ocr-worker.mjs trên máy trung gian để bắt đầu.') : 'Vui lòng chờ…') + '</small></div></div>' + stats
-      + '<label class="ocs-switch"><input type="checkbox" id="anWkEnabled"' + (cfg.enabled ? ' checked' : '') + '><span class="ocs-track"><i></i></span><span class="ocs-copy"><b>Tự động đọc giấy tờ nền</b><small>Garage vừa tải ảnh giấy tờ là máy trung gian đọc ngay (vài giây), không cần ai mở hồ sơ.</small></span></label>'
+      + '<small>' + esc(worker.loaded ? (st.at ? (st.realtime ? 'Realtime đang kết nối · ' : '') + 'Tín hiệu cuối: ' + ago(st.at) + (st.enabled === false ? ' · đang tắt đọc nền' : '') : 'Chạy scripts/ocr-worker.mjs trên máy trung gian để bắt đầu.') : 'Vui lòng chờ…') + '</small></div></div>' + stats
+      + '<label class="ocs-switch"><input type="checkbox" id="anWkEnabled"' + (cfg.enabled ? ' checked' : '') + '><span class="ocs-track"><i></i></span><span class="ocs-copy"><b>Tự động đọc giấy tờ nền</b><small>Mặc định tắt: giấy tờ chỉ được đọc khi bấm nút trong hồ sơ. Nếu bật, ảnh mới và các ảnh chưa đọc của hồ sơ gần đây sẽ tự gửi cho AI, tốn thêm token.</small></span></label>'
+      + (worker.loaded && !cfg.enabled && state.online && st.enabled === true ? '<p class="ocs-note">Máy trung gian vẫn đang tự đọc theo cấu hình cũ. Bấm <b>Lưu cài đặt</b> để tắt ngay.</p>' : '')
       + '<div class="ocs-field"><label for="anWkModel">Mô hình trên máy trung gian</label><input id="anWkModel" autocomplete="off" spellcheck="false" maxlength="100" value="' + esc(cfg.model) + '" placeholder="Để trống = mặc định của máy (gemini-3-flash)">'
       + (models.length ? '<div class="ocs-suggest" role="group" aria-label="Gợi ý mô hình">' + models.map(model => '<button type="button" data-ocs-model="' + esc(model) + '">' + esc(model) + '</button>').join('') + '</div>' : '') + '<small>Phải là mô hình đọc được ảnh.</small></div>'
       + '<div class="ocs-field"><label>Quét dự phòng</label><div class="ocs-seg" role="radiogroup" aria-label="Chu kỳ quét">'
@@ -604,7 +605,7 @@
   function readWorkerForm(host) {
     const box = host.querySelector('[data-ocs-pane="worker"]'); if (!box) return null;
     const model = clean(box.querySelector('#anWkModel')?.value);
-    return normalizeWorkerSettings({enabled: !!box.querySelector('#anWkEnabled')?.checked, model, intervalSeconds: Number(box.querySelector('input[name="anWkInterval"]:checked')?.value) || 0});
+    return normalizeWorkerSettings({autoRead: !!box.querySelector('#anWkEnabled')?.checked, model, intervalSeconds: Number(box.querySelector('input[name="anWkInterval"]:checked')?.value) || 0});
   }
   // `entries`: mô hình đọc được ảnh; `status`: {provider: có khoá?}; `pref`: lựa chọn hiện tại; `worker`: null nếu không phải Admin; `tab`: 'model' | 'worker'. Thuần, dễ kiểm thử.
   function renderOcrSettings(entries, status, pref, worker, tab) {
@@ -660,13 +661,14 @@
       if (chip) { const input = host.querySelector('#anWkModel'); if (input) { input.value = chip.dataset.ocsModel; input.focus(); } return; }
       if (target.closest('[data-an-wk-scan]')) {
         const ref = workerRef('ocrWorker');
+        if (!worker?.settings?.enabled) { toast('Đọc nền đang tắt. Bật và lưu cài đặt trước khi quét.', 'warning'); return; }
         if (ref) ref.update({scanRequestedAt: Date.now()}).then(() => toast('Đã yêu cầu worker quét ngay (trong vài giây).'), () => toast('Không gửi được yêu cầu quét.', 'warning'));
         return;
       }
       if (target.closest('[data-an-set-save]')) {
         const pref = readSettingsForm(host); saveOcrPref(pref);
         const form = worker && worker.loaded ? readWorkerForm(host) : null, ref = workerRef('ocrWorker');
-        if (form && ref) ref.update({enabled: form.enabled, model: form.model, intervalSeconds: form.intervalSeconds, updatedAt: Date.now(), updatedBy: clean(firebase.auth().currentUser?.email)}).catch(() => toast('Không lưu được cấu hình worker.', 'warning'));
+        if (form && ref) ref.update({enabled: form.enabled, autoRead: form.enabled, model: form.model, intervalSeconds: form.intervalSeconds, updatedAt: Date.now(), updatedBy: clean(firebase.auth().currentUser?.email)}).catch(() => toast('Không lưu được cấu hình worker.', 'warning'));
         toast('Đã lưu: OCR dùng ' + (pref.mode === 'model' ? prefLabel(pref, entries) : 'chế độ Tự động') + '.'); closeOcrSettings(); paintCheck();
       }
     });

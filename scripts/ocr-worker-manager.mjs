@@ -160,7 +160,7 @@ export function createManager({dir = bridgeDir(), fetchImpl = fetch, workerProc,
       }
       if (path === '/api/logs/clear') { log.clear(); return json(res, 200, {ok: true}); }
       if (path === '/api/test-model') return json(res, 200, await testModel({fetchImpl, key: await proxyKey(), model: body.model, now}));
-      if (path === '/api/scan') { const fb = await firebase(); await fb.patchSettings({scanRequestedAt: now()}); log.add('⟳ Đã yêu cầu quét ngay.', 'sys'); return json(res, 200, {ok: true}); }
+      if (path === '/api/scan') { const fb = await firebase(); if ((await fb.readSettings())?.autoRead !== true) return json(res, 400, {error: 'Đọc nền đang tắt. Bật “Tự động đọc giấy tờ nền” và lưu trước khi quét.'}); await fb.patchSettings({scanRequestedAt: now()}); log.add('⟳ Đã yêu cầu quét ngay.', 'sys'); return json(res, 200, {ok: true}); }
       if (path === '/api/config') {
         const raw = await loadRaw(), before = readOcrSettings(raw), {raw: next, errors} = mergeOcrSettings(raw, body);
         if (errors.length) return json(res, 400, {error: errors.join(' ')});
@@ -169,7 +169,7 @@ export function createManager({dir = bridgeDir(), fetchImpl = fetch, workerProc,
         let remoteNote = '';
         try {   // Cấu hình trên web (Firebase) đè lên cấu hình máy → ghi cùng giá trị để hai nơi luôn khớp; worker tự áp dụng trong vài giây.
           const patch = {model: after.model, intervalSeconds: after.intervalSeconds, updatedAt: now(), updatedBy: 'Máy trung gian'};
-          if (typeof body.enabled === 'boolean') patch.enabled = body.enabled;
+          if (typeof body.enabled === 'boolean') patch.enabled = patch.autoRead = body.enabled;
           await (await firebase()).patchSettings(patch); cache = null;
         } catch (error) { remoteNote = 'Đã lưu trên máy nhưng chưa đồng bộ lên web: ' + (error.message || error); }
         const restarted = needsRestart(before, after) && workerProc.info().desired;
@@ -222,7 +222,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 <label class="switch" style="margin-top:14px"><input type="checkbox" id="autostart"><span class="track"><i></i></span><span><b>Tự chạy cùng Windows</b><small>Mở trình quản lý và worker mỗi khi đăng nhập Windows (không cần quyền quản trị).</small></span></label></section>
 <section class="card full"><h2>Cấu hình</h2><p class="hint">Mô hình, chu kỳ và bật/tắt áp dụng trong vài giây, không cần khởi động lại. Giá trị được lưu cả trên máy này lẫn trên web (Cài đặt OCR).</p>
 <div class="grid"><div>
-<label class="switch"><input type="checkbox" id="cEnabled"><span class="track"><i></i></span><span><b>Tự động đọc giấy tờ nền</b><small>Tắt = worker vẫn chạy nhưng tạm dừng đọc.</small></span></label>
+<label class="switch"><input type="checkbox" id="cEnabled"><span class="track"><i></i></span><span><b>Tự động đọc giấy tờ nền</b><small>Mặc định tắt: chỉ đọc khi bấm nút trong hồ sơ trên web. Bật thì ảnh mới tự gửi cho AI, tốn thêm token.</small></span></label>
 <div class="field"><label for="cModelSel">Mô hình AI</label><select id="cModelSel"></select><input type="text" id="cModel" autocomplete="off" spellcheck="false" placeholder="hoặc gõ tên mô hình, vd: gemini-3-flash"><small>Danh sách lấy từ CLIProxyAPI. Phải là mô hình đọc được ảnh.</small>
 <div class="row"><button id="bTest">🧪 Thử mô hình</button><span id="testOut" class="hint" style="margin:0"></span></div></div>
 <div class="field"><label>Quét dự phòng mỗi</label><div class="seg" id="cInterval"></div><small>Ảnh mới vẫn được đọc ngay nhờ realtime; quét định kỳ chỉ là lưới an toàn.</small></div></div>
@@ -243,12 +243,12 @@ function flash(id,ok,text){var el=$(id);el.className='msg '+(ok?'ok':'bad');el.t
 function buildInterval(v){var h='';INTERVALS.forEach(function(p){h+='<label><input type="radio" name="iv" value="'+p[0]+'"'+(p[0]===v?' checked':'')+'><span>'+p[1]+'</span></label>'});$('cInterval').innerHTML=h;[].forEach.call($('cInterval').querySelectorAll('input'),function(i){i.onchange=function(){dirty=true}})}
 function applyState(s){
   var w=s.worker,st=s.remote.status,online=st&&st.at&&Date.now()-st.at<120000,cfg=s.config,rs=s.remote.settings||{};
-  var pill=$('mainPill');if(w.running&&s.proxy.ok&&(online||Date.now()-w.startedAt<45000)){pill.className='pill on';$('mainText').textContent=rs.enabled===false?'Worker chạy · đang TẮT đọc':'Worker đang hoạt động'}else if(w.running){pill.className='pill wait';$('mainText').textContent='Worker đang chạy — chờ kết nối'}else{pill.className='pill off';$('mainText').textContent='Worker đang tắt'}
+  var pill=$('mainPill');if(w.running&&s.proxy.ok&&(online||Date.now()-w.startedAt<45000)){pill.className='pill on';$('mainText').textContent=rs.autoRead!==true?'Worker chạy · đọc nền đang tắt':'Worker đang hoạt động'}else if(w.running){pill.className='pill wait';$('mainText').textContent='Worker đang chạy — chờ kết nối'}else{pill.className='pill off';$('mainText').textContent='Worker đang tắt'}
   var b=$('banner');if(s.fileError){b.style.display='block';b.textContent=s.fileError}else if(!w.running&&online){b.style.display='block';b.textContent='Có một worker khác đang chạy ngoài trình quản lý này (cửa sổ dòng lệnh hoặc Task Scheduler). Hãy tắt nó trước khi bật worker ở đây để tránh đọc trùng.'}else b.style.display='none';
   $('stats').innerHTML=stat('Tiến trình',w.running?'Đang chạy · '+up(w.startedAt)+' (PID '+w.pid+')':(w.lastExit?'Đã dừng ('+ago(w.lastExit.at)+')':'Chưa chạy'))+stat('Chế độ',st&&st.realtime?'Tức thì (realtime)':'Quét định kỳ')+stat('Mô hình đang dùng',(st&&st.model)||cfg.model)+stat('Đã đọc từ lúc chạy',st?(st.totalUpdated||0)+' hồ sơ':'—')+stat('Đọc gần nhất',st&&st.lastRealtime?ago(st.lastRealtime.at)+' · '+Math.max(1,Math.round(st.lastRealtime.ms/1000))+' giây':(st&&st.lastScan?'quét '+ago(st.lastScan.at):'—'))+stat('Token hôm nay',st&&st.tokens?(st.tokens.total||0).toLocaleString('vi-VN')+' · '+(st.tokens.calls||0)+' lần gọi · '+(st.tokens.images||0)+' ảnh':'—')+stat('Sự kiện realtime gần nhất',st&&st.lastEvent?ago(st.lastEvent.at):'chưa có')+stat('Tín hiệu từ web',st&&st.at?ago(st.at):'—');
   $('checks').innerHTML=stat('CLIProxyAPI (Antigravity)',s.proxy.ok?'✔ Sẵn sàng':'✖ '+s.proxy.message)+stat('Firebase',s.remote.ok?'✔ Đã kết nối':'✖ '+(s.remote.error||'Lỗi'))+stat('Tài khoản worker',cfg.email?cfg.email:'Chưa nhập');
   $('bStart').disabled=w.running;$('bStop').disabled=!w.running;$('bRestart').disabled=!w.running;$('autostart').checked=s.autostart;
-  if(!loaded||!dirty){if(document.activeElement!==$('cModel')){$('cModel').value=cfg.model}buildInterval(cfg.intervalSeconds);$('cScan').value=cfg.scanLast;$('cRealtime').checked=cfg.realtime;$('cEnabled').checked=rs.enabled!==false;if(document.activeElement!==$('cEmail'))$('cEmail').value=cfg.email;$('passHint').textContent=cfg.hasPassword?'Đã có mật khẩu được lưu trên máy (không hiển thị).':'Chưa có mật khẩu — worker chưa đăng nhập được.';loaded=true}
+  if(!loaded||!dirty){if(document.activeElement!==$('cModel')){$('cModel').value=cfg.model}buildInterval(cfg.intervalSeconds);$('cScan').value=cfg.scanLast;$('cRealtime').checked=cfg.realtime;$('cEnabled').checked=rs.autoRead===true;if(document.activeElement!==$('cEmail'))$('cEmail').value=cfg.email;$('passHint').textContent=cfg.hasPassword?'Đã có mật khẩu được lưu trên máy (không hiển thị).':'Chưa có mật khẩu — worker chưa đăng nhập được.';loaded=true}
 }
 function poll(){api('/api/state').then(applyState).catch(function(e){$('mainPill').className='pill off';$('mainText').textContent='Mất kết nối trình quản lý';$('banner').style.display='block';$('banner').textContent=e.message})}
 function pollLog(){api('/api/logs?since='+lastLog).then(function(d){if(d.last<lastLog){lastLog=0;$('log').innerHTML=''}var box=$('log'),stick=box.scrollTop+box.clientHeight>=box.scrollHeight-30;d.lines.forEach(function(l){var t=new Date(l.t).toLocaleTimeString('vi-VN');box.insertAdjacentHTML('beforeend','<div class="'+l.kind+'"><span class="t">'+t+'</span>'+esc(l.text)+'</div>');lastLog=l.n});while(box.children.length>600)box.removeChild(box.firstChild);if(stick)box.scrollTop=box.scrollHeight}).catch(function(){})}

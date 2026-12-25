@@ -68,7 +68,7 @@ async function setup(extra = {}) {
     if (String(url).endsWith('/v1/chat/completions')) return {ok: true, status: 200, json: async () => ({choices: [{message: {content: 'OK'}}]})};
     throw new Error('unexpected ' + url);
   };
-  const firebaseFactory = () => ({readSettings: async () => ({enabled: true, model: 'gemini-3-flash'}), readStatus: async () => ({at: Date.now(), realtime: true, model: 'gemini-3-flash', totalUpdated: 4}), patchSettings: async p => { patches.push(p); }});
+  const firebaseFactory = () => ({readSettings: async () => ({enabled: true, autoRead: true, model: 'gemini-3-flash'}), readStatus: async () => ({at: Date.now(), realtime: true, model: 'gemini-3-flash', totalUpdated: 4}), patchSettings: async p => { patches.push(p); }});
   const wp = M.createWorkerProcess({spawnImpl, log}), startup = {file: join(dir, 'Startup', 'OCR.cmd'), script: 'SCRIPT'};
   const mgr = M.createManager({dir, fetchImpl, workerProc: wp, log, firebaseFactory, startup, token: 'tok', ...extra});
   await new Promise(resolve => mgr.server.listen(0, '127.0.0.1', resolve));
@@ -123,7 +123,7 @@ test('lưu cấu hình: ghi file an toàn + sao lưu, đồng bộ lên web, ch�
     const saved = JSON.parse(await readFile(join(env.dir, 'local-settings.json'), 'utf8'));
     assert.equal(saved.ocrWorker.model, 'gemini-3-pro-high'); assert.equal(saved.ocrWorker.intervalSeconds, 120); assert.equal(saved.ocrWorker.password, 'secret-pw'); assert.equal(saved.email, 'bridge@x.com');
     await access(join(env.dir, 'local-settings.json.bak'));
-    assert.deepEqual(j(env.patches.at(-1)), {model: 'gemini-3-pro-high', intervalSeconds: 120, updatedAt: env.patches.at(-1).updatedAt, updatedBy: 'Máy trung gian', enabled: false});
+    assert.deepEqual(j(env.patches.at(-1)), {model: 'gemini-3-pro-high', intervalSeconds: 120, updatedAt: env.patches.at(-1).updatedAt, updatedBy: 'Máy trung gian', enabled: false, autoRead: false});
     const procsBefore = env.procs.length;
     const r2 = (await env.call('/api/config', {method: 'POST', body: {realtime: false}})).body;
     assert.equal(r2.restarted, true); await new Promise(r => setTimeout(r, 900)); assert.ok(env.procs.length > procsBefore, 'worker được bật lại với cấu hình mới');

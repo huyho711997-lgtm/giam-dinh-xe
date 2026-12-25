@@ -47,6 +47,6 @@ Hồ sơ lỗi liên tiếp 3 lần với cùng bộ ảnh sẽ tạm bỏ qua �
 - Mỗi lần gọi AI, nhật ký ghi `Token CASE_…: tổng (gửi …, trả lời + suy luận …) · số ảnh · mô hình · hôm nay …`. Trình quản lý và **Cài đặt OCR → Máy trung gian** trên web có ô **Token hôm nay**.
 - Không gửi cho AI: báo giá, dự toán, biên bản, thông báo tai nạn, tường trình (không có trường nào cần trích).
 - Mở hồ sơ trên web **không** gọi AI. Trình duyệt chỉ đọc khi bấm nút: **Đọc giấy tờ** / **Đọc N ảnh mới** (chỉ gửi ảnh chưa đọc) hoặc **Đọc lại** (gửi lại toàn bộ).
-- Đọc nền chỉ do worker làm; tắt ở **Cài đặt OCR → Máy trung gian** thì không còn gì tự gọi AI.
+- Đọc nền của worker **mặc định tắt** (`settings/ocrWorker/autoRead`): garage tải ảnh mới cũng không gọi AI. Muốn dùng lại (các phần realtime/quét ở trên) thì bật **Tự động đọc giấy tờ nền** ở Cài đặt OCR → Máy trung gian hoặc trong trình quản lý.
 - AI trả lời không dùng được chỉ thử lại một lần; ghi Firebase lỗi thì dùng lại kết quả đã đọc.
 - Nên dùng mô hình `flash`. Các bản `-high`, `pro`, `opus`, `thinking` tốn nhiều token suy luận hơn hẳn (nhật ký có dòng LƯU Ý).
