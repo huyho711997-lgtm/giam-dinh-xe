@@ -41,3 +41,11 @@ Nếu worker không đọc được cấu hình từ Firebase, nó dùng cấu h
   Bật tự đăng nhập Windows (hoặc không đăng xuất) để worker chạy lại sau khi máy khởi động.
 
 Hồ sơ lỗi liên tiếp 3 lần với cùng bộ ảnh sẽ tạm bỏ qua đến khi đổi ảnh hoặc khởi động lại worker. Đọc lại thủ công vẫn dùng nút "Đọc lại" trên trang.
+
+## Theo dõi và tiết kiệm token
+
+- Mỗi lần gọi AI, nhật ký ghi `Token CASE_…: tổng (gửi …, trả lời + suy luận …) · số ảnh · mô hình · hôm nay …`. Trình quản lý và **Cài đặt OCR → Máy trung gian** trên web có ô **Token hôm nay**.
+- Không gửi cho AI: báo giá, dự toán, biên bản, thông báo tai nạn, tường trình (không có trường nào cần trích).
+- Khi worker đang hoạt động, trình duyệt nhường worker đọc; quá 90 giây chưa có kết quả mới tự đọc thay. Nút **Đọc lại** luôn đọc ngay toàn bộ ảnh giấy tờ.
+- AI trả lời không dùng được chỉ thử lại một lần; ghi Firebase lỗi thì dùng lại kết quả đã đọc.
+- Nên dùng mô hình `flash`. Các bản `-high`, `pro`, `opus`, `thinking` tốn nhiều token suy luận hơn hẳn (nhật ký có dòng LƯU Ý).

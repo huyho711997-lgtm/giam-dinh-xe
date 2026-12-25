@@ -96,4 +96,5 @@ Bảng này dùng để phối hợp đồng thời giữa 4 AI Agents (**Antigr
 | **TASK-043** | Chữ TASCO DLK trên dấu ảnh chụp màu xanh navy theo mẫu | `js/features/evidence/camera.js`, `index.html`, `tests/codex-garage-camera.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
 | **TASK-044** | Chữ TASCO DLK navy nét sắc, bỏ glow mờ, viền trắng mảnh | `js/features/evidence/camera.js`, `index.html`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-06 |
 | **TASK-045** | Trang Tiến độ hồ sơ tồn: thêm cột Dự phòng bồi thường (hiển thị, sắp xếp, Excel) | `js/features/claims/notes.js`, `css/pending-notes.css`, `index.html`, `tests/pending-notes-reserve.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-20 |
+| **TASK-061** | OCR Antigravity bớt tốn token: bỏ báo giá/biên bản, web nhường worker, không đọc lặp, đo token theo ngày | `js/features/documents/accident-notice.js`, `scripts/ocr-worker.mjs`, `scripts/ocr-worker-manager.mjs`, `scripts/OCR-WORKER.md`, `index.html`, `tests/ocr-token.test.mjs`, `TASKS.md` | `[Claude]` | `DONE` | 2026-12-25 |
 *(Thêm dòng mới vào bảng khi có yêu cầu hoặc ý tưởng phát triển mới)*

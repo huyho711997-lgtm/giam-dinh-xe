@@ -49,15 +49,19 @@ export function evidenceUrls(item) {
   if (raw && typeof raw === 'object') return Object.values(raw).filter(Boolean);
   return raw ? [raw] : [];
 }
-export function documentUrlsFromCase(node) {
+// Giấy tờ không có trường nào cần trích (báo giá nhiều trang, biên bản, tường trình…): không gửi cho AI. Khớp NO_OCR_WORDS trong accident-notice.js.
+const NO_OCR_WORDS = ['thong bao tai nan', 'tuong trinh', 'bien ban', 'bao gia', 'du toan'];
+export const needsOcr = name => !NO_OCR_WORDS.some(word => normalizeVi(name).includes(word));
+export function documentUrlsFromCase(node, {all = false} = {}) {
   const list = Array.isArray(node?.hangMucYeuCauAnh) ? node.hangMucYeuCauAnh : Object.values(node?.hangMucYeuCauAnh || {});
-  return list.filter(isDocumentItem).flatMap(evidenceUrls).filter(url => /^https:\/\//i.test(String(url))).slice(0, MAX_IMAGES);
+  return list.filter(item => isDocumentItem(item) && (all || needsOcr(item.tenHangMuc))).flatMap(evidenceUrls).filter(url => /^https:\/\//i.test(String(url))).slice(0, MAX_IMAGES);
 }
 // Cloudinary: xin sẵn bản thu nhỏ 1600px (nhẹ hơn nhiều, không cần thư viện xử lý ảnh trên máy).
 export function resizedUrl(url) {
   return /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url) ? url.replace('/image/upload/', '/image/upload/c_limit,w_1600,q_85,f_jpg/') : url;
 }
 
+export const heavyModel = model => /thinking|opus|-high$|(^|-)pro(-|$)/i.test(String(model || ''));
 // ---- Gọi mô hình (định dạng giống OfficialLetterAI cho Antigravity) ----
 export function buildChatBody(parts, model, jsonMode = true) {
   const content = [];
@@ -69,11 +73,27 @@ export function buildChatBody(parts, model, jsonMode = true) {
   if (jsonMode) body.response_format = {type: 'json_object'};
   return body;
 }
-export async function callModel(parts, {model, key, fetchImpl = fetch, timeoutMs = 120000}) {
+// ---- Đo token: cộng dồn theo ngày (giờ máy), lấy từ `usage` mà CLIProxyAPI trả về ----
+export const dayKey = (at = Date.now()) => { const d = new Date(at); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+export function createTokenMeter(saved = null, now = Date.now) {
+  const n = value => Math.max(0, Math.round(Number(value) || 0)), blank = day => ({day, calls: 0, input: 0, output: 0, total: 0, images: 0});
+  let sum = saved && saved.day === dayKey(now()) ? {...blank(saved.day), ...Object.fromEntries(['calls', 'input', 'output', 'total', 'images'].map(name => [name, n(saved[name])]))} : blank(dayKey(now()));
+  const roll = () => { if (sum.day !== dayKey(now())) sum = blank(dayKey(now())); return sum; };
+  return {
+    add(usage, images = 0) {
+      const input = n(usage?.prompt_tokens), total = n(usage?.total_tokens) || input + n(usage?.completion_tokens), output = Math.max(0, total - input);   // output gồm cả token suy luận
+      const s = roll(); s.calls++; s.images += images; s.input += input; s.output += output; s.total += total;
+      return {input, output, total};
+    },
+    today: () => ({...roll()})
+  };
+}
+export async function callModel(parts, {model, key, fetchImpl = fetch, timeoutMs = 120000, onUsage = () => {}}) {
   const send = async (name, jsonMode) => {
     const response = await fetchImpl(UPSTREAM, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + key}, body: JSON.stringify(buildChatBody(parts, name, jsonMode)), signal: AbortSignal.timeout(timeoutMs)});
     const data = await response.json().catch(() => null);
     if (!response.ok) { const error = new Error('Antigravity HTTP ' + response.status + ': ' + String(data?.error?.message || '').slice(0, 160)); error.status = response.status; throw error; }
+    onUsage(data?.usage, name);   // tính cả lượt trả về rỗng: vẫn tốn token
     const text = data?.choices?.[0]?.message?.content;
     const out = Array.isArray(text) ? text.map(item => item?.text || '').join('') : String(text || '');
     if (!out.trim()) throw new Error('Mô hình trả về nội dung rỗng.');
@@ -137,22 +157,25 @@ export function dueForScan({now, lastScanAt, intervalSeconds, scanRequestedAt, h
 
 // ---- Xử lý một hồ sơ ----
 export async function processCase(key, node, deps) {
-  const {AN, model, upstreamKey, fetchImpl = fetch, firebase, log = () => {}} = deps;
-  const urls = documentUrlsFromCase(node), read = node.thongTinGiayTo;
+  const {AN, model, upstreamKey, fetchImpl = fetch, firebase, log = () => {}, meter, answers} = deps;
+  const urls = documentUrlsFromCase(node), read = node.thongTinGiayTo, allUrls = documentUrlsFromCase(node, {all: true});
+  // Giấy tờ đã đọc trước đây nay không còn thuộc diện đọc (báo giá…) nhưng ảnh vẫn còn trong hồ sơ: không coi là "đã xóa", giữ nguyên phần người dùng đã sửa tay.
+  const present = new Set(allUrls.map(AN.urlKey)), prevDocs = (Array.isArray(read?.docs) ? read.docs : Object.values(read?.docs || {})).filter(doc => !(doc.src && present.has(doc.src) && !urls.some(url => AN.urlKey(url) === doc.src)));
   const savedKeys = keys => keys.flatMap(name => [...(node.thongTinTaiNan && node.thongTinTaiNan[name] !== undefined ? [name] : []), ...(node.thongTinTaiNan?._xoa?.[name] ? ['_xoa/' + name] : [])]);
   if (!urls.length) {   // đã xóa hết ảnh giấy tờ: bỏ kết quả đọc cũ và các giá trị lấy từ giấy tờ đó
-    if (!read) return {status: 'skip'};
+    if (!read || allUrls.length) return {status: 'skip'};
     await firebase.writeReading(key, null, savedKeys([...AN.staleKeys(Array.isArray(read.docs) ? read.docs : Object.values(read.docs || {}), [], []), ...Object.keys(read.truong || {}).filter(name => name !== 'loaiHinh')]));
     log('OK   ' + key + ': đã xóa hết ảnh giấy tờ, bỏ kết quả đọc cũ');
     return {status: 'updated', failed: 0};
   }
   const sig = AN.signature(urls);
   if (read?.sig === sig) return {status: 'skip'};
-  const plan = AN.planOcr(read, urls);
+  const plan = AN.planOcr(read, urls, allUrls);
   let fresh = [], usedModel = String(read?.model || ''), failed = new Set();
   if (plan.mode !== 'none') {
+    const batch = key + '|' + AN.signature(plan.fresh), cached = answers?.get(batch);   // lần trước AI đã đọc xong nhưng ghi Firebase lỗi → dùng lại, không gọi AI lần nữa
     const parts = [{text: AN.PROMPT}];
-    for (const [index, url] of plan.fresh.entries()) {
+    if (!cached) for (const [index, url] of plan.fresh.entries()) {
       try {
         const response = await fetchImpl(resizedUrl(url), {signal: AbortSignal.timeout(30000)});
         const bytes = Buffer.from(await response.arrayBuffer());
@@ -161,16 +184,24 @@ export async function processCase(key, node, deps) {
         parts.push({text: 'Ảnh ' + (index + 1)}, {inlineData: {mimeType: mime, data: bytes.toString('base64')}});
       } catch (_) { failed.add(AN.urlKey(url)); }
     }
-    if (parts.length < 2) return {status: 'error', message: 'Không tải được ảnh giấy tờ.'};
-    const result = await callModel(parts, {model, key: upstreamKey, fetchImpl});
+    if (!cached && parts.length < 2) return {status: 'error', message: 'Không tải được ảnh giấy tờ.'};
+    const images = (parts.length - 1) / 2;
+    const result = cached || await callModel(parts, {model, key: upstreamKey, fetchImpl, onUsage: (usage, name) => {
+      const used = meter?.add(usage, images);
+      if (used?.total) log('Token ' + key + ': ' + used.total.toLocaleString('vi-VN') + ' (gửi ' + used.input.toLocaleString('vi-VN') + ', trả lời + suy luận ' + used.output.toLocaleString('vi-VN') + ') · ' + images + ' ảnh · ' + name + ' · hôm nay ' + meter.today().total.toLocaleString('vi-VN'));
+    }});
     fresh = AN.parseOcr(result.text);
-    if (!fresh.length) return {status: 'error', message: 'AI không đọc được nội dung giấy tờ.'};
+    // AI trả lời hợp lệ nhưng không thấy giấy tờ nào (ảnh chụp nhầm…): đánh dấu đã đọc thay vì gửi lại ảnh đó ở các lượt sau.
+    if (!fresh.length && !(AN.ocrAnswered(result.text) && (plan.mode === 'partial' || !read))) return {status: 'error', message: 'AI không đọc được nội dung giấy tờ.', paid: true};
+    if (answers) { answers.set(batch, {...result, failed: result.failed || [...failed]}); if (answers.size > 50) answers.delete(answers.keys().next().value); }
+    if (cached) failed = new Set(cached.failed);
     usedModel = 'Antigravity (máy trung gian) · ' + result.model;
   }
   const merged = AN.mergeOcrDocs(plan.kept, fresh, plan.fresh, urls), fields = AN.mapDocs(merged);
   const srcs = [...new Set([...plan.srcs, ...plan.fresh.map(AN.urlKey).filter(item => !failed.has(item))])];
-  const stale = savedKeys([...AN.staleKeys(Array.isArray(read?.docs) ? read.docs : Object.values(read?.docs || {}), plan.kept, fresh)]);
+  const stale = savedKeys([...AN.staleKeys(prevDocs, plan.kept, fresh)]);
   await firebase.writeReading(key, {sig: failed.size ? '' : sig, srcs, at: Date.now(), truong: fields, docs: AN.slimDocs(merged), model: usedModel.slice(0, 300), by: 'worker'}, stale);
+  answers?.delete(key + '|' + AN.signature(plan.fresh));
   log('OK   ' + key + ': ' + (plan.mode === 'none' ? 'cập nhật danh sách' : 'đọc ' + plan.fresh.length + ' ảnh') + (failed.size ? ' (' + failed.size + ' ảnh lỗi, sẽ thử lại)' : ''));
   return {status: 'updated', failed: failed.size};
 }
@@ -180,14 +211,14 @@ export async function handleCase(key, node, deps, state) {
   if (!node || typeof node !== 'object') return 'skip';
   const urls = documentUrlsFromCase(node), tag = deps.AN.signature(urls) + '|' + (node.thongTinGiayTo?.sig || '');
   const seen = state.failures.get(key);
-  if (seen && seen.tag === tag && seen.count >= 3) return 'skipped';
+  if (seen && seen.tag === tag && seen.count >= (seen.paid ? 2 : 3)) return 'skipped';   // lỗi đã tốn token (AI trả lời không dùng được) chỉ thử lại một lần
   try {
     const result = await processCase(key, node, deps);
-    if (result.status === 'error') throw new Error(result.message);
+    if (result.status === 'error') throw Object.assign(new Error(result.message), {paid: !!result.paid});
     if (result.status === 'updated') { state.failures.delete(key); state.touchedAt?.set(key, Date.now()); }
     return result.status;
   } catch (error) {
-    state.failures.set(key, {tag, count: seen && seen.tag === tag ? seen.count + 1 : 1});
+    state.failures.set(key, {tag, count: seen && seen.tag === tag ? seen.count + 1 : 1, paid: !!error.paid});
     (deps.log || console.log)('LỖI ' + key + ': ' + (error.message || error));
     return 'error';
   }
@@ -250,7 +281,7 @@ export const changedCaseKeys = (event, payload, options) => changedCaseEntries(e
 // Hồ sơ (đã biết đủ dữ liệu) có cần đọc không: có ảnh giấy tờ chưa đọc / ảnh đã đổi, hoặc còn kết quả cũ trong khi không còn ảnh.
 export function needsWork(AN, node) {
   const urls = documentUrlsFromCase(node), read = node?.thongTinGiayTo;
-  return urls.length ? read?.sig !== AN.signature(urls) : !!read;
+  return urls.length ? read?.sig !== AN.signature(urls) : !!read && !documentUrlsFromCase(node, {all: true}).length;
 }
 // Gộp nhiều thay đổi liên tiếp của cùng hồ sơ (garage tải nhiều ảnh) rồi xử lý tuần tự từng hồ sơ một.
 // Chờ `debounceMs` sau thay đổi cuối, nhưng không quá `maxWaitMs` kể từ thay đổi đầu.
@@ -340,11 +371,12 @@ async function main() {
     return;
   }
   const startedAt = Date.now(), state = {failures: new Map(), touchedAt: new Map()}, once = process.argv.includes('--once');
+  const meter = createTokenMeter((await firebase.readStatus().catch(() => null))?.tokens), answers = new Map();   // khởi động lại trong ngày vẫn cộng tiếp
   let lastScanAt = 0, lastBeat = 0, totalUpdated = 0, lastScan = null, handledRequest = null, announced = '', lastRealtime = null, lastEvent = null;
   let current = effectiveConfig(config, null, AN), chain = Promise.resolve();
   // Mọi lần xử lý hồ sơ (realtime + quét dự phòng) đi qua một hàng đợi duy nhất → không bao giờ đọc cùng một hồ sơ hai lần song song.
   const exclusive = fn => { const result = chain.then(fn); chain = result.catch(() => {}); return result; };
-  const deps = () => ({AN, firebase, model: current.model, upstreamKey: config.upstreamKey, scanLast: current.scanLast, log, exclusive});
+  const deps = () => ({AN, firebase, model: current.model, upstreamKey: config.upstreamKey, scanLast: current.scanLast, log, exclusive, meter, answers});
   let realtime = null;
   if (!once && config.realtime) {
     const queue = createCaseQueue({run: key => exclusive(async () => {
@@ -369,7 +401,7 @@ async function main() {
     const cfg = current = effectiveConfig(config, remote, AN);
     if (handledRequest === null) handledRequest = Number(remote?.scanRequestedAt) || 0;   // bỏ qua yêu cầu cũ từ trước khi worker khởi động
     const label = cfg.model + '/' + cfg.intervalSeconds + 's/' + (cfg.enabled ? 'bật' : 'tắt');
-    if (label !== announced) { announced = label; log('Cấu hình: mô hình ' + cfg.model + ', chu kỳ ' + cfg.intervalSeconds + 's, ' + (cfg.enabled ? 'đang bật' : 'ĐANG TẮT trên web app') + '.'); }
+    if (label !== announced) { announced = label; log('Cấu hình: mô hình ' + cfg.model + ', chu kỳ ' + cfg.intervalSeconds + 's, ' + (cfg.enabled ? 'đang bật' : 'ĐANG TẮT trên web app') + '.'); if (heavyModel(cfg.model)) log('LƯU Ý: ' + cfg.model + ' là mô hình suy luận nặng, tốn nhiều token. Đọc giấy tờ chỉ cần bản flash (vd. ' + FALLBACK_MODEL + ').'); }
     const requested = Number(remote?.scanRequestedAt) || 0;
     if (cfg.enabled && (once || dueForScan({now: Date.now(), lastScanAt, intervalSeconds: cfg.intervalSeconds, scanRequestedAt: requested, handledRequest}))) {
       handledRequest = Math.max(handledRequest, requested); lastScanAt = Date.now();
@@ -382,7 +414,7 @@ async function main() {
     }
     if (Date.now() - lastBeat >= 30000 || once) {
       lastBeat = Date.now();
-      await firebase.writeStatus({at: Date.now(), startedAt, enabled: cfg.enabled, model: cfg.model, intervalSeconds: cfg.intervalSeconds, totalUpdated, realtime: !!realtime?.connected, ...(lastScan ? {lastScan} : {}), ...(lastRealtime ? {lastRealtime} : {}), ...(lastEvent ? {lastEvent} : {})}).catch(() => {});
+      await firebase.writeStatus({at: Date.now(), startedAt, enabled: cfg.enabled, model: cfg.model, intervalSeconds: cfg.intervalSeconds, totalUpdated, tokens: meter.today(), realtime: !!realtime?.connected, ...(lastScan ? {lastScan} : {}), ...(lastRealtime ? {lastRealtime} : {}), ...(lastEvent ? {lastEvent} : {})}).catch(() => {});
     }
     if (once) return;
     await new Promise(resolve => setTimeout(resolve, 5000));
