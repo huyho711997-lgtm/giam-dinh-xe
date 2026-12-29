@@ -25,12 +25,16 @@
                   </strong>
                   <span id="lblNotifUnreadCount" style="font-size: 11px; background: rgba(216,180,109,0.15); color: var(--primary); font-weight: 850; padding: 3px 10px; border-radius: 99px; display: none;">0 mới</span>
                 </div>
-                <div style="display: flex; align-items: center; gap: 12px;">
-                  <button type="button" id="btnNotifSoundToggle" onclick="toggleNotificationSound(event)" aria-label="Bật/tắt âm thanh thông báo" style="background: transparent; border: none; color: var(--primary); padding: 2px; cursor: pointer; display: inline-flex; align-items: center;"></button>
-                  <div style="width: 1px; height: 12px; background: var(--border-strong);"></div>
-                  <button type="button" onclick="markAllNotificationsAsRead()" style="background: transparent; border: none; font-size: 12px; color: var(--primary); font-weight: 800; cursor: pointer; text-decoration: underline; padding: 0;" title="Đánh dấu đã đọc tất cả">Đã đọc tất cả</button>
-                  <div style="width: 1px; height: 12px; background: var(--border-strong);"></div>
-                  <button type="button" onclick="dismissAllNotifications()" style="background: transparent; border: none; font-size: 12px; color: var(--text-soft); font-weight: 800; cursor: pointer; text-decoration: underline; transition: color 0.2s; padding: 0;" onmouseover="this.style.color='var(--text-main)';" onmouseout="this.style.color='var(--text-soft)';" title="Xóa tất cả">Xóa tất cả</button>
+                <!-- Thanh công cụ biểu tượng (css/notification-center.css, TASK-064) -->
+                <div class="notif-toolbar" role="toolbar" aria-label="Tác vụ thông báo">
+                  <button type="button" id="btnNotifSoundToggle" class="notif-tool notif-tool--sound" onclick="toggleNotificationSound(event)" aria-label="Bật/tắt âm thanh thông báo"></button>
+                  <span class="notif-tool-sep" aria-hidden="true"></span>
+                  <button type="button" class="notif-tool notif-tool--read" onclick="markAllNotificationsAsRead()" aria-label="Đọc tất cả" data-tip="Đọc tất cả">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12.5l4.5 4.5L15 8.5"></path><path d="M10.5 16l1 1L22 6.5"></path></svg>
+                  </button>
+                  <button type="button" class="notif-tool notif-tool--clear" onclick="dismissAllNotifications()" aria-label="Xoá tất cả" data-tip="Xoá tất cả">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6"></path><path d="M5.5 6l1 13.2A2 2 0 0 0 8.5 21h7a2 2 0 0 0 2-1.8L18.5 6"></path><path d="M10 11v6M14 11v6"></path></svg>
+                  </button>
                 </div>
               </div>
               <div id="notificationItemsHolder" style="max-height: 360px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px;">

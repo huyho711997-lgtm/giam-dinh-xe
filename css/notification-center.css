@@ -1,0 +1,91 @@
+/* ==========================================================================
+   Khung Thông báo (chuông trên thanh đầu trang) — thanh công cụ biểu tượng
+   Âm thanh · Đọc tất cả · Xoá tất cả gom chung một khối (phương án B, TASK-064).
+   Markup: js/core/navigation.js. Chức năng giữ nguyên trong
+   js/features/notifications/notification-center.js.
+   ========================================================================== */
+.notif-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.notif-tool {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease, opacity .18s ease;
+}
+/* Ghi đè width/height của SVG (nút âm thanh được vẽ lại bằng JS với width="16") */
+.notif-tool svg { width: 15px; height: 15px; display: block; }
+.notif-tool--sound { color: var(--primary); }
+
+.notif-tool-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--border-strong);
+}
+
+.notif-tool:active { transform: scale(.92); }
+.notif-tool:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Nhãn nổi: hiện khi rê chuột (máy tính) và khi đang chạm/giữ hoặc chọn bằng bàn phím */
+.notif-tool[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -4px;
+  z-index: 2;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--text-main);
+  color: var(--surface-strong);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+  opacity: 0;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.notif-tool[data-tip]:active::after,
+.notif-tool[data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hiệu ứng rê chuột chỉ trên thiết bị có chuột, để màn hình cảm ứng không bị "dính" trạng thái rê */
+@media (hover: hover) {
+  .notif-tool:hover {
+    background: var(--surface-strong);
+    color: var(--text-main);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .18), inset 0 0 0 1px var(--border);
+  }
+  .notif-tool--sound:hover,
+  .notif-tool--read:hover { color: var(--primary); }
+  .notif-tool--clear:hover { color: var(--danger); }
+  body.light-mode .notif-tool--clear:hover { color: #dc2626; }
+  .notif-tool[data-tip]:hover::after { opacity: 1; transform: none; }
+}
+
+/* Lúc đang chạm trên màn hình cảm ứng: tô nền nhẹ để thấy đã nhấn đúng nút */
+.notif-tool:active { background: var(--surface-hover); }
+.notif-tool--clear:active { color: var(--danger); }
+body.light-mode .notif-tool--clear:active { color: #dc2626; }
+.notif-tool--read:active { color: var(--primary); }
